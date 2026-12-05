@@ -273,7 +273,7 @@
       <div class="tarjeta espera oculto" id="espera">
         <div class="ico">⏳</div>
         <h2>Esperando el inicio</h2>
-        <p class="sub" style="margin:0">El escáner se activa solo cuando el staff inicia la <b>fiesta</b> o un <b>simulacro</b>.</p>
+        <p class="sub" style="margin:0">El escáner se activa cuando el staff inicia la <b>fiesta</b> o un <b>simulacro</b>. La fiesta también se inicia sola el 16-dic a las 20:00.</p>
       </div>
       <div class="contadores">
         <div><b id="cDentro">–</b><span>Dentro</span></div>
@@ -551,6 +551,7 @@ async function contadores() {
 }
 
 /* ===== Iniciar Fiesta / Simulacro: activan ENTRADA, SALIDA y el escáner de la puerta en todos los teléfonos ===== */
+const INICIO_FIESTA = new Date("2026-12-16T20:00:00-03:00").getTime();   // el servidor (v17+) inicia la fiesta solo a esta hora (hora Chile)
 function pintarEvento(nuevo) {
   const sinServidor = nuevo === undefined;
   evento = nuevo || "";
@@ -561,7 +562,8 @@ function pintarEvento(nuevo) {
   const e = $("estadoPuerta");
   e.className = "estado-puerta " + evento;
   e.textContent = sinServidor ? "Falta publicar la nueva versión del servidor" : evento === "fiesta" ? "🎉 Fiesta en curso"
-    : evento === "simulacro" ? (correosSim === "apoderados" ? "🧪 Simulacro · ⚠ los correos van a los APODERADOS" : "🧪 Simulacro · correos solo al organizador") : "Fiesta sin iniciar";
+    : evento === "simulacro" ? (correosSim === "apoderados" ? "🧪 Simulacro · ⚠ los correos van a los APODERADOS" : "🧪 Simulacro · correos solo al organizador")
+    : Date.now() < INICIO_FIESTA ? "Fiesta sin iniciar · inicio automático 16-dic 20:00" : "Fiesta sin iniciar";
   /* Control de Acceso: sin fiesta ni simulacro no hay escáner */
   const esperando = como === "puerta" && !on;
   $("espera").classList.toggle("oculto", !esperando);
@@ -1641,7 +1643,7 @@ function entrarPanel() {
   document.body.classList.remove("rol-puerta", "rol-staff", "rol-admin"); document.body.classList.add("rol-" + como);
   $("tituloAcceso").textContent = ACCESOS[como];
   $("elegir").classList.add("oculto"); $("login").classList.add("oculto"); $("panel").classList.remove("oculto");
-  irTab("puerta"); contadores(); nominaEn = 0; cargarNomina(); clearInterval(window._c); window._c = setInterval(() => { contadores(); cargarNomina(); }, 8000);
+  irTab("puerta"); contadores(); nominaEn = 0; cargarNomina(); clearInterval(window._c); window._c = setInterval(() => { contadores(); cargarNomina(); }, 15000);
 }
 function cerrarSesion() {
   pin = ""; tk = ""; carnet = null; nomina = new Map(); try { sessionStorage.removeItem("pin_g30"); sessionStorage.removeItem("tk_g30"); } catch (_) {}

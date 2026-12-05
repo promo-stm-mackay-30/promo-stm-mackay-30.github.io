@@ -635,21 +635,32 @@ document.getElementById("aviso-cerrar").addEventListener("click", cerrarAviso);
 aviso.addEventListener("click", e => { if (e.target === aviso) cerrarAviso(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAviso(); });
 
-const fiesta = new Date(PROMO.fechaFiesta).getTime();
+const FIESTA_FIJA = new Date(PROMO.fechaFiesta).getTime();
+let fiesta = FIESTA_FIJA;   // si el servidor (v17+) manda "inicio", se usa ese
+let desfase = 0, mejorRtt = Infinity;   // ms: hora del servidor − hora de este teléfono (de la consulta más rápida)
+const ahora = () => Date.now() + desfase;
 const cd = document.getElementById("countdown");
 const post = document.getElementById("mensaje-post");
 
 let modoEvento = "";   // "" | "fiesta" | "simulacro": lo activa el staff y lo informa el servidor
+let ultimoDiff = null, activando = false;   // al llegar a cero se consulta el evento UNA vez más (con retraso al azar)
 
 function tick() {
-  const diff = fiesta - Date.now();
   if (isNaN(fiesta)) return;
+  const diff = fiesta - ahora();
+  const antes = ultimoDiff; ultimoDiff = diff;
+  document.getElementById("etiqueta").hidden = modoEvento === "fiesta" || diff <= 0;
   if (modoEvento === "fiesta") { cd.hidden = true; post.hidden = true; return; }   // en la fiesta real el contador da paso a la asistencia
   if (diff <= 0) {
     cd.hidden = true;
     post.hidden = false;
     const horasDesde = -diff / 36e5;
-    post.textContent = horasDesde < 10 ? "🎉 ¡La fiesta es ahora!" : "💜 Gracias por esa noche. Sube tus fotos y revívela.";
+    if (horasDesde >= 10) { post.textContent = "💜 Gracias por esa noche. Sube tus fotos y revívela."; return; }
+    post.textContent = "⏳ Activando la fiesta…";   // el servidor la inicia solo a las 20:00; se espera a que lo confirme
+    if (!activando && antes !== null && antes > 0) {   // el contador llegó a cero con la página abierta
+      activando = true;
+      setTimeout(consultarEvento, Math.random() * 5000);   // 0-5 s al azar: que no consulten todos los teléfonos al mismo segundo
+    }
     return;
   }
   cd.hidden = false;
@@ -672,7 +683,6 @@ function pintarEvento(m) {
   document.getElementById("en-vivo-txt").textContent = sim ? "Simulacro" : "¡La fiesta comenzó!";
   document.getElementById("vivo-txt").textContent = sim ? "Ver registro del simulacro en tiempo real" : "Ver asistencia en tiempo real";
   document.getElementById("vivo-sub").textContent = sim ? "Prueba del sistema · no son datos reales" : "Quién está en la fiesta y quién ya se fue";
-  document.getElementById("etiqueta").hidden = modoEvento === "fiesta";
   tick();
 }
 const VID = Math.random().toString(36).slice(2, 10);
@@ -683,7 +693,13 @@ async function consultarEvento() {
   consultando = true;
   if (!document.hidden) {
     try {
+      const t0 = Date.now();
       const r = await (await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ accion: "evento", vid: VID }) })).json();
+      const t1 = Date.now();
+      if (r && r.ok) {   // v17+: "ahora" (hora del servidor) e "inicio"; si no vienen, se usa la hora del teléfono y la fecha fija
+        if (typeof r.ahora === "number" && isFinite(r.ahora) && t1 - t0 <= mejorRtt) { mejorRtt = t1 - t0; desfase = r.ahora - (t0 + t1) / 2; }
+        if (typeof r.inicio === "number" && isFinite(r.inicio) && r.inicio > 0) fiesta = r.inicio;
+      }
       if (r && r.ok) { pintarEvento(r.modo); document.getElementById("link-alumnos").hidden = r.alumnos !== true; if (r.cada) esperaEvento = r.cada; }
     } catch (_) {}
   }

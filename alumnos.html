@@ -266,8 +266,10 @@ const guardado = {   // el navegador puede negar el almacenamiento (modo privado
 let sesion = guardado.leer("localStorage", SESION) || "", yo = null, vista = "subir";
 const SIN_RED = "No hay conexión con el servidor. Inténtalo de nuevo.";
 
+/* Tiempo límite de 90 s (si el navegador lo permite): una subida colgada se corta y se trata como "sin conexión" (se reintenta). */
+const LIMITE = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? () => AbortSignal.timeout(90000) : () => undefined;
 async function api(body) {
-  const r = await (await fetch(API, { method: "POST", body: JSON.stringify(body) })).json();
+  const r = await (await fetch(API, { method: "POST", body: JSON.stringify(body), signal: LIMITE() })).json();
   if (r && r.msg === "Acción desconocida") r.msg = "El panel de alumnos estará disponible muy pronto.";
   return r;
 }

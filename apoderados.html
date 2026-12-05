@@ -78,6 +78,8 @@
   .der.ok { background: rgba(46,229,157,.18); color: #7ff3c4; }
   .der.falta { background: rgba(245,166,35,.2); color: var(--oro-2); }
   .der.pronto { background: rgba(255,255,255,.1); color: var(--suave); }
+  .faltan { text-align: center; color: var(--suave); font-size: .8rem; margin: -.2rem 0 .8rem; font-variant-numeric: tabular-nums; }
+  .faltan[hidden] { display: none; }
   .evento-vivo { display: block; text-decoration: none; color: #fff; text-align: center; font-weight: 800; border-radius: 1.1rem; padding: .95rem; margin-bottom: .9rem; background: linear-gradient(110deg, #ff3d7f, var(--viol)); }
   dl.datos { margin: 0; }
   dl.datos div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.09); }
@@ -235,6 +237,7 @@
 
     <div id="v-inicio">
       <a class="evento-vivo" id="vivo" href="asistencia.html" hidden></a>
+      <p class="faltan" id="faltan" aria-live="off" hidden></p>
       <button class="acceso" type="button" data-ir="autorizados"><span class="ico">👨‍👩‍👧</span><span><strong>Autorizados para el retiro</strong><small id="rAut"></small></span><span class="der ok">Ver</span></button>
       <button class="acceso" type="button" data-ir="foto"><span class="ico">📸</span><span><strong>Foto del alumno</strong><small>Ayudará a encontrar sus fotos de la fiesta</small></span><span class="der" id="rFoto"></span></button>
       <button class="acceso" type="button" data-ir="musica"><span class="ico">🎶</span><span><strong>Música de la fiesta</strong><small>Pide, vota y dedícale una canción</small></span><span class="der nuevo" id="rMus">Nuevo</span></button>
@@ -544,6 +547,7 @@ function pintar() {
   $("rFoto").className = "der " + (a.foto ? "ok" : "falta");
   const vivo = $("vivo"); vivo.hidden = !datos.evento;
   vivo.textContent = datos.evento === "fiesta" ? "🎉 ¡La fiesta comenzó! Ver asistencia en vivo →" : "🧪 Simulacro en curso · ver asistencia →";
+  pintarFaltan();
   const dl = $("misDatos"); dl.textContent = "";
   [["Alumno", a.alumno], ["Apoderado", a.apoderado], ["Teléfono", a.tel], ["Correo", a.email], ["RUT apoderado", a.rut || "—"]].forEach(([t, v]) => {
     const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -552,6 +556,18 @@ function pintar() {
   pintarAutorizados(); pintarFoto();
   $("rPanel").hidden = true;
 }
+
+/* Contador discreto hasta la fiesta. El portal no consulta "evento": usa la fecha fija y la hora del teléfono (sin peticiones extra). */
+const INICIO_FIESTA = new Date("2026-12-16T20:00:00-03:00").getTime();   // 16-dic 20:00 hora Chile
+const dos = n => String(n).padStart(2, "0");
+function pintarFaltan() {
+  const f = $("faltan"), diff = INICIO_FIESTA - Date.now();
+  if (!datos || datos.evento === "fiesta" || !(diff > 0)) { f.hidden = true; return; }
+  const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
+  f.textContent = "Faltan " + (d ? d + (d === 1 ? " día " : " días ") : "") + dos(h) + ":" + dos(m) + ":" + dos(s) + " para la fiesta";
+  f.hidden = false;
+}
+setInterval(() => { if (!document.hidden && datos) pintarFaltan(); }, 1000);
 
 /* ---------- Autorizados ---------- */
 function persona(n, nombre, detalle, yo) {
