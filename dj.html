@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modo DJ · Prom Party G'30</title>
+<meta name="theme-color" content="#070a1c">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="flyer.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Pantalla para la cabina: oscura, letras grandes, todo a mano con el pulgar */
+  html { font-size:clamp(17px, 1vw + 13px, 21px); }
+  body.dentro { padding:0; }
+  body.dentro .aurora { opacity:.35; }
+  .login { padding-top:12vh; }
+  .login .pin-dj { text-align:center; font-size:1.6rem; letter-spacing:.3em; min-height:3.4rem; margin:.3rem 0 1rem; }
+  .login h1 { font-size:2.2rem; text-align:center; }
+  .login .sub { text-align:center; }
+  .login .ayuda { color:var(--suave); font-size:.82rem; margin:-.5rem 0 1rem; text-align:center; }
+  button { font:inherit; }
+  :focus-visible { outline:3px solid var(--cian); outline-offset:2px; }
+
+  /* Barra superior fija: lo que está sonando */
+  .barra-top { position:fixed; z-index:10; top:0; left:0; right:0; display:flex; align-items:center; gap:.7rem;
+    padding:max(.55rem, env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-right)) .55rem max(.8rem, env(safe-area-inset-left));
+    background:rgba(7,10,28,.97); border-bottom:1px solid var(--borde); box-shadow:0 .6rem 1.6rem rgba(0,0,0,.5); }
+  .barra-top .ahora { flex:1; min-width:0; }
+  .barra-top .ahora b { display:block; font-size:1.08rem; line-height:1.25; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
+  .barra-top .ahora b.nada { color:var(--suave); font-weight:700; }
+  .barra-top .ahora.on b { color:#7dffc6; }
+  .barra-top .hora { display:block; font-size:.74rem; color:var(--suave); margin-top:.15rem; }
+  .barra-top .hora.mal { color:#ffb3bd; }
+  .salir { flex:none; min-width:3.4rem; min-height:3rem; padding:0 .9rem; border-radius:.9rem; cursor:pointer; color:var(--texto); background:rgba(255,255,255,.08); border:1px solid var(--borde); font-weight:700; font-size:.9rem; }
+
+  .zona { padding:calc(5.6rem + env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-right)) calc(6.4rem + env(safe-area-inset-bottom)) max(.8rem, env(safe-area-inset-left)); max-width:46rem; margin:0 auto; position:relative; z-index:1; }
+
+  /* Pestañas abajo, al alcance del pulgar */
+  .tabs { position:fixed; z-index:10; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:.3rem;
+    padding:.4rem max(.4rem, env(safe-area-inset-right)) max(.4rem, env(safe-area-inset-bottom)) max(.4rem, env(safe-area-inset-left));
+    background:rgba(10,14,36,.98); border-top:1px solid var(--borde); }
+  .tabs button { min-height:3.6rem; border-radius:.9rem; border:1px solid transparent; background:none; color:var(--suave); cursor:pointer; font-weight:700; font-size:.8rem; line-height:1.2; padding:.3rem .2rem; }
+  .tabs button span { display:block; font-size:1.25rem; }
+  .tabs button[aria-selected=true] { color:#fff; background:linear-gradient(135deg, rgba(245,166,35,.3), rgba(25,211,230,.2)); border-color:rgba(255,211,107,.5); }
+  .tabs button .pend { color:#ffd36b; }
+
+  .panel-tab h2 { font-size:.8rem; letter-spacing:.18em; text-transform:uppercase; color:var(--oro-2); margin:.4rem 0 .8rem; }
+  .vacio { color:var(--suave); text-align:center; padding:2rem 1rem; font-size:1rem; border:1px dashed var(--borde); border-radius:1.2rem; }
+  .lista { display:flex; flex-direction:column; gap:.8rem; }
+
+  /* Tarjetas de canción */
+  .card { display:grid; grid-template-columns:auto 1fr; gap:.6rem .9rem; align-items:start; padding:.9rem; border-radius:1.2rem; background:#10163a; border:1px solid var(--borde); transition:opacity .2s; }
+  .card.ocupado { opacity:.45; pointer-events:none; }
+  .card.recien { animation:recien 3.2s ease-out; }
+  @keyframes recien { 0%, 35% { border-color:var(--oro-2); box-shadow:0 0 0 3px rgba(255,211,107,.45), 0 0 2rem rgba(255,211,107,.35); background:#2a2a3a; } }
+  .portada { width:4.6rem; height:4.6rem; border-radius:.8rem; object-fit:cover; display:grid; place-items:center; font-size:2rem; background:linear-gradient(135deg, rgba(138,77,255,.5), rgba(25,211,230,.3)); flex:none; }
+  .card.chica .portada { width:3.2rem; height:3.2rem; font-size:1.4rem; }
+  .tx { min-width:0; }
+  .tx h3 { font-size:1.3rem; line-height:1.2; overflow-wrap:anywhere; }
+  .tx .art { color:#d6ddf2; font-size:1.02rem; margin-top:.15rem; overflow-wrap:anywhere; }
+  .chips { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.45rem; }
+  .chip { font-size:.8rem; font-weight:800; border-radius:99px; padding:.2rem .6rem; border:1px solid var(--borde); color:#fff; background:rgba(255,255,255,.08); }
+  .chip.votos { background:rgba(138,77,255,.28); border-color:rgba(176,140,255,.6); }
+  .chip.nuevo { background:#1e7a4f; border-color:#2ee59d; }
+  .chip.exp { background:#7a1f2c; border-color:#ff8a98; }
+  .chip.hora { color:var(--suave); }
+  .acc { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:.5rem; }
+  .acc.dos { grid-template-columns:1fr 1fr; }
+  .acc.uno { grid-template-columns:1fr; }
+  .acc button { min-height:3.4rem; border-radius:1rem; cursor:pointer; font-weight:800; font-size:.98rem; line-height:1.15; padding:.4rem; color:#fff; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); }
+  .acc button:active { transform:scale(.97); }
+  .acc .b-sonando { background:#13614a; border-color:#2ee59d; }
+  .acc .b-ya { background:#1d3b78; border-color:#6ea8ff; }
+  .acc .b-no { background:#4a1b26; border-color:#ff8a98; color:#ffd9de; }
+  .acc .b-no.armado { background:#c42d45; border-color:#fff; color:#fff; font-size:.85rem; }
+  .acc .b-cola { background:rgba(25,211,230,.15); border-color:var(--cian); }
+  .acc .b-leida { background:#13614a; border-color:#2ee59d; }
+
+  /* Lo que está sonando, arriba de la cola */
+  .sonando-card { border:2px solid #2ee59d; background:linear-gradient(135deg, rgba(46,229,157,.2), rgba(25,211,230,.12)); margin-bottom:1rem; }
+  .sonando-card .eti { grid-column:1 / -1; font-size:.75rem; letter-spacing:.16em; text-transform:uppercase; font-weight:800; color:#7dffc6; }
+
+  /* Dedicatorias: el mensaje se lee al micrófono */
+  .ded .para { grid-column:1 / -1; font-size:1.15rem; font-weight:800; }
+  .ded .para small { display:block; font-size:.85rem; font-weight:700; color:var(--suave); margin-top:.1rem; }
+  .ded .mensaje { grid-column:1 / -1; font-size:1.45rem; line-height:1.35; font-weight:700; color:#fff3d6; padding:.7rem .9rem; border-left:4px solid var(--oro-2); background:rgba(255,211,107,.08); border-radius:.4rem .8rem .8rem .4rem; overflow-wrap:anywhere; }
+  .ded.leida { opacity:.5; }
+  .ded.leida .mensaje { font-size:1.1rem; }
+  .sep { color:var(--suave); font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; margin:1rem 0 .2rem; }
+
+  /* Aviso con "Deshacer" */
+  .toast { position:fixed; z-index:20; left:50%; transform:translateX(-50%); bottom:calc(5.2rem + env(safe-area-inset-bottom)); width:min(calc(100% - 1.2rem), 34rem);
+    display:flex; align-items:center; gap:.7rem; padding:.6rem .6rem .6rem 1rem; border-radius:1rem; background:#0f5b40; border:1px solid rgba(46,229,157,.8); box-shadow:0 1rem 2rem rgba(0,0,0,.6); font-weight:700; }
+  .toast.mal { background:#6d1a26; border-color:rgba(255,90,110,.85); }
+  .toast span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .toast button { flex:none; min-height:3rem; min-width:3rem; padding:0 1rem; border-radius:.8rem; cursor:pointer; font-weight:800; color:#1a1204; background:var(--oro-2); border:none; }
+  .toast button.cerrar { background:rgba(255,255,255,.15); color:#fff; padding:0 .8rem; }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- Ingreso con el PIN de DJ -->
+<main class="contenedor login" id="login">
+  <h1>🎶 Modo DJ</h1>
+  <p class="sub">Prom Party G'30 · pedidos, dedicatorias y lo que está sonando.</p>
+  <form class="tarjeta" id="fLogin" autocomplete="off" novalidate>
+    <label for="pin">PIN de DJ</label>
+    <input type="password" id="pin" class="pin-dj" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="ayuda">El Staff y el Admin también pueden entrar con su PIN.</p>
+    <p class="msg mal oculto" id="loginError" role="alert"></p>
+    <p class="msg info oculto" id="version" role="status">El Modo DJ estará disponible cuando se publique la nueva versión del servidor.</p>
+    <button class="btn" id="entrar" type="submit">Entrar</button>
+  </form>
+  <p class="pie">The Mackay School &amp; St Margaret's · Prom Party G'30</p>
+</main>
+
+<!-- Panel del DJ -->
+<div id="panel" class="oculto">
+  <header class="barra-top">
+    <div class="ahora" id="ahora" aria-live="polite"><b class="nada" id="ahoraTxt">Nada sonando</b><span class="hora" id="hora">Cargando…</span></div>
+    <button type="button" class="salir" id="salir">Salir</button>
+  </header>
+
+  <main class="zona">
+    <section class="panel-tab" id="t-cola" role="tabpanel" aria-labelledby="tb-cola">
+      <div id="sonandoCaja"></div>
+      <h2>En cola · las más votadas primero</h2>
+      <p class="vacio oculto" id="vCola">No hay canciones en cola.</p>
+      <div class="lista" id="lCola"></div>
+    </section>
+    <section class="panel-tab oculto" id="t-sonaron" role="tabpanel" aria-labelledby="tb-sonaron">
+      <h2>Ya sonaron esta noche</h2>
+      <p class="vacio oculto" id="vSonaron">Todavía no suena ninguna canción pedida.</p>
+      <div class="lista" id="lSonaron"></div>
+    </section>
+    <section class="panel-tab oculto" id="t-dedic" role="tabpanel" aria-labelledby="tb-dedic">
+      <h2>Dedicatorias de las familias</h2>
+      <p class="vacio oculto" id="vDedic">No hay dedicatorias.</p>
+      <div class="lista" id="lDedic"></div>
+      <p class="sep oculto" id="sepLeidas">Ya leídas</p>
+      <div class="lista" id="lLeidas"></div>
+    </section>
+    <section class="panel-tab oculto" id="t-novan" role="tabpanel" aria-labelledby="tb-novan">
+      <h2>No van esta noche</h2>
+      <p class="vacio oculto" id="vNovan">Ninguna canción descartada.</p>
+      <div class="lista" id="lNovan"></div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Listas del DJ">
+    <button type="button" role="tab" id="tb-cola" data-tab="cola" aria-controls="t-cola" aria-selected="true"><span>🎧</span>En cola (<b id="nCola">0</b>)</button>
+    <button type="button" role="tab" id="tb-sonaron" data-tab="sonaron" aria-controls="t-sonaron" aria-selected="false"><span>✓</span>Ya sonaron (<b id="nSonaron">0</b>)</button>
+    <button type="button" role="tab" id="tb-dedic" data-tab="dedic" aria-controls="t-dedic" aria-selected="false"><span>💜</span>Dedicatorias (<b id="nDedic" class="pend">0</b> sin leer)</button>
+    <button type="button" role="tab" id="tb-novan" data-tab="novan" aria-controls="t-novan" aria-selected="false"><span>✕</span>No van (<b id="nNovan">0</b>)</button>
+  </nav>
+
+  <div class="toast oculto" id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button type="button" id="toastDeshacer">Deshacer</button><button type="button" class="cerrar" id="toastCerrar" aria-label="Cerrar aviso">×</button></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const API = window.API_URL;
+const CADA = 10000;   // cada 10 s se pide la lista de nuevo
+const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
+const leer = k => { try { return sessionStorage.getItem(k) || ""; } catch (_) { return ""; } };
+/* Claves propias del DJ: no pisan la sesión del staff (escaner.html usa pin_g30 / tk_g30) */
+let pin = leer("pin_dj_g30"), tk = leer("tk_dj_g30");
+let datos = null, tab = "cola", reloj = null, pidiendo = false, seq = 0, aplicado = 0, primera = true;
+const vistos = new Set();             // tarjetas ya mostradas: lo nuevo en la cola y en dedicatorias se resalta un momento
+const scrollDe = {};                  // posición de cada pestaña
+
+async function api(body) {
+  const res = await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ pin: tk ? "" : pin, tk, como: "dj" }, body)) });   // text/plain: sin preflight CORS
+  const r = await res.json();
+  if (r && r.tk) { tk = r.tk; guardar("tk_dj_g30", tk); }
+  return r || {};
+}
+
+/* ---------- utilidades de DOM (todo texto del servidor va por textContent) ---------- */
+function el(tag, cls, texto) { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
+function boton(texto, cls, fn) { const b = el("button", cls, texto); b.type = "button"; b.onclick = fn; return b; }
+function portada(img) {
+  if (typeof img === "string" && /^https:\/\//i.test(img)) {
+    const i = el("img", "portada"); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.referrerPolicy = "no-referrer"; i.src = img;
+    i.onerror = () => i.replaceWith(el("span", "portada", "🎵"));
+    return i;
+  }
+  const s = el("span", "portada", "🎵"); s.setAttribute("aria-hidden", "true"); return s;
+}
+const titulo = c => (c && c.t ? String(c.t) : "Sin título");
+const artista = c => (c && c.a ? String(c.a) : "Artista sin indicar");
+const lista = v => Array.isArray(v) ? v : [];
+function horaLocal() { return new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+
+/* ---------- ingreso ---------- */
+function errorLogin(t) { const e = $("loginError"); e.textContent = t || ""; e.classList.toggle("oculto", !t); }
+function mostrarLogin(texto, version) {
+  detener();
+  $("panel").classList.add("oculto"); $("login").classList.remove("oculto"); document.body.classList.remove("dentro");
+  errorLogin(texto); $("version").classList.toggle("oculto", !version);
+  $("pin").value = "";
+}
+function cerrarSesion(texto, version) {
+  pin = ""; tk = ""; datos = null; primera = true; vistos.clear(); guardar("pin_dj_g30", null); guardar("tk_dj_g30", null);
+  ocultarToast(); soltarPantalla();
+  ["lCola", "lSonaron", "lDedic", "lLeidas", "lNovan", "sonandoCaja"].forEach(id => $(id).textContent = "");
+  mostrarLogin(texto, version);
+}
+$("fLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  errorLogin(""); $("version").classList.add("oculto");
+  if (!API) return errorLogin("El sistema todavía no está habilitado (en construcción).");
+  const p = $("pin").value.trim(); if (!p) return errorLogin("Escribe el PIN de DJ.");
+  pin = p; tk = "";   // con PIN se pide un pase nuevo
+  const b = $("entrar"); b.disabled = true; b.textContent = "Verificando…";
+  try {
+    const r = await api({ accion: "djLista" });
+    if (r.ok) { guardar("pin_dj_g30", pin); entrarPanel(r); }
+    else if (r.msg === "Acción desconocida") { pin = ""; $("version").classList.remove("oculto"); }
+    else { pin = ""; errorLogin(r.msg || (r.auth === false ? "PIN incorrecto." : "No se pudo entrar.")); }   // bloqueado, otroRol, sinDj: el msg del servidor tal cual
+  } catch (_) { pin = ""; errorLogin("Sin conexión con el servidor."); }
+  b.disabled = false; b.textContent = "Entrar";
+});
+$("salir").onclick = () => cerrarSesion("");
+
+function entrarPanel(r) {
+  $("login").classList.add("oculto"); $("panel").classList.remove("oculto"); document.body.classList.add("dentro");
+  irTab(tab);
+  if (r) { aplicar(r, ++seq); }
+  pedirPantalla();
+  programar(r ? CADA : 0);
+}
+
+/* ---------- actualización automática ---------- */
+function detener() { clearTimeout(reloj); reloj = null; }
+function programar(ms) { detener(); reloj = setTimeout(refrescar, ms); }
+async function pedir(body) {
+  const n = ++seq;
+  const r = await api(body);
+  if (r.auth === false || r.permiso === false) { cerrarSesion(r.bloqueado ? r.msg : "La sesión de DJ terminó. Vuelve a entrar con el PIN."); return null; }
+  if (r.msg === "Acción desconocida") { cerrarSesion("", true); return null; }
+  if (r.ok || Array.isArray(r.cola)) aplicar(r, n);   // djMarcar puede responder ok:false + msg + la lista al día
+  return r;
+}
+async function refrescar() {
+  detener();
+  if (!tk && !pin) return;
+  if (document.hidden) return;          // pausa con la pestaña oculta; al volver se actualiza al tiro
+  if (pidiendo) return programar(CADA);
+  pidiendo = true;
+  try {
+    const r = await pedir({ accion: "djLista" });
+    if (r === null) return;             // volvió al ingreso
+    if (!r.ok) avisoHora("No se pudo actualizar · reintentando…");
+  } catch (_) { avisoHora("Sin conexión · reintentando…"); }
+  finally { pidiendo = false; }
+  if (tk || pin) programar(CADA);
+}
+function avisoHora(t) { const h = $("hora"); h.textContent = t; h.classList.add("mal"); }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || $("panel").classList.contains("oculto")) return;
+  pedirPantalla(); refrescar();
+});
+
+/* ---------- pantalla siempre encendida ---------- */
+let candado = null;
+async function pedirPantalla() {
+  if (!("wakeLock" in navigator) || document.hidden || candado) return;
+  try { candado = await navigator.wakeLock.request("screen"); candado.addEventListener("release", () => { candado = null; }); } catch (_) { candado = null; }
+}
+function soltarPantalla() { if (candado) { candado.release().catch(() => {}); candado = null; } }
+
+/* ---------- pestañas ---------- */
+const TABS = ["cola", "sonaron", "dedic", "novan"];
+function irTab(t) {
+  if (!$("panel").classList.contains("oculto")) scrollDe[tab] = window.scrollY;
+  tab = TABS.indexOf(t) >= 0 ? t : "cola";
+  TABS.forEach(x => { $("t-" + x).classList.toggle("oculto", x !== tab); $("tb-" + x).setAttribute("aria-selected", x === tab); });
+  window.scrollTo(0, scrollDe[tab] || 0);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => irTab(b.dataset.tab));
+
+/* ---------- pintar sin parpadeo: se reutilizan las tarjetas que no cambiaron ---------- */
+function reconciliar(cont, items, clave, crear, resaltar) {
+  const previos = new Map();
+  Array.from(cont.children).forEach(x => x.dataset.k ? previos.set(x.dataset.k, x) : x.remove());
+  items.forEach((it, i) => {
+    const k = clave(it), sig = JSON.stringify(it);
+    let x = previos.get(k);
+    if (x) previos.delete(k);
+    if (!x || x.dataset.sig !== sig) {
+      const nuevo = crear(it); nuevo.dataset.k = k; nuevo.dataset.sig = sig;
+      if (resaltar && !primera && !vistos.has(k)) { nuevo.classList.add("recien"); setTimeout(() => nuevo.classList.remove("recien"), 3300); }
+      if (x) x.replaceWith(nuevo);
+      x = nuevo;
+    }
+    vistos.add(k);
+    if (cont.children[i] !== x) cont.insertBefore(x, cont.children[i] || null);
+  });
+  previos.forEach(x => x.remove());
+}
+
+function aplicar(r, n) {
+  if (n < aplicado) return;   // llegó tarde una respuesta más vieja que la ya pintada
+  aplicado = n; datos = r;
+  const cola = lista(r.cola), sonaron = lista(r.sonaron), novan = lista(r.noVan), deds = lista(r.dedicatorias);
+  const sinLeer = deds.filter(d => !d.leida), leidas = deds.filter(d => d.leida);
+
+  // barra superior
+  const s = r.sonando && r.sonando.t ? r.sonando : null;
+  $("ahora").classList.toggle("on", !!s);
+  const at = $("ahoraTxt"); at.classList.toggle("nada", !s);
+  at.textContent = s ? "🎶 Sonando ahora: " + titulo(s) + (s.a ? " — " + s.a : "") : "Nada sonando";
+  const h = $("hora"); h.classList.remove("mal"); h.textContent = "Actualizado " + (r.hora ? String(r.hora) : horaLocal());
+
+  // contadores de las pestañas
+  $("nCola").textContent = cola.length; $("nSonaron").textContent = sonaron.length; $("nDedic").textContent = sinLeer.length; $("nNovan").textContent = novan.length;
+
+  // sonando ahora (arriba de la cola)
+  reconciliar($("sonandoCaja"), s ? [s] : [], c => "s" + c.id, tarjetaSonando);
+  reconciliar($("lCola"), cola, c => "c" + c.id, tarjetaCola, true);
+  $("vCola").classList.toggle("oculto", cola.length > 0);
+  reconciliar($("lSonaron"), sonaron, c => "y" + c.id, c => tarjetaSimple(c, c.hora ? "Sonó " + c.hora : ""));
+  $("vSonaron").classList.toggle("oculto", sonaron.length > 0);
+  reconciliar($("lNovan"), novan, c => "n" + c.id, c => tarjetaSimple(c, ""));
+  $("vNovan").classList.toggle("oculto", novan.length > 0);
+  reconciliar($("lDedic"), sinLeer, d => "d" + d.id, tarjetaDedicatoria, true);
+  reconciliar($("lLeidas"), leidas, d => "d" + d.id, tarjetaDedicatoria);
+  $("vDedic").classList.toggle("oculto", deds.length > 0);
+  $("sepLeidas").classList.toggle("oculto", !leidas.length || !sinLeer.length);
+  primera = false;
+}
+
+/* ---------- tarjetas ---------- */
+function cabeza(c, chips) {
+  const tx = el("div", "tx");
+  tx.append(el("h3", "", titulo(c)), el("p", "art", artista(c)));
+  if (chips.length) { const ch = el("div", "chips"); chips.forEach(x => ch.append(x)); tx.append(ch); }
+  return tx;
+}
+function chipsDe(c) {
+  const l = [];
+  if (c.v != null) l.push(el("span", "chip votos", "💜 " + (Number(c.v) || 0)));
+  if (c.nuevo) l.push(el("span", "chip nuevo", "Nuevo"));
+  if (c.e) l.push(el("span", "chip exp", "Explícita"));
+  if (typeof c.pedida === "string" && c.pedida) l.push(el("span", "chip hora", "Pedida " + c.pedida));
+  return l;
+}
+function tarjetaCola(c) {
+  const d = el("article", "card");
+  d.append(portada(c.img), cabeza(c, chipsDe(c)));
+  const acc = el("div", "acc");
+  const bS = boton("▶ Sonando", "b-sonando", () => marcar(c, "sonando", bS, "cola"));
+  const bY = boton("✓ Ya la puse", "b-ya", () => marcar(c, "sono", bY, "cola"));
+  const bN = boton("✕ No va", "b-no", () => dobleToque(bN, "✕ No va", () => marcar(c, "novan", bN, "cola")));
+  acc.append(bS, bY, bN); d.append(acc);
+  return d;
+}
+function tarjetaSonando(c) {
+  const d = el("article", "card sonando-card");
+  const chips = chipsDe(c); if (c.desde) chips.push(el("span", "chip hora", "Desde " + c.desde));
+  d.append(el("p", "eti", "🎶 Sonando ahora"), portada(c.img), cabeza(c, chips));
+  const acc = el("div", "acc dos");
+  const bY = boton("✓ Ya sonó", "b-ya", () => marcar(c, "sono", bY, "sonando"));
+  const bC = boton("↩ Volver a la cola", "b-cola", () => marcar(c, "cola", bC, "sonando"));
+  acc.append(bY, bC); d.append(acc);
+  return d;
+}
+function tarjetaSimple(c, extra) {
+  const d = el("article", "card chica");
+  const chips = extra ? [el("span", "chip hora", extra)] : [];
+  d.append(portada(c.img), cabeza(c, chips));
+  const acc = el("div", "acc uno");
+  const b = boton("↩ Volver a la cola", "b-cola", () => marcar(c, "cola", b, null));
+  acc.append(b); d.append(acc);
+  return d;
+}
+function tarjetaDedicatoria(x) {
+  const d = el("article", "card ded" + (x.leida ? " leida" : ""));
+  const para = el("p", "para", "💜 Para " + (x.alumno ? String(x.alumno) : "—"));
+  if (x.curso) para.append(el("small", "", String(x.curso)));
+  d.append(para, portada(x.img), cabeza(x, []));
+  if (x.msg) d.append(el("p", "mensaje", "“" + String(x.msg) + "”"));
+  const acc = el("div", "acc uno");
+  const b = x.leida
+    ? boton("Marcar no leída", "b-cola", () => marcar(x, "noleida", b, null))
+    : boton("✓ Leída", "b-leida", () => marcar(x, "leida", b, null));
+  acc.append(b); d.append(acc);
+  return d;
+}
+
+/* "No va" pide un segundo toque antes de 3 s */
+function dobleToque(b, texto, hacer) {
+  if (b.classList.contains("armado")) { clearTimeout(b._t); b.classList.remove("armado"); b.textContent = texto; return hacer(); }
+  b.classList.add("armado"); b.textContent = "Toca otra vez para confirmar";
+  b._t = setTimeout(() => { b.classList.remove("armado"); b.textContent = texto; }, 3000);
+}
+
+/* ---------- marcar ---------- */
+const HECHO = { sonando: "▶ Sonando ahora", sono: "✓ Marcada como puesta", novan: "✕ Movida a «No van»", cola: "↩ Volvió a la cola", leida: "✓ Dedicatoria leída", noleida: "Dedicatoria marcada como no leída" };
+async function marcar(c, estado, b, previo) {
+  const card = b && b.closest(".card"); if (card) card.classList.add("ocupado");
+  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(20);   // solo tras un toque real
+  try {
+    const r = await pedir({ accion: "djMarcar", id: c.id, estado });
+    if (r === null) return;
+    if (r.ok) {
+      const txt = HECHO[estado] + ": " + titulo(c);
+      if (previo && previo !== estado) mostrarToast(txt, false, () => marcar(c, previo, null, null));
+      else mostrarToast(txt, false, null);
+    } else { if (card) card.classList.remove("ocupado"); mostrarToast(r.msg || "No se pudo guardar. Inténtalo de nuevo.", true, null); }
+  } catch (_) { if (card) card.classList.remove("ocupado"); mostrarToast("Sin conexión: no se guardó. Inténtalo de nuevo.", true, null); }
+}
+
+/* ---------- aviso con Deshacer (10 s) ---------- */
+let relojToast = null, deshacer = null;
+function mostrarToast(t, mal, fnDeshacer) {
+  deshacer = fnDeshacer;
+  $("toastTxt").textContent = t;
+  $("toast").classList.toggle("mal", !!mal);
+  $("toastDeshacer").classList.toggle("oculto", !fnDeshacer);
+  $("toast").classList.remove("oculto");
+  clearTimeout(relojToast); relojToast = setTimeout(ocultarToast, fnDeshacer ? 10000 : 4500);
+}
+function ocultarToast() { clearTimeout(relojToast); deshacer = null; $("toast").classList.add("oculto"); }
+$("toastDeshacer").onclick = () => { const f = deshacer; ocultarToast(); if (f) f(); };
+$("toastCerrar").onclick = ocultarToast;
+
+/* ---------- inicio ---------- */
+if (API && (tk || pin)) entrarPanel(null);
+else { pin = ""; tk = ""; mostrarLogin(API ? "" : "El sistema todavía no está habilitado (en construcción).", false); }
+</script>
+</body>
+</html>

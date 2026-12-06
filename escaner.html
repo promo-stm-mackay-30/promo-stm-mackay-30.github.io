@@ -407,6 +407,7 @@
         <div class="mus-k"><div><b id="kPed">–</b><span>Canciones</span></div><div><b id="kVot">–</b><span>Votos</span></div><div><b id="kDed">–</b><span>Dedicatorias</span></div></div>
         <p class="nota" id="kPlaylist"></p>
         <button class="btn sec" id="bDj" type="button">Ver pedidos y dedicatorias</button>
+        <a class="btn sec" href="dj.html" target="_blank" rel="noopener" style="margin-top:.7rem">🎧 Abrir pantalla del DJ</a>
       </div>
       <div class="tarjeta solo-admin">
         <h2>📱 Panel de alumnos</h2>
@@ -493,6 +494,7 @@
       <div class="clave" id="c_admin2" hidden><label for="k_admin2"><span>Repite el nuevo PIN de Admin</span></label><input type="password" id="k_admin2" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></div>
       <div class="clave"><label for="k_staff"><span>Nuevo PIN de Staff</span><small id="h_staff"></small></label><input type="password" id="k_staff" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
       <div class="clave"><label for="k_puerta"><span>Nuevo PIN de Control de Acceso</span><small id="h_puerta"></small></label><input type="password" id="k_puerta" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
+      <div class="clave" id="c_dj" hidden><label for="k_dj"><span>Nuevo PIN del Modo DJ</span><small id="h_dj"></small></label><input type="password" id="k_dj" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
       <h4>Para iniciar o finalizar</h4>
       <div class="clave"><label for="k_fiesta"><span>Nuevo PIN de la fiesta</span><small id="h_fiesta"></small></label><input type="password" id="k_fiesta" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" inputmode="numeric" placeholder="4 a 12 números"></div>
       <div class="clave"><label for="k_simulacro"><span>Nuevo PIN del simulacro</span><small id="h_simulacro"></small></label><input type="password" id="k_simulacro" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" inputmode="numeric" placeholder="4 a 12 números"></div>
@@ -1089,6 +1091,11 @@ function pintarDj() {
   const r = musDj, cont = $("djListas"); cont.textContent = "";
   $("djResumen").textContent = `${r.pedidos.length} canciones pedidas · ${r.dedicatorias.length} dedicatorias. Las más votadas van primero. El DJ decide; "Ocultar" la saca de la lista de las familias.`;
   const seccion = (titulo, clase) => { const h = document.createElement("h4"); h.className = clase || ""; h.textContent = titulo; cont.append(h); };
+  // v18: lo que marcó el DJ (con v17 estos campos no vienen y no se muestra nada)
+  const lineaDj = (texto, color) => { const p = document.createElement("p"); p.className = "nota"; p.style.cssText = "margin:0 0 .4rem;font-weight:700;color:" + color; p.textContent = texto; cont.append(p); };
+  if (r.sonando && r.sonando.t) lineaDj("🎶 Sonando: " + r.sonando.t + (r.sonando.a ? " — " + r.sonando.a : ""), "var(--ok)");
+  const nSon = typeof r.nSonaron === "number" ? r.nSonaron : Array.isArray(r.sonaron) ? r.sonaron.length : null;
+  if (nSon != null) lineaDj("Ya sonaron: " + nSon, "var(--suave)");
   const acciones = (c, oculta) => {
     const acc = document.createElement("div"); acc.className = "acc";
     const a = document.createElement("a"); a.href = buscarSpotify(c); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Spotify";
@@ -1102,7 +1109,7 @@ function pintarDj() {
   r.pedidos.forEach((c, i) => { const f = filaDj(c, i + 1); const v = document.createElement("span"); v.className = "vt"; v.textContent = "💜 " + c.v; f.append(v, acciones(c, false)); cont.append(f); });
   seccion("💜 Dedicatorias", "falta");
   if (!r.dedicatorias.length) cont.insertAdjacentHTML("beforeend", '<p class="nota">Todavía no hay dedicatorias.</p>');
-  r.dedicatorias.forEach(c => { const f = filaDj(c, "💜", `<small>Para <b style="display:inline;color:#fff">${esc(c.alumno)}</b> · ${esc(c.curso)}</small>${c.msg ? `<i>“${esc(c.msg)}”</i>` : ""}`); f.append(acciones(c, false)); cont.append(f); });
+  r.dedicatorias.forEach(c => { const f = filaDj(c, "💜", `<small>Para <b style="display:inline;color:#fff">${esc(c.alumno)}</b> · ${esc(c.curso)}</small>${c.msg ? `<i>“${esc(c.msg)}”</i>` : ""}${c.leida === true ? '<small style="color:var(--ok);font-weight:700">✓ leída</small>' : ""}`); f.append(acciones(c, false)); cont.append(f); });
   if (r.ocultas.length) {
     seccion("🙈 Ocultas");
     r.ocultas.forEach(c => { const f = filaDj(c, "–", c.tipo === "Dedicatoria" ? `<small>Dedicatoria para ${esc(c.alumno)}</small>` : ""); f.append(acciones(c, true)); cont.append(f); });
@@ -1120,7 +1127,7 @@ function textoDj() {
   const r = musDj, l = ["🎶 PROM PARTY G'30 · PEDIDOS DE LAS FAMILIAS (más votadas primero)", ""];
   r.pedidos.forEach((c, i) => l.push(`${i + 1}. ${c.t}${c.a ? " — " + c.a : ""} (💜 ${c.v})${c.e ? " [explícita]" : ""}`));
   l.push("", "💜 DEDICATORIAS", "");
-  r.dedicatorias.forEach(c => l.push(`• Para ${c.alumno} (${c.curso}): ${c.t}${c.a ? " — " + c.a : ""}${c.msg ? ` · “${c.msg}”` : ""}`));
+  r.dedicatorias.forEach(c => l.push(`• Para ${c.alumno} (${c.curso}): ${c.t}${c.a ? " — " + c.a : ""}${c.msg ? ` · “${c.msg}”` : ""}${c.leida === true ? " ✓ leída" : ""}`));
   return l.join("\n");
 }
 $("bDj").onclick = () => { $("dj").classList.remove("oculto"); $("djRes").textContent = ""; if (musDj) pintarDj(); else $("djResumen").textContent = "Cargando…"; cargarMusicaDj(); };
@@ -1143,11 +1150,12 @@ $("djCsv").onclick = () => {
 };
 
 /* ===== Más (solo Admin): cambiar claves y PIN. El servidor exige el PIN de Admin actual. ===== */
-const CAMPOS_CLAVE = ["admin", "staff", "puerta", "fiesta", "simulacro"];
+const CAMPOS_CLAVE = ["admin", "staff", "puerta", "dj", "fiesta", "simulacro"];
 function estadoCampos(hay) {
+  $("c_dj").hidden = !(hay && "dj" in hay);   // v18: el PIN del Modo DJ solo aparece si el servidor lo conoce (con v17 no se ofrece)
   CAMPOS_CLAVE.forEach(k => {
     const e = $("h_" + k);
-    e.textContent = !hay ? "" : hay[k] ? "definido ✓" : k === "simulacro" ? "usa el de la fiesta" : k === "fiesta" ? "usa 2030" : "sin definir";
+    e.textContent = !hay ? "" : hay[k] ? "definido ✓" : k === "simulacro" ? "usa el de la fiesta" : k === "fiesta" ? "usa 2030" : k === "dj" ? "sin definir: solo Staff y Admin entran al Modo DJ" : "sin definir";
     e.className = hay && hay[k] ? "ok" : "";
   });
 }
@@ -1172,7 +1180,7 @@ $("clavesForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   const falla = (campo, texto) => { mostrarRes("clavesRes", false, texto); const i = $("k_" + campo); if (i) { i.classList.add("mal"); i.focus(); } };
   const actual = $("k_actual").value, nuevas = {};
-  CAMPOS_CLAVE.forEach(k => { if ($("k_" + k).value) nuevas[k] = $("k_" + k).value; });
+  CAMPOS_CLAVE.forEach(k => { if ($("k_" + k).value && !$("k_" + k).closest("[hidden]")) nuevas[k] = $("k_" + k).value; });
   if (!actual) return falla("actual", "Escribe tu PIN de Admin actual.");
   if (!Object.keys(nuevas).length) return falla("admin", "No escribiste ninguna clave nueva.");
   if (nuevas.admin && nuevas.admin !== $("k_admin2").value) return falla("admin2", "Los dos PIN de Admin nuevos no coinciden.");
@@ -1185,7 +1193,7 @@ $("clavesForm").addEventListener("submit", async ev => {
       const eraAdmin = !!nuevas.admin;
       if (eraAdmin) { pin = nuevas.admin; try { sessionStorage.setItem("pin_g30", pin); } catch (_) {} if (bioGuardado()) { borrarBio(); pintarBio(); } }
       cerrarClaves();
-      mostrarRes("clavesAviso", true, "Cambiado: " + r.cambiadas.join(", ") + "." + (nuevas.admin || nuevas.staff || nuevas.puerta ? " Los otros teléfonos tendrán que entrar de nuevo." : "") + (eraAdmin ? " Vuelve a activar tu huella en esta pestaña." : ""));
+      mostrarRes("clavesAviso", true, "Cambiado: " + r.cambiadas.join(", ") + "." + (nuevas.admin || nuevas.staff || nuevas.puerta || nuevas.dj ? " Los otros teléfonos tendrán que entrar de nuevo." : "") + (eraAdmin ? " Vuelve a activar tu huella en esta pestaña." : ""));
     }
   } catch (_) { mostrarRes("clavesRes", false, "Sin conexión. Antes de repetir, prueba cuál clave quedó."); }
   b.disabled = false; b.textContent = "Guardar cambios";

@@ -109,6 +109,13 @@
   .tuya span { font-size: .66rem; font-weight: 800; color: #1a1204; background: var(--oro-2); border-radius: 99px; padding: .1rem .5rem; }
   .tuya button { background: none; border: none; color: #ff9aa6; font-size: .72rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
   .spotify-marco iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+  /* v18: lo que pone el DJ durante la fiesta */
+  .sonando-ya { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; margin-bottom: 1rem; border-radius: 1.2rem; background: linear-gradient(135deg, rgba(46,229,157,.22), rgba(25,211,230,.14)); border: 1px solid rgba(46,229,157,.6); }
+  .sonando-ya > div { min-width: 0; flex: 1; }
+  .sonando-ya b { display: block; overflow-wrap: anywhere; line-height: 1.3; }
+  .sonando-ya .mia { display: block; margin-top: .25rem; font-weight: 800; color: var(--oro-2); }
+  details.sonaron summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--oro-2); font-weight: 700; }
+  details.sonaron[open] summary { margin-bottom: .4rem; }
 </style>
 </head>
 <body>
@@ -222,6 +229,7 @@
     <div id="v-etiquetado" hidden><div id="gEtiquetado"></div></div>
 
     <div id="v-musica" hidden>
+      <div class="sonando-ya" id="musSonando" role="status" hidden></div>
       <div class="tarjeta">
         <h2>Pide una canción</h2>
         <div class="buscador"><span aria-hidden="true">🔎</span><input type="search" id="busca" placeholder="Canción o artista" aria-label="Buscar canción o artista" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
@@ -233,6 +241,10 @@
         <p class="nota" style="margin-bottom:.4rem">Toca 💜 para votar. El DJ decide qué suena.</p>
         <ol class="ranking" id="ranking"><li class="nota">Cargando…</li></ol>
       </div>
+      <details class="tarjeta sonaron" id="musSonaron" hidden>
+        <summary>Ya sonaron (<span id="nSonaron">0</span>)</summary>
+        <ol class="ranking" id="listaSonaron"></ol>
+      </details>
       <div class="tarjeta" id="musLista" hidden><h2>La playlist del grupo</h2><div class="spotify-marco" id="musPlayer"></div></div>
     </div>
   </section>
@@ -706,8 +718,37 @@ function pintarMusica() {
     }
     ol.append(li);
   });
+  pintarDj(m);
   pintarPlayer();
 }
+/* v18: lo que está sonando y lo que ya sonó. Solo llega durante la fiesta (con el servidor v17 no viene y no se muestra nada).
+   Se repinta solo si cambió, para que no parpadee la portada ni se cierre la lista desplegada. */
+const hayDj = m => !!(m && (m.sonando || (Array.isArray(m.sonaron) && m.sonaron.length)));
+function pintarDj(m) {
+  const s = m.sonando && m.sonando.t ? m.sonando : null, caja = $("musSonando"), sigS = JSON.stringify(s);
+  if (caja.dataset.sig !== sigS) {
+    caja.dataset.sig = sigS; caja.textContent = ""; caja.hidden = !s;
+    if (s) {
+      const tx = document.createElement("div"), b = document.createElement("b");
+      b.textContent = "🎶 Sonando ahora: " + s.t + (s.a ? " — " + s.a : ""); tx.append(b);
+      if (s.mia) { const y = document.createElement("span"); y.className = "mia"; y.textContent = "¡Está sonando tu canción! 🎉"; tx.append(y); }
+      caja.append(tapa(s.img), tx);
+    }
+  }
+  const son = Array.isArray(m.sonaron) ? m.sonaron : [], det = $("musSonaron"), sigY = JSON.stringify(son);
+  det.hidden = !son.length; $("nSonaron").textContent = son.length;
+  if (det.dataset.sig !== sigY) {
+    det.dataset.sig = sigY;
+    const ol = $("listaSonaron"); ol.textContent = "";
+    son.forEach(c => {
+      const li = document.createElement("li"); li.className = "rk"; li.append(filaCancion(c));
+      if (c.mia) { const t = document.createElement("div"); t.className = "tuya"; const y = document.createElement("span"); y.textContent = "Tuya"; t.append(y); li.append(t); }
+      ol.append(li);
+    });
+  }
+}
+/* Durante la fiesta (si el servidor manda datos del DJ) la música se actualiza cada 30 s mientras se mira esta sección */
+setInterval(() => { if (vista === "musica" && !document.hidden && sesion && yo && hayDj(musica)) cargarMusica(); }, 30000);
 async function cambiarMusica(body, texto) {
   try {
     const r = await musicaApi(body);

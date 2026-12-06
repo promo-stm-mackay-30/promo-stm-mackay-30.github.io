@@ -24,6 +24,7 @@
   .vivo-chip.sim { background:rgba(138,77,255,.25); border:1px dashed rgba(200,170,255,.8); color:#e4d6ff; }
   .vivo-chip i { width:.55rem; height:.55rem; border-radius:50%; background:#fff; animation:punto 1.4s ease-out infinite; }
   @keyframes punto { 0% { box-shadow:0 0 0 0 rgba(255,255,255,.7); } 70%,100% { box-shadow:0 0 0 .5rem rgba(255,255,255,0); } }
+  .sonando-vivo { color:#9ff5cf; font-size:.88rem; font-weight:600; margin:-.1rem 0 .8rem; overflow-wrap:anywhere; }   /* v18: lo que pone el DJ */
   .aviso-sim { border:1px dashed rgba(200,170,255,.8); background:rgba(138,77,255,.14); color:#e4d6ff; border-radius:1rem; padding:.7rem .9rem; font-size:.88rem; margin-bottom:1rem; text-align:center; }
 
   /* acceso */
@@ -146,6 +147,7 @@
     </section>
     <span class="vivo-chip" id="chip"><i></i><span id="chipTxt">En vivo</span></span>
     <h1 id="tituloVivo">Asistencia en vivo</h1>
+    <p class="sonando-vivo oculto" id="sonandoVivo"></p>
     <div class="aviso-sim oculto" id="avisoSim">🧪 <b>Simulacro:</b> prueba del sistema. Estos movimientos no son reales.</div>
     <div id="sinEvento" class="tarjeta oculto"><p class="sub" style="margin:0">La fiesta aún no comienza o ya terminó. Esta página se actualiza sola.</p></div>
 
@@ -241,6 +243,9 @@ function pintar(r) {
   $("chipTxt").textContent = sim ? "Simulacro · en vivo" : "En vivo";
   $("tituloVivo").textContent = sim ? "Registro del simulacro" : "Asistencia en vivo";
   $("avisoSim").classList.toggle("oculto", !sim);
+  const son = r.sonando && r.sonando.t ? r.sonando : null;   // v18: canción que marcó el DJ (con v17 no viene)
+  $("sonandoVivo").textContent = son ? "🎶 Sonando: " + son.t + (son.a ? " — " + son.a : "") : "";
+  $("sonandoVivo").classList.toggle("oculto", !son);
   $("sinEvento").classList.toggle("oculto", !!r.modo);
   $("datos").classList.toggle("oculto", !r.modo);
   $("secGrafo").classList.toggle("oculto", !r.modo);
