@@ -1328,7 +1328,7 @@ async function cargarResumen() {
       el.onclick = () => abrirSala(el.dataset.col, el.dataset.cur);
       el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrirSala(el.dataset.col, el.dataset.cur); } };
     });
-    $("kNota").textContent = `Correos de hoy: te quedan ${r.correos.cuota} (se reservan ${r.correos.reserva} para confirmaciones).` + (r.correos.pendientes ? ` Hay ${r.correos.pendientes} confirmaciones pendientes de envío.` : "");
+    $("kNota").textContent = (r.correos.limite ? `Correos de hoy: unos ${r.correos.hoyEnviados} enviados de un tope seguro de ${r.correos.limite} (los anuncios dejan libres ~140 para retiros y códigos).` : `Correos de hoy: te quedan ${r.correos.cuota} (se reservan ${r.correos.reserva} para confirmaciones).`) + (r.correos.pendientes ? ` Hay ${r.correos.pendientes} confirmaciones pendientes de envío.` : "");
     $("kCamp").innerHTML = r.campanas.length ? r.campanas.map(c => `<div class="camp"><b>${esc(c.asunto)}</b><small>${esc(c.fecha)} · ${esc(c.enviados)} de ${esc(c.total)} enviados · ${esc(c.estado)}</small>`
       + (c.estado === "Pendiente" ? `<button class="btn sec" type="button" data-c="${esc(c.id)}" style="margin-top:.5rem">Continuar envío</button><p class="res"></p>` : "") + "</div>").join("")
       : '<p class="nota">Aún no hay envíos.</p>';
