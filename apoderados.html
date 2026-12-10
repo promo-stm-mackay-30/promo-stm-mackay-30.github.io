@@ -370,6 +370,7 @@
 
 <script src="config.js"></script>
 <script src="galeria.js"></script>
+<script src="atras.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const API = window.API_URL;
@@ -1174,6 +1175,7 @@ document.addEventListener("visibilitychange", async () => {
   try { const r = await api({ accion: "portal", sesion }); if (r.ok) actualizar(r); else if (r.sesion === false) cerrarSesion(r.msg); } catch (_) {}
 });
 iniciar();
+AtrasG30("inicio", () => vista, ir, cerrarHoja);   // botón Atrás del teléfono
 </script>
 </body>
 </html>

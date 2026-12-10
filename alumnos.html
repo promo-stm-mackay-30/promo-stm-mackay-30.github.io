@@ -286,6 +286,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="galeria.js"></script>
+<script src="atras.js"></script>
 <script src="lector.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -1057,6 +1058,7 @@ async function iniciar() {
   pantalla("entrada");
 }
 iniciar();
+AtrasG30("subir", () => vista, ir, cerrarHoja);   // botón Atrás del teléfono
 </script>
 </body>
 </html>
