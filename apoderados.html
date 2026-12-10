@@ -374,7 +374,7 @@
 const $ = id => document.getElementById(id);
 const API = window.API_URL;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo", HUELLA = "portal_g30_huella";
+const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo", HUELLA = "portal_g30_huella", HUELLA_NO = "portal_g30_huella_no";
 const guardado = {   // el navegador puede negar el almacenamiento (modo privado): nunca debe romper la página
   leer(a, k) { try { return window[a].getItem(k); } catch (_) { return null; } },
   poner(a, k, v) { try { v == null ? window[a].removeItem(k) : window[a].setItem(k, v); } catch (_) {} }
@@ -537,7 +537,8 @@ async function entrarConHuella(h) {
   } catch (_) { mensaje("e1", SIN_RED); }
   b.disabled = false; b.textContent = textoEntrada();
 }
-async function ofrecerHuella(email) {
+async function ofrecerHuella(email, alAbrir) {
+  if (alAbrir && guardado.leer("localStorage", HUELLA_NO) === email) return;   // ya dijo "Ahora no": al abrir no se insiste
   if (huellaGuardada(email) && !otraVez) return;
   try { if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return; } catch (_) { return; }   // sin huella ni Face ID: no se ofrece
   abrirHoja(`<h1 style="font-size:1.3rem">¿Activar huella o Face ID?</h1>
@@ -545,7 +546,7 @@ async function ofrecerHuella(email) {
     <p class="msg mal" id="eHuella" role="alert" hidden></p>
     <button class="btn" id="pSi" type="button">👆 Activar</button>
     <button class="btn sec" id="pNo" type="button">Ahora no</button>`);
-  $("pNo").onclick = cerrarHoja;
+  $("pNo").onclick = () => { guardado.poner("localStorage", HUELLA_NO, email); cerrarHoja(); };
   $("pSi").onclick = async () => {
     const b = $("pSi"); b.disabled = true; mensaje("eHuella", "");
     try {
@@ -1149,7 +1150,11 @@ async function iniciar() {
   if (sesion) {
     try {
       const r = await api({ accion: "portal", sesion });
-      if (r.ok) return abrir(r);
+      if (r.ok) {
+        abrir(r);
+        if (r.huellas) ofrecerHuella(correoFormato(r.alumnos[0].email), true);
+        return;
+      }
       if (r.sesion === false) return cerrarSesion(r.msg);
       throw 0;
     } catch (_) {
