@@ -213,15 +213,10 @@
       <label for="correo">Tu correo (el que usaste al registrar)</label>
       <input type="email" id="correo" name="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nombre@gmail.com">
       <input class="honey" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="pinBloque" hidden>
-        <label for="pin" style="margin-top:.8rem">Tu PIN de 4 números</label>
-        <input type="password" id="pin" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
-      </div>
       <p class="msg mal" id="e1" role="alert" hidden></p>
       <button class="btn" id="b1" type="submit" style="margin-top:1.1rem">Enviarme el código</button>
     </form>
-    <p class="centro"><button class="enlace" id="modoEntrada" type="button">Tengo un PIN</button></p>
-    <div class="candado"><span>✉️</span><span>La primera vez entras con un <b>código de 6 números</b> que llega a tu correo. Después puedes crear un <b>PIN de 4 números</b>.</span></div>
+    <div class="candado"><span>✉️</span><span>La primera vez entras con un <b>código de 6 números</b> que llega a tu correo. Después puedes activar tu <b>huella o Face ID</b>.</span></div>
   </section>
 
   <!-- ===== Entrada, paso 2 ===== -->
@@ -267,7 +262,6 @@
         <dl class="datos" id="misDatos"></dl>
         <p class="nota" style="margin-top:.8rem">Estos datos no se cambian desde aquí. Si hay un error, escribe a <a class="mail" href="mailto:promo.stm.mackay.30@gmail.com">promo.stm.mackay.30@gmail.com</a>.</p>
       </div>
-      <button class="btn sec" id="bPin" type="button" hidden></button>
     </div>
 
     <div id="v-autorizados" hidden>
@@ -380,7 +374,7 @@
 const $ = id => document.getElementById(id);
 const API = window.API_URL;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo", CON_PIN = "portal_g30_pin";
+const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo", HUELLA = "portal_g30_huella";
 const guardado = {   // el navegador puede negar el almacenamiento (modo privado): nunca debe romper la página
   leer(a, k) { try { return window[a].getItem(k); } catch (_) { return null; } },
   poner(a, k, v) { try { v == null ? window[a].removeItem(k) : window[a].setItem(k, v); } catch (_) {} }
@@ -412,7 +406,7 @@ function cerrarSesion(texto) {
   sesion = ""; datos = null; nuevaFoto = ""; musicaDe = {}; playlistId = ""; musicaCargada = false;
   Object.keys(fotos).forEach(k => delete fotos[k]);
   guardado.poner("localStorage", SESION, null);
-  cerrarHoja(); pantalla("entrada"); modoPin(!!guardado.leer("localStorage", CON_PIN)); mensaje("e1", texto || "");
+  cerrarHoja(); pantalla("entrada"); pintarEntrada(); mensaje("e1", texto || "");
 }
 
 /* ---------- Formatos (los mismos del registro) ---------- */
@@ -480,7 +474,8 @@ $("f1").addEventListener("submit", async ev => {
   $("correo").value = email;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return mensaje("e1", "Escribe un correo válido (ej.: nombre@gmail.com).");
   entrada = { email };
-  if (conPin) return entrarConPin();
+  const h = huellaGuardada(email);
+  if (h) return entrarConHuella(h);
   const b = $("b1"); b.disabled = true; b.textContent = "Enviando…";
   try {
     const r = await pedirCodigo();
@@ -494,70 +489,82 @@ $("f1").addEventListener("submit", async ev => {
       }
     }
   } catch (_) { mensaje("e1", SIN_RED); }
-  b.disabled = false; b.textContent = "Enviarme el código";
+  b.disabled = false; b.textContent = textoEntrada();
 });
 
-/* ---------- PIN de 4 números (opcional): se crea después de entrar con el código ---------- */
-let conPin = false;
-function modoPin(si) {
-  conPin = si; $("pinBloque").hidden = !si; $("pin").value = ""; mensaje("e1", "");
-  $("b1").disabled = false; $("b1").textContent = si ? "Entrar" : "Enviarme el código";
-  $("modoEntrada").textContent = si ? "Olvidé mi PIN · enviarme un código al correo" : "Tengo un PIN";
+/* ---------- Huella o Face ID (opcional): se activa después de entrar con el código ---------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+function huellaGuardada(correo) {   // lo que este teléfono recuerda: { email, id }
+  try { const h = JSON.parse(guardado.leer("localStorage", HUELLA) || "null"); return h && h.email === correo && window.PublicKeyCredential ? h : null; } catch (_) { return null; }
 }
-$("modoEntrada").onclick = () => modoPin(!conPin);
-$("pin").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
-async function entrarConPin() {
-  const pin = $("pin").value;
-  if (pin.length !== 4) return mensaje("e1", "Escribe los 4 números de tu PIN.");
-  const b = $("b1"); if (b.disabled) return;
-  b.disabled = true; b.textContent = "Entrando…";
+let reto = null, otraVez = false;
+/* El reto se pide antes de tocar el botón: así el teléfono pregunta la huella de inmediato (iPhone lo exige) */
+function pedirReto(email) {
+  if (reto && reto.email === email && Date.now() - reto.hora < 240000) return reto.promesa;
+  reto = { email, hora: Date.now(), promesa: api({ accion: "portalHuellaReto", email }).then(r => r.ok ? r.reto : "").catch(() => "") };
+  return reto.promesa;
+}
+const textoEntrada = () => huellaGuardada(correoFormato($("correo").value)) ? "👆 Entrar con huella o Face ID" : "Enviarme el código";
+function pintarEntrada() {
+  const h = huellaGuardada(correoFormato($("correo").value));
+  $("b1").textContent = textoEntrada();
+  if (h) pedirReto(h.email);
+}
+$("correo").addEventListener("input", pintarEntrada);
+async function entrarConHuella(h) {
+  const b = $("b1"); b.disabled = true; b.textContent = "Esperando tu huella o Face ID…";
   try {
-    const r = await api({ accion: "portalPinEntrar", email: entrada.email, pin, web: $("web").value });
+    const valor = await pedirReto(h.email);
+    reto = null;
+    if (!valor) throw 0;
+    const c = await navigator.credentials.get({ publicKey: { challenge: new TextEncoder().encode(valor), allowCredentials: [{ type: "public-key", id: deB64u(h.id) }], userVerification: "required", timeout: 60000 } });
+    b.textContent = "Entrando…";
+    const r = await api({ accion: "portalHuellaEntrar", email: h.email, id: h.id, cliente: b64u(c.response.clientDataJSON), autenticador: b64u(c.response.authenticatorData), firma: b64u(c.response.signature) });
     if (r.ok) {
-      guardado.poner("localStorage", CORREO, entrada.email);
-      sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); $("pin").value = "";
-      abrir(r);
-    } else {
-      if (r.sinPin) { guardado.poner("localStorage", CON_PIN, null); modoPin(false); } else $("pin").value = "";
-      mensaje("e1", r.msg === "Acción desconocida" ? "El PIN estará disponible muy pronto. Entra con el código." : r.msg || "No se pudo entrar.");
+      sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); b.disabled = false; pintarEntrada();
+      return abrir(r);
     }
+    if (r.sinHuella) guardado.poner("localStorage", HUELLA, null);
+  } catch (_) {}
+  /* No se pudo con la huella: se envía el código al correo */
+  otraVez = true;
+  b.textContent = "Enviando un código…";
+  try {
+    const r = await pedirCodigo();
+    if (r.ok) { pasoDos(); mensaje("e2", "No pudimos usar tu huella o Face ID, así que te enviamos un código al correo."); }
+    else mensaje("e1", r.msg || "No se pudo enviar el código.");
   } catch (_) { mensaje("e1", SIN_RED); }
-  b.disabled = false; b.textContent = conPin ? "Entrar" : "Enviarme el código";
+  b.disabled = false; b.textContent = textoEntrada();
 }
-function hojaPin(nuevo) {
-  abrirHoja(`<h1 style="font-size:1.3rem">${nuevo ? "¿Crear un PIN para entrar?" : "Cambiar mi PIN"}</h1>
-    <p class="nota" style="margin-bottom:1rem">Con tu correo y 4 números entras sin esperar el código. Si lo olvidas, pides un código al correo como siempre.</p>
-    <label for="pin1">PIN de 4 números</label><input type="password" id="pin1" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
-    <label for="pin2" style="margin-top:.8rem">Repite el PIN</label><input type="password" id="pin2" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
-    <p class="msg mal" id="ePin" role="alert" hidden></p>
-    <button class="btn" id="pSi" type="button" style="margin-top:1rem">Guardar PIN</button>
+async function ofrecerHuella(email) {
+  if (huellaGuardada(email) && !otraVez) return;
+  try { if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return; } catch (_) { return; }   // sin huella ni Face ID: no se ofrece
+  abrirHoja(`<h1 style="font-size:1.3rem">¿Activar huella o Face ID?</h1>
+    <p class="nota" style="margin-bottom:1rem">La próxima vez entras directo, sin esperar el código. Tu huella y tu cara no salen de este teléfono.</p>
+    <p class="msg mal" id="eHuella" role="alert" hidden></p>
+    <button class="btn" id="pSi" type="button">👆 Activar</button>
     <button class="btn sec" id="pNo" type="button">Ahora no</button>`);
-  ["pin1", "pin2"].forEach(id => $(id).addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); }));
   $("pNo").onclick = cerrarHoja;
   $("pSi").onclick = async () => {
-    const pin = $("pin1").value, b = $("pSi");
-    if (pin.length !== 4) return mensaje("ePin", "Escribe 4 números.");
-    if (pin !== $("pin2").value) return mensaje("ePin", "Los dos PIN no son iguales.");
-    b.disabled = true; b.textContent = "Guardando…"; mensaje("ePin", "");
+    const b = $("pSi"); b.disabled = true; mensaje("eHuella", "");
     try {
-      const r = await api({ accion: "portalPinGuardar", sesion, pin });
+      const c = await navigator.credentials.create({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "Prom Party G'30" },
+        user: { id: new TextEncoder().encode(email).slice(0, 64), name: email, displayName: email },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" }, timeout: 60000 } });
+      b.textContent = "Guardando…";
+      const id = b64u(c.rawId), llave = c.response.getPublicKey();
+      const r = await api({ accion: "portalHuellaGuardar", sesion, id, pk: btoa(String.fromCharCode(...new Uint8Array(llave))), alg: c.response.getPublicKeyAlgorithm() });
       if (r.sesion === false) return cerrarSesion(r.msg);
-      if (r.ok) {
-        guardado.poner("localStorage", CON_PIN, "1");
-        if (datos) datos.tienePin = true;
-        pintarBotonPin(); cerrarHoja(); return avisar("✓ PIN guardado");
-      }
-      mensaje("ePin", r.msg);
-    } catch (_) { mensaje("ePin", SIN_RED); }
-    b.disabled = false; b.textContent = "Guardar PIN";
+      if (r.ok) { guardado.poner("localStorage", HUELLA, JSON.stringify({ email, id })); otraVez = false; cerrarHoja(); return avisar("✓ Huella o Face ID activado"); }
+      mensaje("eHuella", r.msg);
+    } catch (_) { mensaje("eHuella", "No se pudo activar. Puedes intentarlo de nuevo o seguir entrando con el código."); }
+    b.disabled = false; b.textContent = "👆 Activar";
   };
 }
-function pintarBotonPin() {
-  const b = $("bPin"), hay = datos && typeof datos.tienePin === "boolean";   // con un servidor anterior no se ofrece
-  b.hidden = !hay; if (!hay) return;
-  b.textContent = datos.tienePin ? "🔑 Cambiar mi PIN" : "🔑 Crear un PIN para entrar";
-  b.onclick = () => hojaPin(!datos.tienePin);
-}
+
 $("reenviar").onclick = async () => {
   const b = $("reenviar"); b.disabled = true; b.textContent = "Enviando…"; mensaje("e2", "");
   try {
@@ -581,7 +588,7 @@ async function entrar() {
     if (r.ok) {
       sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); guardado.poner("sessionStorage", PENDIENTE, null);
       abrir(r);
-      if (r.tienePin === false) hojaPin(true);
+      if (r.huellas) ofrecerHuella(entrada.email);
     } else { mensaje("e2", r.msg || "No se pudo entrar."); $("otp").value = ""; }
   } catch (_) { mensaje("e2", SIN_RED); }
   entrando = false; b.disabled = false; b.textContent = "Entrar";
@@ -594,9 +601,9 @@ $("salir").onclick = () => cerrarSesion("");
 const actual = () => datos.alumnos[idx];
 function abrir(r) {
   datos = r; if (idx >= datos.alumnos.length) idx = 0;
-  pantalla("portal"); pintar(); pintarBotonPin(); ir("inicio"); traerFoto();
+  pantalla("portal"); pintar(); ir("inicio"); traerFoto();
 }
-function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pintar(); pintarBotonPin(); }
+function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pintar(); }
 
 function ir(v) {
   if (vista === "autorizados" && v !== "autorizados") verAutorizados();
@@ -1154,7 +1161,7 @@ async function iniciar() {
     const p = JSON.parse(guardado.leer("sessionStorage", PENDIENTE) || "null");
     if (p && p.email && Date.now() - p.hora < 3600000) { entrada = p; return pasoDos(); }
   } catch (_) {}
-  pantalla("entrada"); modoPin(!!guardado.leer("localStorage", CON_PIN));
+  pantalla("entrada"); pintarEntrada();
 }
 /* Al volver a la página, se refrescan los datos (por si empezó la fiesta o se cambió algo desde otro teléfono) */
 document.addEventListener("visibilitychange", async () => {
