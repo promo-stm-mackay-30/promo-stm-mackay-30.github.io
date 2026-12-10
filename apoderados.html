@@ -213,17 +213,22 @@
       <label for="correo">Tu correo (el que usaste al registrar)</label>
       <input type="email" id="correo" name="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nombre@gmail.com">
       <input class="honey" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div id="pinBloque" hidden>
+        <label for="pin" style="margin-top:.8rem">Tu PIN de 4 números</label>
+        <input type="password" id="pin" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+      </div>
       <p class="msg mal" id="e1" role="alert" hidden></p>
       <button class="btn" id="b1" type="submit" style="margin-top:1.1rem">Enviarme el código</button>
     </form>
-    <div class="candado"><span>✉️</span><span>Sin claves que recordar: te enviamos un <b>código de 6 números</b> a tu correo y con eso entras.</span></div>
+    <p class="centro"><button class="enlace" id="modoEntrada" type="button">Tengo un PIN</button></p>
+    <div class="candado"><span>✉️</span><span>La primera vez entras con un <b>código de 6 números</b> que llega a tu correo. Después puedes crear un <b>PIN de 4 números</b>.</span></div>
   </section>
 
   <!-- ===== Entrada, paso 2 ===== -->
   <section id="verifica" hidden>
     <button class="enlace" id="cambiarCorreo" type="button" style="padding-left:0">← Cambiar correo</button>
     <h1>Revisa tu correo</h1>
-    <p class="sub">Enviamos un código a <b id="paraDonde" style="overflow-wrap:anywhere"></b>. Vence en 10 minutos. Si no lo ves, mira en <b>spam</b> o promociones.</p>
+    <p class="sub">Enviamos un código a <b id="paraDonde" style="overflow-wrap:anywhere"></b>. Vence en 1 hora y puede tardar unos minutos en llegar. Si no lo ves, mira en <b>spam</b> o promociones.</p>
     <form id="f2" class="tarjeta" novalidate>
       <label for="otp">Código de 6 números</label>
       <input type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
@@ -262,6 +267,7 @@
         <dl class="datos" id="misDatos"></dl>
         <p class="nota" style="margin-top:.8rem">Estos datos no se cambian desde aquí. Si hay un error, escribe a <a class="mail" href="mailto:promo.stm.mackay.30@gmail.com">promo.stm.mackay.30@gmail.com</a>.</p>
       </div>
+      <button class="btn sec" id="bPin" type="button" hidden></button>
     </div>
 
     <div id="v-autorizados" hidden>
@@ -374,7 +380,7 @@
 const $ = id => document.getElementById(id);
 const API = window.API_URL;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo";
+const SESION = "portal_g30", PENDIENTE = "portal_g30_paso2", CORREO = "portal_g30_correo", CON_PIN = "portal_g30_pin";
 const guardado = {   // el navegador puede negar el almacenamiento (modo privado): nunca debe romper la página
   leer(a, k) { try { return window[a].getItem(k); } catch (_) { return null; } },
   poner(a, k, v) { try { v == null ? window[a].removeItem(k) : window[a].setItem(k, v); } catch (_) {} }
@@ -406,7 +412,7 @@ function cerrarSesion(texto) {
   sesion = ""; datos = null; nuevaFoto = ""; musicaDe = {}; playlistId = ""; musicaCargada = false;
   Object.keys(fotos).forEach(k => delete fotos[k]);
   guardado.poner("localStorage", SESION, null);
-  cerrarHoja(); pantalla("entrada"); mensaje("e1", texto || "");
+  cerrarHoja(); pantalla("entrada"); modoPin(!!guardado.leer("localStorage", CON_PIN)); mensaje("e1", texto || "");
 }
 
 /* ---------- Formatos (los mismos del registro) ---------- */
@@ -474,6 +480,7 @@ $("f1").addEventListener("submit", async ev => {
   $("correo").value = email;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return mensaje("e1", "Escribe un correo válido (ej.: nombre@gmail.com).");
   entrada = { email };
+  if (conPin) return entrarConPin();
   const b = $("b1"); b.disabled = true; b.textContent = "Enviando…";
   try {
     const r = await pedirCodigo();
@@ -489,6 +496,68 @@ $("f1").addEventListener("submit", async ev => {
   } catch (_) { mensaje("e1", SIN_RED); }
   b.disabled = false; b.textContent = "Enviarme el código";
 });
+
+/* ---------- PIN de 4 números (opcional): se crea después de entrar con el código ---------- */
+let conPin = false;
+function modoPin(si) {
+  conPin = si; $("pinBloque").hidden = !si; $("pin").value = ""; mensaje("e1", "");
+  $("b1").disabled = false; $("b1").textContent = si ? "Entrar" : "Enviarme el código";
+  $("modoEntrada").textContent = si ? "Olvidé mi PIN · enviarme un código al correo" : "Tengo un PIN";
+}
+$("modoEntrada").onclick = () => modoPin(!conPin);
+$("pin").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+async function entrarConPin() {
+  const pin = $("pin").value;
+  if (pin.length !== 4) return mensaje("e1", "Escribe los 4 números de tu PIN.");
+  const b = $("b1"); if (b.disabled) return;
+  b.disabled = true; b.textContent = "Entrando…";
+  try {
+    const r = await api({ accion: "portalPinEntrar", email: entrada.email, pin, web: $("web").value });
+    if (r.ok) {
+      guardado.poner("localStorage", CORREO, entrada.email);
+      sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); $("pin").value = "";
+      abrir(r);
+    } else {
+      if (r.sinPin) { guardado.poner("localStorage", CON_PIN, null); modoPin(false); } else $("pin").value = "";
+      mensaje("e1", r.msg === "Acción desconocida" ? "El PIN estará disponible muy pronto. Entra con el código." : r.msg || "No se pudo entrar.");
+    }
+  } catch (_) { mensaje("e1", SIN_RED); }
+  b.disabled = false; b.textContent = conPin ? "Entrar" : "Enviarme el código";
+}
+function hojaPin(nuevo) {
+  abrirHoja(`<h1 style="font-size:1.3rem">${nuevo ? "¿Crear un PIN para entrar?" : "Cambiar mi PIN"}</h1>
+    <p class="nota" style="margin-bottom:1rem">Con tu correo y 4 números entras sin esperar el código. Si lo olvidas, pides un código al correo como siempre.</p>
+    <label for="pin1">PIN de 4 números</label><input type="password" id="pin1" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    <label for="pin2" style="margin-top:.8rem">Repite el PIN</label><input type="password" id="pin2" class="codigo" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    <p class="msg mal" id="ePin" role="alert" hidden></p>
+    <button class="btn" id="pSi" type="button" style="margin-top:1rem">Guardar PIN</button>
+    <button class="btn sec" id="pNo" type="button">Ahora no</button>`);
+  ["pin1", "pin2"].forEach(id => $(id).addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); }));
+  $("pNo").onclick = cerrarHoja;
+  $("pSi").onclick = async () => {
+    const pin = $("pin1").value, b = $("pSi");
+    if (pin.length !== 4) return mensaje("ePin", "Escribe 4 números.");
+    if (pin !== $("pin2").value) return mensaje("ePin", "Los dos PIN no son iguales.");
+    b.disabled = true; b.textContent = "Guardando…"; mensaje("ePin", "");
+    try {
+      const r = await api({ accion: "portalPinGuardar", sesion, pin });
+      if (r.sesion === false) return cerrarSesion(r.msg);
+      if (r.ok) {
+        guardado.poner("localStorage", CON_PIN, "1");
+        if (datos) datos.tienePin = true;
+        pintarBotonPin(); cerrarHoja(); return avisar("✓ PIN guardado");
+      }
+      mensaje("ePin", r.msg);
+    } catch (_) { mensaje("ePin", SIN_RED); }
+    b.disabled = false; b.textContent = "Guardar PIN";
+  };
+}
+function pintarBotonPin() {
+  const b = $("bPin"), hay = datos && typeof datos.tienePin === "boolean";   // con un servidor anterior no se ofrece
+  b.hidden = !hay; if (!hay) return;
+  b.textContent = datos.tienePin ? "🔑 Cambiar mi PIN" : "🔑 Crear un PIN para entrar";
+  b.onclick = () => hojaPin(!datos.tienePin);
+}
 $("reenviar").onclick = async () => {
   const b = $("reenviar"); b.disabled = true; b.textContent = "Enviando…"; mensaje("e2", "");
   try {
@@ -512,6 +581,7 @@ async function entrar() {
     if (r.ok) {
       sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); guardado.poner("sessionStorage", PENDIENTE, null);
       abrir(r);
+      if (r.tienePin === false) hojaPin(true);
     } else { mensaje("e2", r.msg || "No se pudo entrar."); $("otp").value = ""; }
   } catch (_) { mensaje("e2", SIN_RED); }
   entrando = false; b.disabled = false; b.textContent = "Entrar";
@@ -524,9 +594,9 @@ $("salir").onclick = () => cerrarSesion("");
 const actual = () => datos.alumnos[idx];
 function abrir(r) {
   datos = r; if (idx >= datos.alumnos.length) idx = 0;
-  pantalla("portal"); pintar(); ir("inicio"); traerFoto();
+  pantalla("portal"); pintar(); pintarBotonPin(); ir("inicio"); traerFoto();
 }
-function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pintar(); }
+function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pintar(); pintarBotonPin(); }
 
 function ir(v) {
   if (vista === "autorizados" && v !== "autorizados") verAutorizados();
@@ -1082,9 +1152,9 @@ async function iniciar() {
   }
   try {
     const p = JSON.parse(guardado.leer("sessionStorage", PENDIENTE) || "null");
-    if (p && p.email && Date.now() - p.hora < 600000) { entrada = p; return pasoDos(); }
+    if (p && p.email && Date.now() - p.hora < 3600000) { entrada = p; return pasoDos(); }
   } catch (_) {}
-  pantalla("entrada");
+  pantalla("entrada"); modoPin(!!guardado.leer("localStorage", CON_PIN));
 }
 /* Al volver a la página, se refrescan los datos (por si empezó la fiesta o se cambió algo desde otro teléfono) */
 document.addEventListener("visibilitychange", async () => {

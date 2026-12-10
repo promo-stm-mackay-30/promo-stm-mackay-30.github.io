@@ -1048,15 +1048,33 @@ $("mEnviar").onclick = async () => {
   b.disabled = false;
 };
 $("mCancelar").onclick = () => $("mConfirm").classList.add("oculto");
+/* Envío masivo por tandas cortas (~35 s cada una): el servidor manda unos correos y la página sigue pidiendo tandas hasta terminar,
+   o hasta que el tope diario las frene. Así la pantalla del teléfono no se corta aunque sean muchos correos. */
+async function seguirTandas(r, mostrar) {
+  let sinAvance = 0;
+  while (r && r.ok && r.pendientes > 0 && !r.bloqueado) {
+    mostrar(`Enviando… ${Math.max(0, r.total - r.pendientes)} de ${r.total}. No cierres esta pantalla.`);
+    const x = await api({ accion: "continuarMasivo", campana: r.campana });
+    if (x.auth === false || !x.ok) return x;
+    sinAvance = (x.enviados || x.errores) ? 0 : sinAvance + 1;
+    if (sinAvance >= 2) return x;
+    r = Object.assign({}, x, { errores: (r.errores || 0) + (x.errores || 0) });
+  }
+  return r;
+}
+const TEXTO_CORTE = "Se cortó la conexión. El envío quedó guardado en el servidor: abre Más → Envíos de anuncios y toca «Continuar envío». NO uses «Enviar anuncio» otra vez (se repetiría a todos).";
 $("mConfirmar").onclick = async () => {
   const { asunto, mensaje } = textoPublico(), b = $("mConfirmar");
   b.disabled = true; b.textContent = "Enviando… no cierres esta pantalla";
+  const mostrar = t => { b.textContent = t; };
   try {
-    const r = await api(Object.assign({ accion: "enviarMasivo", asunto, mensaje, confirmo: $("mClave").value.trim().toUpperCase() }, filtros()));
+    let r = await api(Object.assign({ accion: "enviarMasivo", asunto, mensaje, confirmo: $("mClave").value.trim().toUpperCase() }, filtros()));
     if (r.auth === false) return cerrarSesion();
-    mostrarRes("mRes", r.ok, r.msg + (r.ok && r.errores ? ` (${r.errores} con error)` : ""));
-    if (r.ok) { $("mConfirm").classList.add("oculto"); if (!r.pendientes) { $("mAsunto").value = ""; $("mMensaje").value = ""; $("mMensaje").dispatchEvent(new Event("input")); } }
-  } catch (_) { mostrarRes("mRes", false, "Sin conexión: revisa la pestaña Más para ver si se envió algo antes de repetir."); }
+    if (r.ok) { $("mConfirm").classList.add("oculto"); r = await seguirTandas(r, mostrar); if (r.auth === false) return cerrarSesion(); }
+    const total = r.ok && r.total ? ` Enviados: ${r.enviadosTotal} de ${r.total}.` : "";
+    mostrarRes("mRes", r.ok, r.ok && r.pendientes ? (r.bloqueado ? `Quedan ${r.pendientes} pendientes por el tope diario de correos. Se envían solos mañana o con «Continuar envío» en Más.` : r.msg) : r.msg + total);
+    if (r.ok && !r.pendientes) { $("mAsunto").value = ""; $("mMensaje").value = ""; $("mMensaje").dispatchEvent(new Event("input")); }
+  } catch (_) { mostrarRes("mRes", false, TEXTO_CORTE); }
   b.disabled = false; b.textContent = "Confirmar envío";
 };
 
@@ -1087,6 +1105,17 @@ function filaDj(c, n, extra) {
   if (im) im.onerror = () => { const x = document.createElement("span"); x.className = "sin"; x.textContent = "🎵"; im.replaceWith(x); };
   return d;
 }
+/* v22: una dedicatoria puede ser de un alumno (trae de/para) o de un apoderado; con v21 estos campos no vienen y queda como antes */
+const dedOrigen = c => c.origen === "alumno" || c.origen === "apoderado" ? c.origen : c.tipo === "alumno" || c.tipo === "DedAlumno" ? "alumno" : c.tipo === "apoderado" ? "apoderado" : "";   // musicaStaff manda origen; tipo sigue siendo 'Dedicatoria' o 'DedAlumno'
+const dedTipo = c => dedOrigen(c) === "alumno" ? "Dedicatoria de alumno" : dedOrigen(c) === "apoderado" ? "Dedicatoria de apoderado" : "";
+const dedPara = c => String(c.para || c.alumno || "");
+function dedLinea(c) {
+  const b = t => `<b style="display:inline;color:#fff">${esc(t)}</b>`;
+  const tipo = dedTipo(c) ? `<small style="color:var(--oro-2);font-weight:700">${dedTipo(c)}</small>` : "";
+  const curso = c.curso && !/\(/.test(dedPara(c)) ? " · " + esc(c.curso) : "";   // en las de alumno 'para' ya trae el curso entre paréntesis
+  const quien = c.de ? `<small>De ${b(c.de)} → Para ${b(dedPara(c))}${curso}</small>` : `<small>Para ${b(dedPara(c))}${curso}</small>`;
+  return tipo + quien;
+}
 function pintarDj() {
   const r = musDj, cont = $("djListas"); cont.textContent = "";
   $("djResumen").textContent = `${r.pedidos.length} canciones pedidas · ${r.dedicatorias.length} dedicatorias. Las más votadas van primero. El DJ decide; "Ocultar" la saca de la lista de las familias.`;
@@ -1109,10 +1138,10 @@ function pintarDj() {
   r.pedidos.forEach((c, i) => { const f = filaDj(c, i + 1); const v = document.createElement("span"); v.className = "vt"; v.textContent = "💜 " + c.v; f.append(v, acciones(c, false)); cont.append(f); });
   seccion("💜 Dedicatorias", "falta");
   if (!r.dedicatorias.length) cont.insertAdjacentHTML("beforeend", '<p class="nota">Todavía no hay dedicatorias.</p>');
-  r.dedicatorias.forEach(c => { const f = filaDj(c, "💜", `<small>Para <b style="display:inline;color:#fff">${esc(c.alumno)}</b> · ${esc(c.curso)}</small>${c.msg ? `<i>“${esc(c.msg)}”</i>` : ""}${c.leida === true ? '<small style="color:var(--ok);font-weight:700">✓ leída</small>' : ""}`); f.append(acciones(c, false)); cont.append(f); });
+  r.dedicatorias.forEach(c => { const f = filaDj(c, "💜", `${dedLinea(c)}${c.msg ? `<i>“${esc(c.msg)}”</i>` : ""}${c.leida === true ? '<small style="color:var(--ok);font-weight:700">✓ leída</small>' : ""}`); f.append(acciones(c, false)); cont.append(f); });
   if (r.ocultas.length) {
     seccion("🙈 Ocultas");
-    r.ocultas.forEach(c => { const f = filaDj(c, "–", c.tipo === "Dedicatoria" ? `<small>Dedicatoria para ${esc(c.alumno)}</small>` : ""); f.append(acciones(c, true)); cont.append(f); });
+    r.ocultas.forEach(c => { const f = filaDj(c, "–", c.tipo === "Dedicatoria" || c.tipo === "DedAlumno" || dedOrigen(c) ? `<small>${esc(dedTipo(c) || "Dedicatoria")} · ${c.de ? "De " + esc(c.de) + " → " : ""}para ${esc(dedPara(c))}</small>` : ""); f.append(acciones(c, true)); cont.append(f); });
   }
 }
 async function ocultarCancion(c, oculta, b) {
@@ -1127,7 +1156,7 @@ function textoDj() {
   const r = musDj, l = ["🎶 PROM PARTY G'30 · PEDIDOS DE LAS FAMILIAS (más votadas primero)", ""];
   r.pedidos.forEach((c, i) => l.push(`${i + 1}. ${c.t}${c.a ? " — " + c.a : ""} (💜 ${c.v})${c.e ? " [explícita]" : ""}`));
   l.push("", "💜 DEDICATORIAS", "");
-  r.dedicatorias.forEach(c => l.push(`• Para ${c.alumno} (${c.curso}): ${c.t}${c.a ? " — " + c.a : ""}${c.msg ? ` · “${c.msg}”` : ""}${c.leida === true ? " ✓ leída" : ""}`));
+  r.dedicatorias.forEach(c => l.push(`• ${c.de ? "De " + c.de + " → " : ""}Para ${dedPara(c)}${c.curso && !/\(/.test(dedPara(c)) ? " (" + c.curso + ")" : ""}${dedOrigen(c) === "alumno" ? " [alumno]" : ""}: ${c.t}${c.a ? " — " + c.a : ""}${c.msg ? ` · “${c.msg}”` : ""}${c.leida === true ? " ✓ leída" : ""}`));
   return l.join("\n");
 }
 $("bDj").onclick = () => { $("dj").classList.remove("oculto"); $("djRes").textContent = ""; if (musDj) pintarDj(); else $("djResumen").textContent = "Cargando…"; cargarMusicaDj(); };
@@ -1143,9 +1172,9 @@ $("djCopiar").onclick = async () => {
 $("djCsv").onclick = () => {
   if (!musDj) return;
   const q = v => '"' + sinFormula(v).replace(/"/g, '""') + '"';
-  const filas = [["Tipo", "Canción", "Artista", "Votos", "Explícita", "Para (alumno)", "Curso", "Mensaje"]]
-    .concat(musDj.pedidos.map(c => ["Pedido", c.t, c.a, c.v, c.e ? "Sí" : "", "", "", ""]))
-    .concat(musDj.dedicatorias.map(c => ["Dedicatoria", c.t, c.a, "", c.e ? "Sí" : "", c.alumno, c.curso, c.msg]));
+  const filas = [["Tipo", "Canción", "Artista", "Votos", "Explícita", "Para (alumno)", "Curso", "Mensaje", "De"]]
+    .concat(musDj.pedidos.map(c => ["Pedido", c.t, c.a, c.v, c.e ? "Sí" : "", "", "", "", ""]))
+    .concat(musDj.dedicatorias.map(c => ["Dedicatoria" + (dedOrigen(c) ? " (" + dedOrigen(c) + ")" : ""), c.t, c.a, "", c.e ? "Sí" : "", dedPara(c), c.curso, c.msg, c.de || ""]));
   descargar(new Blob(["﻿" + filas.map(f => f.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }), "Musica_DJ_Prom_G30.csv");
 };
 
@@ -1334,8 +1363,12 @@ async function cargarResumen() {
       : '<p class="nota">Aún no hay envíos.</p>';
     $("kCamp").querySelectorAll("button[data-c]").forEach(b => b.onclick = async () => {
       const res = b.parentElement.querySelector(".res"); b.disabled = true; b.textContent = "Enviando…";
-      try { const x = await api({ accion: "continuarMasivo", campana: b.dataset.c }); if (x.auth === false) return cerrarSesion(); res.className = "res " + (x.ok ? "ok" : "mal"); res.textContent = (x.ok ? "✅ " : "⛔ ") + x.msg; if (x.ok) cargarResumen(); }
-      catch (_) { res.className = "res mal"; res.textContent = "⛔ Sin conexión."; }
+      try {
+        let x = await api({ accion: "continuarMasivo", campana: b.dataset.c }); if (x.auth === false) return cerrarSesion();
+        x = await seguirTandas(x, t => { res.className = "res"; res.textContent = t; }); if (x.auth === false) return cerrarSesion();
+        res.className = "res " + (x.ok ? "ok" : "mal"); res.textContent = (x.ok ? "✅ " : "⛔ ") + (x.ok && x.pendientes && x.bloqueado ? `Quedan ${x.pendientes} pendientes por el tope diario de correos. Se envían solos mañana o con «Continuar envío».` : x.msg); if (x.ok) cargarResumen();
+      }
+      catch (_) { res.className = "res mal"; res.textContent = "⛔ Se cortó la conexión. Vuelve a tocar «Continuar envío»: sigue desde donde quedó."; }
       b.disabled = false; b.textContent = "Continuar envío";
     });
   } catch (_) {}

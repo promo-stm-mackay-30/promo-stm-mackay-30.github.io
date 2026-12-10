@@ -116,6 +116,25 @@
   .sonando-ya .mia { display: block; margin-top: .25rem; font-weight: 800; color: var(--oro-2); }
   details.sonaron summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--oro-2); font-weight: 700; }
   details.sonaron[open] summary { margin-bottom: .4rem; }
+  /* v22: dedicatorias entre compañeros */
+  .ded-recibida { padding: .7rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .ded-recibida:last-child { border-bottom: none; }
+  .ded-recibida .de { margin: .45rem 0 0; font-weight: 800; color: var(--oro-2); overflow-wrap: anywhere; }
+  .ded-recibida .texto, .ded-mia .texto { margin: .3rem 0 0; font-size: .95rem; line-height: 1.4; color: #fff3d6; overflow-wrap: anywhere; }
+  .ded-mia .para { margin: 0 0 .6rem; font-weight: 700; overflow-wrap: anywhere; }
+  .estado-ded { display: inline-block; margin-top: .6rem; font-size: .8rem; font-weight: 800; border-radius: 99px; padding: .25rem .75rem; background: rgba(46,229,157,.18); color: #7ff3c4; border: 1px solid rgba(46,229,157,.5); }
+  .estado-ded.leida { background: rgba(255,61,127,.2); color: #ffb3d1; border-color: rgba(255,61,127,.55); }
+  .estado-ded.no { background: rgba(255,90,110,.16); color: #ffb3bd; border-color: rgba(255,90,110,.55); }
+  .ded-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .8rem; }
+  .ded-botones .btn { margin-top: 0; }
+  .paso-ded { margin: 1rem 0 .4rem; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--oro-2); }
+  .elegido { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem; border-radius: 1rem; border: 1px solid rgba(46,229,157,.55); background: rgba(46,229,157,.12); }
+  .elegido > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .res-dest { display: block; width: 100%; text-align: left; cursor: pointer; color: var(--texto); background: none; border: none; border-bottom: 1px solid rgba(255,255,255,.08); padding: .7rem .2rem; }
+  .res-dest b, .res-dest span { display: block; overflow-wrap: anywhere; }
+  .res-dest span { font-size: .82rem; color: var(--suave); }
+  .contador { text-align: right; font-size: .78rem; color: var(--suave); margin: .2rem 0 0; }
+  .contador.lleno { color: #ffb3bd; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -229,6 +248,7 @@
     <div id="v-etiquetado" hidden><div id="gEtiquetado"></div></div>
 
     <div id="v-musica" hidden>
+      <div class="tarjeta" id="musRecibidas" hidden></div>
       <div class="sonando-ya" id="musSonando" role="status" hidden></div>
       <div class="tarjeta">
         <h2>Pide una canción</h2>
@@ -236,6 +256,7 @@
         <div id="resultados" aria-live="polite"></div>
         <p class="nota" id="cupoMus" style="margin-top:.7rem"></p>
       </div>
+      <div class="tarjeta" id="musDedicar" hidden></div>
       <div class="tarjeta">
         <h2>Lo más pedido</h2>
         <p class="nota" style="margin-bottom:.4rem">Toca 💜 para votar. El DJ decide qué suena.</p>
@@ -282,7 +303,7 @@ const SIN_RED = "No hay conexión con el servidor. Inténtalo de nuevo.";
 const LIMITE = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? () => AbortSignal.timeout(90000) : () => undefined;
 async function api(body) {
   const r = await (await fetch(API, { method: "POST", body: JSON.stringify(body), signal: LIMITE() })).json();
-  if (r && r.msg === "Acción desconocida") r.msg = "El panel de alumnos estará disponible muy pronto.";
+  if (r && r.msg === "Acción desconocida") { r.desconocida = true; r.msg = "El panel de alumnos estará disponible muy pronto."; }
   return r;
 }
 /* llamadas ya con sesión: si el panel se cerró o la sesión murió, se vuelve a la pantalla que corresponde */
@@ -315,7 +336,8 @@ function confirmar(titulo, texto, si, peligro) {
   });
 }
 function cerrarSesion(texto) {
-  sesion = ""; yo = null; GaleriaG30.vaciar(); musica = null;
+  sesion = ""; yo = null; GaleriaG30.vaciar(); musica = null; ded = null; dedNoDisp = false;
+  ["musRecibidas", "musDedicar"].forEach(i => { $(i).hidden = true; $(i).textContent = ""; delete $(i).dataset.sig; });
   guardado.poner("localStorage", SESION, null);
   document.querySelectorAll(".gx-visor").forEach(v => v.remove()); LectorQR.cerrar();
   cerrarHoja(); document.body.style.overflow = ""; pantalla("entrada"); mensaje("eMsg", texto || "");
@@ -719,6 +741,8 @@ function pintarMusica() {
     ol.append(li);
   });
   pintarDj(m);
+  pintarRecibidas(m);
+  pintarDedicar(m);
   pintarPlayer();
 }
 /* v18: lo que está sonando y lo que ya sonó. Solo llega durante la fiesta (con el servidor v17 no viene y no se muestra nada).
@@ -748,7 +772,7 @@ function pintarDj(m) {
   }
 }
 /* Durante la fiesta (si el servidor manda datos del DJ) la música se actualiza cada 30 s mientras se mira esta sección */
-setInterval(() => { if (vista === "musica" && !document.hidden && sesion && yo && hayDj(musica)) cargarMusica(); }, 30000);
+setInterval(() => { if (vista === "musica" && !document.hidden && sesion && yo && (hayDj(musica) || dedPendiente(musica))) cargarMusica(); }, 30000);
 async function cambiarMusica(body, texto) {
   try {
     const r = await musicaApi(body);
@@ -757,34 +781,230 @@ async function cambiarMusica(body, texto) {
     return r.ok;
   } catch (_) { avisar(SIN_RED, true); if (musica) pintarMusica(); return false; }
 }
-let relojBusca = null, ctrlBusca = null;
-$("busca").addEventListener("input", () => { clearTimeout(relojBusca); relojBusca = setTimeout(buscar, 350); });
-$("busca").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(relojBusca); buscar(); e.target.blur(); } });
-async function buscar() {
-  const q = $("busca").value.trim(), caja = $("resultados");
-  if (ctrlBusca) ctrlBusca.abort();
-  if (q.length < 2) { caja.textContent = ""; return; }
-  ctrlBusca = new AbortController();
-  caja.innerHTML = '<p class="nota">Buscando…</p>';
+/* Buscador de canciones (iTunes): lo usan "Pide una canción" y "Dedícale una canción". Cada uso trae su propio campo y su propia lista de resultados. */
+async function buscarCanciones(q, senal) {
   let lista = [];
   try {
-    const r = await (await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=10&country=CL`, { signal: ctrlBusca.signal })).json();
+    const r = await (await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=10&country=CL`, { signal: senal })).json();
     const vistos = new Set();
     lista = (r.results || []).map(x => ({ t: x.trackName, a: x.artistName, img: x.artworkUrl100 || "", e: x.trackExplicitness === "explicit" }))
       .filter(x => x.t && !vistos.has(claveCancion(x.t, x.a)) && vistos.add(claveCancion(x.t, x.a))).slice(0, 7);
-  } catch (e) { if (e.name === "AbortError") return; }
+  } catch (e) { if (e.name === "AbortError") return null; }
   lista.push({ t: q, a: "", img: "", manual: true });
-  caja.textContent = "";
-  lista.forEach(c => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "res-cancion";
-    b.append(filaCancion(c.manual ? { t: `Agregar «${c.t}»`, a: "Tal como la escribiste" } : c));
-    const mas = document.createElement("span"); mas.className = "mas"; mas.textContent = "+"; mas.setAttribute("aria-hidden", "true"); b.append(mas);
-    b.onclick = async () => {
-      b.disabled = true;
-      if (await cambiarMusica({ accion: "musicaPedir", tipo: "pedido", t: c.t, a: c.a, img: c.img || "", e: !!c.e })) { $("busca").value = ""; caja.textContent = ""; } else b.disabled = false;
-    };
-    caja.append(b);
+  return lista;
+}
+/* alElegir(c) devuelve true (o una promesa de true) si la canción se aceptó: entonces se limpia el campo */
+function montarBuscador(input, caja, alElegir) {
+  let reloj = null, ctrl = null;
+  async function buscar() {
+    const q = input.value.trim();
+    if (ctrl) ctrl.abort();
+    if (q.length < 2) { caja.textContent = ""; return; }
+    ctrl = new AbortController();
+    caja.innerHTML = '<p class="nota">Buscando…</p>';
+    const lista = await buscarCanciones(q, ctrl.signal);
+    if (!lista) return;
+    caja.textContent = "";
+    lista.forEach(c => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "res-cancion";
+      b.append(filaCancion(c.manual ? { t: `Agregar «${c.t}»`, a: "Tal como la escribiste" } : c));
+      const mas = document.createElement("span"); mas.className = "mas"; mas.textContent = "+"; mas.setAttribute("aria-hidden", "true"); b.append(mas);
+      b.onclick = async () => {
+        b.disabled = true;
+        if (await alElegir(c)) { input.value = ""; caja.textContent = ""; } else b.disabled = false;
+      };
+      caja.append(b);
+    });
+  }
+  input.addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(buscar, 350); });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(reloj); buscar(); e.target.blur(); } });
+}
+montarBuscador($("busca"), $("resultados"), c => cambiarMusica({ accion: "musicaPedir", tipo: "pedido", t: c.t, a: c.a, img: c.img || "", e: !!c.e }));
+
+/* ---------- Dedicatorias entre compañeros (servidor v22) ---------- */
+const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+const NO_DISP = "Disponible cuando se publique la nueva versión.";
+let dedNoDisp = false;   // el servidor todavía no conoce las dedicatorias entre alumnos (v21)
+let ded = null;          // borrador de la hoja: { para: {ref | token, nombre, curso}, pista, c: {t,a,img,e}, msg, error }
+/* dedicatoriaEnviada: null | {id,t,a,img,para,msg,leida,estado:'Enviada'|'Leída'} | {id,oculta:true,estado:'No aceptada'} (solo eso) */
+const dedLeida = x => !!(x && (x.leida === true || x.estado === "Leída"));
+const dedNoAceptada = x => !!(x && (x.oculta === true || x.estado === "No aceptada"));
+const dedPendiente = m => !!(m && m.dedicatoriaEnviada && m.dedicatoriaEnviada.t && !dedLeida(m.dedicatoriaEnviada) && !dedNoAceptada(m.dedicatoriaEnviada));
+
+/* 🎁 lo que te dedicaron (solo llegan las que el DJ ya leyó) */
+function pintarRecibidas(m) {
+  const lista = (Array.isArray(m.dedicatoriasRecibidas) ? m.dedicatoriasRecibidas : []).filter(x => x && x.t), caja = $("musRecibidas"), sig = JSON.stringify(lista);
+  caja.hidden = !lista.length;
+  if (caja.dataset.sig === sig) return;
+  caja.dataset.sig = sig; caja.textContent = "";
+  if (!lista.length) return;
+  caja.append(el("h2", "", "🎁 Te dedicaron una canción"));
+  lista.forEach(x => {
+    const d = el("div", "ded-recibida");
+    d.append(filaCancion(x), el("p", "de", "De: " + (x.de || "alguien")));
+    if (x.msg) d.append(el("p", "texto", "“" + x.msg + "”"));
+    caja.append(d);
   });
+}
+
+/* 💜 la tarjeta para dedicar y, una vez enviada, el estado de tu dedicatoria */
+function pintarDedicar(m) {
+  const caja = $("musDedicar"), x = m.dedicatoriaEnviada && (m.dedicatoriaEnviada.t || dedNoAceptada(m.dedicatoriaEnviada)) ? m.dedicatoriaEnviada : null, sig = JSON.stringify([x, dedNoDisp]);
+  caja.hidden = false;
+  if (caja.dataset.sig === sig) return;
+  caja.dataset.sig = sig; caja.textContent = "";
+  if (!x) {
+    caja.append(el("h2", "", "💜 Dedícale una canción a un compañero/a"), el("p", "nota", "Es una sorpresa: el DJ la lee en la fiesta y recién entonces le llega a esa persona."));
+    if (dedNoDisp) { const n = el("p", "nota", NO_DISP); n.style.marginTop = ".6rem"; n.style.fontWeight = "700"; caja.append(n); }
+    else { const b = el("button", "btn", "💜 Dedicar una canción"); b.type = "button"; b.style.marginTop = ".8rem"; b.onclick = () => abrirDedicar(null); caja.append(b); }
+    return;
+  }
+  const leida = dedLeida(x), no = dedNoAceptada(x);
+  const d = el("div", "ded-mia");
+  if (no) d.append(el("p", "para", "Tu dedicatoria no fue aceptada: el DJ no la va a leer."));   // el servidor no manda nada más de ella
+  else {
+    d.append(el("p", "para", "Tu dedicatoria para " + (x.para || "tu compañero/a") + ":"), filaCancion(x));
+    if (x.msg) d.append(el("p", "texto", "“" + x.msg + "”"));
+  }
+  d.append(el("span", "estado-ded" + (no ? " no" : leida ? " leida" : ""), no ? "No aceptada" : leida ? "El DJ ya la leyó 💜" : "Enviada ✓"));
+  caja.append(el("h2", "", "💜 Tu dedicatoria"), d);
+  if (!leida && !no) {   // solo se puede quitar o cambiar mientras el DJ no la haya leído ni rechazado
+    const fila = el("div", "ded-botones");
+    const bC = el("button", "btn sec", "Cambiar"); bC.type = "button"; bC.onclick = () => abrirDedicar(x);
+    const bQ = el("button", "btn peligro", "Quitar"); bQ.type = "button";
+    bQ.onclick = async () => {
+      if (!await confirmar("¿Quitar tu dedicatoria?", "El DJ ya no la leerá y a esa persona no le llegará.", "Sí, quitarla", true)) return;
+      cambiarMusica({ accion: "musicaQuitar", id: x.id }, "Dedicatoria quitada");
+    };
+    fila.append(bC, bQ); caja.append(fila);
+  }
+}
+
+function abrirDedicar(x) {
+  // "Cambiar": se precargan canción y mensaje; el servidor no entrega la referencia de la persona, así que se vuelve a buscar por su nombre
+  ded = { para: null, pista: x ? String(x.para || "") : "", c: x ? { t: x.t, a: x.a || "", img: x.img || "", e: !!x.e } : null, msg: x && x.msg ? String(x.msg).slice(0, 90) : "", error: "" };
+  abrirHoja(""); hojaDedicar();
+}
+function buscadorHtml(id, placeholder, etiqueta) {
+  const b = el("div", "buscador"), s = el("span", "", "🔎"), i = document.createElement("input");
+  s.setAttribute("aria-hidden", "true");
+  Object.assign(i, { type: "search", id, placeholder, autocomplete: "off", spellcheck: false }); i.setAttribute("aria-label", etiqueta); i.setAttribute("autocorrect", "off");
+  b.append(s, i); return b;
+}
+function hojaDedicar() {
+  const h = $("hoja"); h.textContent = "";
+  const t = el("h1", "", "💜 Dedica una canción"); t.style.fontSize = "1.3rem";
+  h.append(t, el("p", "nota", "Es una sorpresa: el DJ la lee en la fiesta y recién entonces le llega a esa persona."));
+
+  // 1 · destinatario
+  h.append(el("p", "paso-ded", "1 · ¿Para quién?"));
+  if (ded.para) {
+    const f = el("div", "elegido"), n = el("div"), nb = el("b", "", ded.para.nombre || "Tu compañero/a");
+    n.append(nb); if (ded.para.curso) n.append(el("br"), el("span", "nota", [ded.para.curso, ded.para.colegio].filter(Boolean).join(" · ")));
+    const c = el("button", "enlace", "Cambiar"); c.type = "button"; c.onclick = () => { ded.para = null; ded.pista = ""; hojaDedicar(); };
+    f.append(n, c); h.append(f);
+  } else {
+    const lab = el("label", "", "Buscar por nombre"); lab.htmlFor = "dBusca";
+    const bus = buscadorHtml("dBusca", "Nombre o apellido (mín. 3 letras)", "Buscar compañero por nombre"), res = el("div"); res.id = "dRes"; res.setAttribute("aria-live", "polite");
+    const esc1 = el("button", "btn sec", "📷 Escanear su pulsera"); esc1.type = "button"; esc1.id = "dEscanear"; esc1.onclick = escanearDest;
+    h.append(lab, bus, res, esc1);
+    montarBuscadorDest(bus.querySelector("input"), res);
+  }
+
+  // 2 · canción
+  h.append(el("p", "paso-ded", "2 · ¿Qué canción?"));
+  if (ded.c) {
+    const f = el("div", "elegido"), c = el("button", "enlace", "Cambiar"); c.type = "button"; c.onclick = () => { ded.c = null; hojaDedicar(); };
+    f.append(filaCancion(ded.c), c); h.append(f);
+  } else {
+    const bus = buscadorHtml("dBuscaC", "Canción o artista", "Buscar canción o artista"), res = el("div"); res.id = "dResC"; res.setAttribute("aria-live", "polite");
+    h.append(bus, res);
+    montarBuscador(bus.querySelector("input"), res, c => { ded.c = { t: c.t, a: c.a || "", img: c.img || "", e: !!c.e }; hojaDedicar(); return true; });
+  }
+
+  // 3 · mensaje
+  h.append(el("p", "paso-ded", "3 · Tu mensaje"));
+  const lm = el("label", "", "Mensaje (máx. 90)"); lm.htmlFor = "dMensaje";
+  const ta = document.createElement("textarea"); ta.id = "dMensaje"; ta.maxLength = 90; ta.value = ded.msg; ta.placeholder = "Ej.: ¡Esta es para ti! 💜";
+  const cont = el("p", "contador"); cont.id = "dContador"; cont.setAttribute("aria-live", "off");
+  const contar = () => { const n = ta.value.length; cont.textContent = n + "/90"; cont.classList.toggle("lleno", n >= 90); };
+  ta.addEventListener("input", () => { ded.msg = ta.value; contar(); }); contar();
+  h.append(lm, ta, cont);
+
+  // 4 · enviar
+  const err = el("p", "msg mal", ded.error || ""); err.id = "dError"; err.setAttribute("role", "alert"); err.hidden = !ded.error;
+  const env = el("button", "btn", "Enviar dedicatoria"); env.type = "button"; env.id = "dEnviar"; env.disabled = !(ded.para && ded.c); env.style.marginTop = "1rem";
+  env.onclick = enviarDedicatoria;
+  const no = el("button", "btn sec", "Cancelar"); no.type = "button"; no.onclick = () => { ded = null; cerrarHoja(); };
+  h.append(err, env, no);
+  if (!ded.para && ded.pista) { const i = $("dBusca"); i.value = ded.pista; i.dispatchEvent(new Event("input")); }
+}
+function errorDedicar(t) { if (ded) ded.error = t || ""; const e = $("dError"); if (e) { e.textContent = t || ""; e.hidden = !t; } }
+
+/* Busca compañeros por nombre en el servidor (mín. 3 letras; el servidor no devuelve datos privados) */
+function montarBuscadorDest(input, caja) {
+  let reloj = null, n = 0;
+  async function buscar() {
+    const q = input.value.trim(), mio = ++n;
+    if (q.length < 3) { caja.textContent = ""; return; }
+    caja.innerHTML = '<p class="nota">Buscando…</p>';
+    let r;
+    try { r = await conSesion({ accion: "alumnoBuscarDest", q }); }
+    catch (e) { if (mio === n && e.message !== "sesion" && e.message !== "cerrado") caja.replaceChildren(el("p", "nota", SIN_RED)); return; }
+    if (mio !== n || !document.body.contains(caja)) return;
+    caja.textContent = "";
+    if (r.desconocida) { dedNoDisp = true; caja.append(el("p", "nota", NO_DISP)); if (musica) pintarMusica(); return; }
+    if (!r.ok) return void caja.append(el("p", "nota", r.msg || "No se pudo buscar."));
+    const lista = Array.isArray(r.lista) ? r.lista : [];
+    if (!lista.length) return void caja.append(el("p", "nota", "No encontramos a nadie con ese nombre."));
+    lista.forEach(p => {
+      const b = el("button", "res-dest"); b.type = "button";
+      b.append(el("b", "", p.nombre), el("span", "", [p.curso, p.colegio].filter(Boolean).join(" · ")));
+      b.onclick = () => { ded.para = { ref: p.ref, nombre: p.nombre, curso: p.curso, colegio: p.colegio }; ded.pista = ""; hojaDedicar(); };
+      caja.append(b);
+    });
+  }
+  input.addEventListener("input", () => { clearTimeout(reloj); reloj = setTimeout(buscar, 350); });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(reloj); buscar(); e.target.blur(); } });
+}
+/* O se escanea su pulsera (igual que al etiquetar): alumnoEtiqueta da el nombre y luego se manda el token */
+function escanearDest() {
+  let ocupado = false;
+  LectorQR.abrir("Escanea la pulsera de tu compañero/a", async token => {
+    if (ocupado || !ded) return; ocupado = true;
+    LectorQR.estado("Revisando…");
+    try {
+      const r = await conSesion({ accion: "alumnoEtiqueta", token });
+      if (!r.ok) { LectorQR.estado(r.msg || "No se pudo leer.", "mal"); ocupado = false; return; }
+      if (!ded) return LectorQR.cerrar();
+      ded.para = { token, nombre: r.nombre, curso: r.curso || "", colegio: r.colegio || "" }; ded.pista = "";
+      LectorQR.estado("✓ " + r.nombre, "ok");
+      await LectorQR.cerrar(); hojaDedicar();
+    } catch (e) {
+      if (e.message === "sesion" || e.message === "cerrado") return LectorQR.cerrar();
+      LectorQR.estado(SIN_RED, "mal"); ocupado = false;
+    }
+  }, { boton: "Cancelar" });
+}
+async function enviarDedicatoria() {
+  if (!ded || !ded.para || !ded.c) return;
+  const b = $("dEnviar"), d = ded; errorDedicar(""); b.disabled = true; b.textContent = "Enviando…";
+  const body = { accion: "musicaDedicarAlumno", t: d.c.t, a: d.c.a || "", img: d.c.img || "", e: !!d.c.e, msg: d.msg.trim().slice(0, 90) };
+  if (d.para.token) body.paraToken = d.para.token; else body.para = Number.isFinite(Number(d.para.ref)) ? Number(d.para.ref) : d.para.ref;
+  try {
+    const r = await musicaApi(body);
+    if (r.lista) musica = r;
+    if (r.ok) {
+      ded = null; cerrarHoja();
+      if (r.lista) pintarMusica(); else cargarMusica();
+      avisar(r.aviso || r.msg || "💜 Dedicatoria enviada. El DJ la leerá y recién entonces le llegará.");
+      return;
+    }
+    if (r.desconocida) { dedNoDisp = true; errorDedicar(NO_DISP); }
+    else errorDedicar(r.msg || "No se pudo enviar la dedicatoria.");
+    if (musica) pintarMusica();
+  } catch (e) { if (e.message === "sesion" || e.message === "cerrado") return; errorDedicar(SIN_RED); }
+  if (ded === d) { b.disabled = false; b.textContent = "Enviar dedicatoria"; }
 }
 
 /* ---------- Ajustes ---------- */

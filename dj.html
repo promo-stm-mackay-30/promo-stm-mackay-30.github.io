@@ -79,6 +79,7 @@
   .acc .b-no.armado { background:#c42d45; border-color:#fff; color:#fff; font-size:.85rem; }
   .acc .b-cola { background:rgba(25,211,230,.15); border-color:var(--cian); }
   .acc .b-leida { background:#13614a; border-color:#2ee59d; }
+  .acc.dos .b-no.armado { font-size:.85rem; }
 
   /* Lo que está sonando, arriba de la cola */
   .sonando-card { border:2px solid #2ee59d; background:linear-gradient(135deg, rgba(46,229,157,.2), rgba(25,211,230,.12)); margin-bottom:1rem; }
@@ -88,6 +89,10 @@
   .ded .para { grid-column:1 / -1; font-size:1.15rem; font-weight:800; }
   .ded .para small { display:block; font-size:.85rem; font-weight:700; color:var(--suave); margin-top:.1rem; }
   .ded .mensaje { grid-column:1 / -1; font-size:1.45rem; line-height:1.35; font-weight:700; color:#fff3d6; padding:.7rem .9rem; border-left:4px solid var(--oro-2); background:rgba(255,211,107,.08); border-radius:.4rem .8rem .8rem .4rem; overflow-wrap:anywhere; }
+  .ded .de-para { grid-column:1 / -1; font-size:1.55rem; line-height:1.25; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+  .ded .de-para .flecha { color:var(--oro-2); margin:0 .15em; }
+  .ded .de-para small { display:block; font-size:.85rem; font-weight:700; color:var(--suave); margin-top:.15rem; }
+  .ded .etq { grid-column:1 / -1; justify-self:start; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; color:#1a1204; background:var(--oro-2); border-radius:99px; padding:.15rem .7rem; }
   .ded.leida { opacity:.5; }
   .ded.leida .mensaje { font-size:1.1rem; }
   .sep { color:var(--suave); font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; margin:1rem 0 .2rem; }
@@ -196,6 +201,8 @@ function portada(img) {
 const titulo = c => (c && c.t ? String(c.t) : "Sin título");
 const artista = c => (c && c.a ? String(c.a) : "Artista sin indicar");
 const lista = v => Array.isArray(v) ? v : [];
+const dedOculta = c => !!(c && (c.oculta === true || c.estado === "Oculta" || c.estado === "novan"));
+const esDedicatoria = c => !!(c && (c.dedicatoria === true || c.tipo === "alumno" || c.tipo === "apoderado" || c.tipo === "Dedicatoria" || (c.para != null && c.msg != null)));
 function horaLocal() { return new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
 
 /* ---------- ingreso ---------- */
@@ -309,7 +316,9 @@ function reconciliar(cont, items, clave, crear, resaltar) {
 function aplicar(r, n) {
   if (n < aplicado) return;   // llegó tarde una respuesta más vieja que la ya pintada
   aplicado = n; datos = r;
-  const cola = lista(r.cola), sonaron = lista(r.sonaron), novan = lista(r.noVan), deds = lista(r.dedicatorias);
+  const cola = lista(r.cola), sonaron = lista(r.sonaron), deds0 = lista(r.dedicatorias);
+  // dedicatorias ocultas con "No leer" (v22): si el servidor las trae (marcadas oculta o dentro de noVan) van a «No van»; si no las trae, no se inventa nada
+  const deds = deds0.filter(d => !dedOculta(d)), novan = lista(r.noVan).concat(deds0.filter(dedOculta).map(d => Object.assign({}, d, { dedicatoria: true })));
   const sinLeer = deds.filter(d => !d.leida), leidas = deds.filter(d => d.leida);
 
   // barra superior
@@ -328,7 +337,7 @@ function aplicar(r, n) {
   $("vCola").classList.toggle("oculto", cola.length > 0);
   reconciliar($("lSonaron"), sonaron, c => "y" + c.id, c => tarjetaSimple(c, c.hora ? "Sonó " + c.hora : ""));
   $("vSonaron").classList.toggle("oculto", sonaron.length > 0);
-  reconciliar($("lNovan"), novan, c => "n" + c.id, c => tarjetaSimple(c, ""));
+  reconciliar($("lNovan"), novan, c => "n" + c.id, c => esDedicatoria(c) ? tarjetaDedOculta(c) : tarjetaSimple(c, ""));
   $("vNovan").classList.toggle("oculto", novan.length > 0);
   reconciliar($("lDedic"), sinLeer, d => "d" + d.id, tarjetaDedicatoria, true);
   reconciliar($("lLeidas"), leidas, d => "d" + d.id, tarjetaDedicatoria);
@@ -383,19 +392,41 @@ function tarjetaSimple(c, extra) {
 }
 function tarjetaDedicatoria(x) {
   const d = el("article", "card ded" + (x.leida ? " leida" : ""));
-  const para = el("p", "para", "💜 Para " + (x.alumno ? String(x.alumno) : "—"));
-  if (x.curso) para.append(el("small", "", String(x.curso)));
-  d.append(para, portada(x.img), cabeza(x, []));
+  if (x.tipo === "alumno") {
+    // dedicatoria de un alumno: quién la manda y para quién, bien grande (se lee al micrófono)
+    const dp = el("p", "de-para");
+    dp.append("De: " + (x.de ? String(x.de) : "—"), el("span", "flecha", "→"), "Para: " + (x.para ? String(x.para) : x.alumno ? String(x.alumno) : "—"));
+    d.append(dp);   // de/para ya traen curso y colegio
+  } else {
+    const para = el("p", "para", "💜 Para " + (x.alumno ? String(x.alumno) : "—"));
+    if (x.curso) para.append(el("small", "", String(x.curso)));
+    d.append(para);
+  }
+  d.append(portada(x.img), cabeza(x, []));
   if (x.msg) d.append(el("p", "mensaje", "“" + String(x.msg) + "”"));
+  const acc = el("div", x.leida ? "acc uno" : "acc dos");
+  if (x.leida) { const b = boton("Marcar no leída", "b-cola", () => marcar(x, "noleida", b, null)); acc.append(b); }
+  else {
+    const b = boton("✓ Leída", "b-leida", () => marcar(x, "leida", b, null));
+    const n = boton("✕ No leer", "b-no", () => dobleToque(n, "✕ No leer", () => marcar(x, "novan", n, "noleida", true)));
+    acc.append(b, n);
+  }
+  d.append(acc);
+  return d;
+}
+/* Dedicatoria que el DJ decidió no leer: vive en «No van» y se puede devolver */
+function tarjetaDedOculta(x) {
+  const d = el("article", "card chica ded");
+  d.append(portada(x.img), cabeza(x, [el("span", "chip hora", "Dedicatoria")]));
+  const para = x.tipo === "alumno" ? "De: " + (x.de || "—") + " → Para: " + (x.para || x.alumno || "—") : x.alumno ? "Para " + x.alumno : "";
+  if (para) d.append(el("p", "para", para));
   const acc = el("div", "acc uno");
-  const b = x.leida
-    ? boton("Marcar no leída", "b-cola", () => marcar(x, "noleida", b, null))
-    : boton("✓ Leída", "b-leida", () => marcar(x, "leida", b, null));
+  const b = boton("↩ Volver", "b-cola", () => marcar(x, "noleida", b, null));
   acc.append(b); d.append(acc);
   return d;
 }
 
-/* "No va" pide un segundo toque antes de 3 s */
+/* "No va" / "No leer" piden un segundo toque antes de 3 s */
 function dobleToque(b, texto, hacer) {
   if (b.classList.contains("armado")) { clearTimeout(b._t); b.classList.remove("armado"); b.textContent = texto; return hacer(); }
   b.classList.add("armado"); b.textContent = "Toca otra vez para confirmar";
@@ -404,15 +435,15 @@ function dobleToque(b, texto, hacer) {
 
 /* ---------- marcar ---------- */
 const HECHO = { sonando: "▶ Sonando ahora", sono: "✓ Marcada como puesta", novan: "✕ Movida a «No van»", cola: "↩ Volvió a la cola", leida: "✓ Dedicatoria leída", noleida: "Dedicatoria marcada como no leída" };
-async function marcar(c, estado, b, previo) {
+async function marcar(c, estado, b, previo, ded) {
   const card = b && b.closest(".card"); if (card) card.classList.add("ocupado");
   if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(20);   // solo tras un toque real
   try {
     const r = await pedir({ accion: "djMarcar", id: c.id, estado });
     if (r === null) return;
     if (r.ok) {
-      const txt = HECHO[estado] + ": " + titulo(c);
-      if (previo && previo !== estado) mostrarToast(txt, false, () => marcar(c, previo, null, null));
+      const txt = (ded && estado === "novan" ? "✕ Dedicatoria oculta (no se leerá)" : HECHO[estado]) + ": " + titulo(c);
+      if (previo && previo !== estado) mostrarToast(txt, false, () => marcar(c, previo, null, null));   // Deshacer de «No leer» = 'noleida'
       else mostrarToast(txt, false, null);
     } else { if (card) card.classList.remove("ocupado"); mostrarToast(r.msg || "No se pudo guardar. Inténtalo de nuevo.", true, null); }
   } catch (_) { if (card) card.classList.remove("ocupado"); mostrarToast("Sin conexión: no se guardó. Inténtalo de nuevo.", true, null); }
