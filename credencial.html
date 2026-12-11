@@ -36,6 +36,8 @@
   .cuando { margin-top:.7rem; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.1); font-size:.82rem; color:var(--suave); line-height:1.5; }
   .cuando b { color:var(--texto); }
   .tip { margin:.9rem 0 0; font-size:.74rem; color:var(--suave); opacity:.85; }
+  .guardar { margin-top:.8rem; font:inherit; font-size:.82rem; font-weight:700; color:var(--oro-2); background:none; border:1px dashed var(--oro-2); border-radius:99px; padding:.5rem 1.1rem; cursor:pointer; }
+  .guardar:disabled { opacity:.6; }
   .vacio-msg { position:relative; z-index:1; max-width:22rem; text-align:center; color:var(--suave); }
   .vacio-msg h1 { font-size:1.6rem; margin-bottom:.6rem; }
   @media (prefers-reduced-motion: reduce) { .pase, .cuerpo::after { animation:none; } }
@@ -54,6 +56,7 @@
     <div class="num" id="numCaja">Credencial<b id="num"></b></div>
     <div class="cuando"><b>Miércoles 16 de diciembre · 20:00</b><br>Patio 511, Reñaca</div>
     <p class="tip">Muestra este código en la puerta y sube el brillo de tu pantalla.<br>Es personal: no lo compartas ni lo reenvíes.</p>
+    <button type="button" class="guardar oculto" id="guardar">Guardar como imagen</button>
   </div>
 </main>
 
@@ -75,6 +78,74 @@ function leer(h) {
     return d && /^[0-9a-fA-F-]{20,}$/.test(d.t || "") && d.n ? { t: String(d.t), n: String(d.n).slice(0, 60), r: String(d.r || "Invitado").slice(0, 40), f: String(d.f || "").slice(0, 6) } : null;
   } catch (_) { return null; }
 }
+const LOGO = { w: 580, h: 270 };   // logo-g30.jpg
+const cargarLogo = () => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "logo-g30.jpg"; });
+const redondo = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+
+/* Imagen de la credencial (1080 × 1920, para guardar en la galería o imprimir) */
+async function dibujarImagen(c) {
+  try { await document.fonts.load("800 60px Inter"); await document.fonts.load("700 30px Inter"); } catch (_) {}
+  const logo = await cargarLogo();
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), F = "Inter, Arial, sans-serif";
+  g.fillStyle = "#070a1c"; g.fillRect(0, 0, W, H);
+  [[0, 0, "245,166,35", .30], [W, H, "25,211,230", .26], [W * .75, H * .35, "138,77,255", .24]].forEach(([x, y, col, a]) => {
+    const r = g.createRadialGradient(x, y, 0, x, y, 900); r.addColorStop(0, `rgba(${col},${a})`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  });
+  const bx = 90, by = 170, bw = 900, bh = 1580;
+  const borde = g.createLinearGradient(bx, by, bx + bw, by + bh);
+  [[0, "#ffe9ae"], [.28, "#f5a623"], [.5, "#7a5310"], [.78, "#19d3e6"], [1, "#ffe9ae"]].forEach(([p, col]) => borde.addColorStop(p, col));
+  g.save(); g.shadowColor = "rgba(245,166,35,.35)"; g.shadowBlur = 90; g.fillStyle = borde; redondo(g, bx, by, bw, bh, 78); g.fill(); g.restore();
+  const ix = bx + 8, iy = by + 8, iw = bw - 16, ih = bh - 16;
+  g.fillStyle = "#0a0f28"; redondo(g, ix, iy, iw, ih, 70); g.fill();
+  const lu = g.createRadialGradient(W / 2, iy, 0, W / 2, iy, 700); lu.addColorStop(0, "rgba(40,56,130,.85)"); lu.addColorStop(1, "rgba(40,56,130,0)");
+  g.save(); redondo(g, ix, iy, iw, ih, 70); g.clip(); g.fillStyle = lu; g.fillRect(ix, iy, iw, 700); g.restore();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#ffd36b"; g.font = `700 36px ${F}`; g.letterSpacing = "12px"; g.fillText("PROM PARTY G'30", W / 2 + 6, 300); g.letterSpacing = "0px";
+  g.strokeStyle = "#f5a623"; g.lineWidth = 3; [[W / 2 - 330, W / 2 - 60], [W / 2 + 60, W / 2 + 330]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a, 360); g.lineTo(b, 360); g.stroke(); });
+  g.fillStyle = "#f5a623"; g.font = `700 40px ${F}`; g.fillText("★", W / 2, 362);
+  g.font = `800 32px ${F}`; g.letterSpacing = "6px";
+  const rolT = c.r.toUpperCase(), rw = g.measureText(rolT).width + 90;
+  const pil = g.createLinearGradient(W / 2 - rw / 2, 0, W / 2 + rw / 2, 0); pil.addColorStop(0, "#ffd36b"); pil.addColorStop(1, "#f5a623");
+  g.fillStyle = pil; redondo(g, W / 2 - rw / 2, 424, rw, 76, 38); g.fill();
+  g.fillStyle = "#1a1204"; g.fillText(rolT, W / 2 + 3, 463); g.letterSpacing = "0px";
+  let px = 104; g.font = `800 ${px}px ${F}`;
+  while (g.measureText(c.n).width > 760 && px > 40) { px -= 4; g.font = `800 ${px}px ${F}`; }
+  const ng = g.createLinearGradient(0, 560, 0, 680); ng.addColorStop(0, "#ffffff"); ng.addColorStop(1, "#ffe3a1");
+  g.fillStyle = ng; g.fillText(c.n, W / 2, 625);
+  // QR
+  const q = qrcode(0, "H"); q.addData(SITIO + "#" + c.t); q.make();
+  const n = q.getModuleCount(), caja = 640, qx = (W - caja) / 2, qy = 720, pad = 36, mod = (caja - 2 * pad) / n;
+  g.save(); g.shadowColor = "rgba(25,211,230,.35)"; g.shadowBlur = 60; g.fillStyle = "#fff"; redondo(g, qx, qy, caja, caja, 48); g.fill(); g.restore();
+  g.lineWidth = 5; g.strokeStyle = "rgba(245,166,35,.6)"; redondo(g, qx, qy, caja, caja, 48); g.stroke();
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(Math.round(qx + pad + k * mod), Math.round(qy + pad + r * mod), Math.ceil(mod), Math.ceil(mod));
+  const lw = n * .27 * mod, lh = lw * LOGO.h / LOGO.w, cx = W / 2, cy = qy + caja / 2, mg = 1.6 * mod / 2;
+  g.fillStyle = "#0a0f28"; redondo(g, cx - lw / 2 - mg, cy - lh / 2 - mg, lw + 2 * mg, lh + 2 * mg, 20); g.fill();
+  g.lineWidth = 3; g.strokeStyle = "#f5a623"; g.stroke();
+  if (logo) { g.save(); redondo(g, cx - lw / 2, cy - lh / 2, lw, lh, 14); g.clip(); g.drawImage(logo, cx - lw / 2, cy - lh / 2, lw, lh); g.restore(); }
+  // número y datos
+  if (c.f) {
+    g.fillStyle = "#b9c3de"; g.font = `600 30px ${F}`; g.letterSpacing = "10px"; g.fillText("CREDENCIAL", W / 2 + 5, 1450); g.letterSpacing = "0px";
+    g.fillStyle = "#ffd36b"; g.font = `800 92px ${F}`; g.fillText("N.º " + c.f, W / 2, 1525);
+  }
+  g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 2; g.beginPath(); g.moveTo(ix + 90, 1590); g.lineTo(ix + iw - 90, 1590); g.stroke();
+  g.fillStyle = "#fff"; g.font = `700 36px ${F}`; g.fillText("Miércoles 16 de diciembre · 20:00", W / 2, 1640);
+  g.fillStyle = "#b9c3de"; g.font = `600 32px ${F}`; g.fillText("Patio 511, Reñaca", W / 2, 1690);
+  return cv;
+}
+const nombreArchivo = c => "credencial-" + (c.f || "g30") + "-" + c.n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".jpg";
+async function guardarImagen() {
+  const b = $("guardar"), t = b.textContent; b.disabled = true; b.textContent = "Preparando…";
+  try {
+    const cv = await dibujarImagen(cred), blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .93)), nombre = nombreArchivo(cred);
+    const arch = new File([blob], nombre, { type: "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [arch] })) { try { await navigator.share({ files: [arch] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove();
+  } finally { b.disabled = false; b.textContent = t; }
+}
+window.credencialJPG = async () => (await dibujarImagen(cred)).toDataURL("image/jpeg", .93);   // para generar los archivos desde el PC
+
 let cred = null;
 const h = location.hash.slice(1);
 if (h) {
@@ -88,14 +159,20 @@ if (!cred) { $("sinDatos").classList.remove("oculto"); }
 else {
   $("rol").textContent = cred.r; $("nombre").textContent = cred.n;
   if (cred.f) $("num").textContent = "N.º " + cred.f; else $("numCaja").classList.add("oculto");
+  let qr = null;
   try {
-    const q = qrcode(0, "M"); q.addData(SITIO + "#" + cred.t); q.make();
-    const n = q.getModuleCount(), m = 4, lado = n + 2 * m;
+    // corrección "H" (30 %): tolera el logo del centro, que tapa solo ~4 % del código
+    qr = qrcode(0, "H"); qr.addData(SITIO + "#" + cred.t); qr.make();
+    const n = qr.getModuleCount(), m = 4, lado = n + 2 * m;
     let d = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
-    $("qr").innerHTML = `<svg viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    const lw = n * .27, lh = lw * LOGO.h / LOGO.w, px = lw + 1.6, py = lh + 1.6, cx = lado / 2, cy = lado / 2;
+    $("qr").innerHTML = `<svg viewBox="0 0 ${lado} ${lado}" aria-hidden="true"><rect width="${lado}" height="${lado}" fill="#fff"/><path shape-rendering="crispEdges" d="${d}" fill="#000"/>`
+      + `<rect x="${cx - px / 2}" y="${cy - py / 2}" width="${px}" height="${py}" rx="1.4" fill="#0a0f28" stroke="#f5a623" stroke-width=".35"/>`
+      + `<image href="logo-g30.jpg" x="${cx - lw / 2}" y="${cy - lh / 2}" width="${lw}" height="${lh}" preserveAspectRatio="xMidYMid slice"/></svg>`;
   } catch (_) { $("qr").classList.add("vacio"); $("qr").textContent = "No se pudo dibujar el código. Revisa tu conexión y recarga."; }
   $("pase").classList.remove("oculto");
+  if (qr) { $("guardar").classList.remove("oculto"); $("guardar").onclick = guardarImagen; }
   // mantiene la pantalla encendida mientras se muestra
   const luz = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request("screen"); } catch (_) {} };
   luz(); document.addEventListener("visibilitychange", luz);
