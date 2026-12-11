@@ -104,6 +104,24 @@
   .toast span { flex:1; min-width:0; overflow-wrap:anywhere; }
   .toast button { flex:none; min-height:3rem; min-width:3rem; padding:0 1rem; border-radius:.8rem; cursor:pointer; font-weight:800; color:#1a1204; background:var(--oro-2); border:none; }
   .toast button.cerrar { background:rgba(255,255,255,.15); color:#fff; padding:0 .8rem; }
+
+  /* v23: lista más chica y cómoda de leer; botones al lado en pantallas grandes */
+  .zona { max-width:60rem; }
+  .lista { gap:.45rem; }
+  .card { padding:.55rem .7rem; gap:.35rem .7rem; border-radius:.9rem; }
+  .portada { width:2.8rem; height:2.8rem; font-size:1.3rem; border-radius:.6rem; }
+  .tx h3 { font-size:1.02rem; }
+  .tx .art { font-size:.88rem; margin-top:.05rem; }
+  .chips { margin-top:.25rem; gap:.25rem; }
+  .chip { font-size:.72rem; padding:.1rem .45rem; }
+  .acc button { min-height:2.7rem; font-size:.92rem; border-radius:.8rem; }
+  .ded .mensaje { font-size:1.15rem; padding:.45rem .7rem; }
+  .ded .de-para { font-size:1.2rem; }
+  @media (min-width:700px) {
+    .card:not(.ded):not(.sonando-card) { grid-template-columns:auto 1fr auto; align-items:center; }
+    .card:not(.ded):not(.sonando-card) .acc { grid-column:auto; grid-template-columns:9.5rem 7rem; }
+    .card:not(.ded):not(.sonando-card) .acc.uno { grid-template-columns:11rem; }
+  }
 </style>
 </head>
 <body>
@@ -112,7 +130,7 @@
 <!-- Ingreso con el PIN de DJ -->
 <main class="contenedor login" id="login">
   <h1>🎶 Modo DJ</h1>
-  <p class="sub">Prom Party G'30 · pedidos, dedicatorias y lo que está sonando.</p>
+  <p class="sub">Prom Party G'30 · pedidos y dedicatorias de las familias y los alumnos.</p>
   <form class="tarjeta" id="fLogin" autocomplete="off" novalidate>
     <label for="pin">PIN de DJ</label>
     <input type="password" id="pin" class="pin-dj" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -159,8 +177,8 @@
 
   <nav class="tabs" role="tablist" aria-label="Listas del DJ">
     <button type="button" role="tab" id="tb-cola" data-tab="cola" aria-controls="t-cola" aria-selected="true"><span>🎧</span>En cola (<b id="nCola">0</b>)</button>
-    <button type="button" role="tab" id="tb-sonaron" data-tab="sonaron" aria-controls="t-sonaron" aria-selected="false"><span>✓</span>Ya sonaron (<b id="nSonaron">0</b>)</button>
     <button type="button" role="tab" id="tb-dedic" data-tab="dedic" aria-controls="t-dedic" aria-selected="false"><span>💜</span>Dedicatorias (<b id="nDedic" class="pend">0</b> sin leer)</button>
+    <button type="button" role="tab" id="tb-sonaron" data-tab="sonaron" aria-controls="t-sonaron" aria-selected="false"><span>✓</span>Ya sonaron (<b id="nSonaron">0</b>)</button>
     <button type="button" role="tab" id="tb-novan" data-tab="novan" aria-controls="t-novan" aria-selected="false"><span>✕</span>No van (<b id="nNovan">0</b>)</button>
   </nav>
 
@@ -284,7 +302,7 @@ async function pedirPantalla() {
 function soltarPantalla() { if (candado) { candado.release().catch(() => {}); candado = null; } }
 
 /* ---------- pestañas ---------- */
-const TABS = ["cola", "sonaron", "dedic", "novan"];
+const TABS = ["cola", "dedic", "sonaron", "novan"];
 function irTab(t) {
   if (!$("panel").classList.contains("oculto")) scrollDe[tab] = window.scrollY;
   tab = TABS.indexOf(t) >= 0 ? t : "cola";
@@ -364,11 +382,10 @@ function chipsDe(c) {
 function tarjetaCola(c) {
   const d = el("article", "card");
   d.append(portada(c.img), cabeza(c, chipsDe(c)));
-  const acc = el("div", "acc");
-  const bS = boton("▶ Sonando", "b-sonando", () => marcar(c, "sonando", bS, "cola"));
+  const acc = el("div", "acc dos");
   const bY = boton("✓ Ya la puse", "b-ya", () => marcar(c, "sono", bY, "cola"));
   const bN = boton("✕ No va", "b-no", () => dobleToque(bN, "✕ No va", () => marcar(c, "novan", bN, "cola")));
-  acc.append(bS, bY, bN); d.append(acc);
+  acc.append(bY, bN); d.append(acc);
   return d;
 }
 function tarjetaSonando(c) {
