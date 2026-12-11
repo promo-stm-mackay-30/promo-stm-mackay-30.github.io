@@ -928,7 +928,17 @@ function tituloCam() {
   e.className = "titulo-cam" + (consulta ? "" : sim ? " sim" : modo === "entrada" ? " e" : " s");
 }
 
+/* Pantalla encendida mientras la cámara está activa (si no, el teléfono la apaga porque nadie la toca). Se suelta al apagar la cámara. */
+let pantallaLuz = null;
+async function mantenerPantalla(on) {
+  try {
+    if (on) { if (!pantallaLuz && navigator.wakeLock && !document.hidden) { pantallaLuz = await navigator.wakeLock.request("screen"); pantallaLuz.addEventListener("release", () => { pantallaLuz = null; }); } }
+    else if (pantallaLuz) { const l = pantallaLuz; pantallaLuz = null; await l.release(); }
+  } catch (_) { pantallaLuz = null; }   // sin soporte o sin permiso: queda como antes
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && lector) mantenerPantalla(true); });
 function vistaCamara(on) {
+  mantenerPantalla(on);
   $("gatillo").classList.toggle("oculto", on); $("camara").classList.toggle("oculto", !on);
   document.body.style.overflow = on ? "hidden" : "";
   if (!on) { luzPedida = false; $("bLuz").classList.remove("on"); $("bLuz").disabled = true; $("bCambiar").disabled = true; }
