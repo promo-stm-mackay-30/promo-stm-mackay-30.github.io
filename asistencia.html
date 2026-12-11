@@ -95,7 +95,7 @@
   .cuenta { font-size:.78rem; color:var(--suave); margin:.4rem 0 .3rem; }
   .fila-a { display:flex; align-items:center; gap:.7rem; padding:.6rem .2rem; border-bottom:1px solid rgba(255,255,255,.07); }
   .fila-a svg { width:1rem; height:1.5rem; flex:none; }
-  .fila-a.m svg { color:var(--mackay); } .fila-a.s svg { color:var(--margaret); }
+  .fila-a.m svg { color:var(--mackay); } .fila-a.s svg { color:var(--margaret); } .fila-a.t svg { color:var(--staff); }
   .fila-a div { flex:1; min-width:0; }
   .fila-a b { display:block; font-size:.98rem; overflow-wrap:anywhere; }
   .fila-a small { color:var(--suave); font-size:.78rem; }
@@ -166,6 +166,11 @@
         <div class="chips" data-col></div>
         <div class="chips" data-cur></div>
         <p class="cuenta" data-cuenta></p>
+        <div data-filas></div>
+      </section>
+
+      <section class="tarjeta" id="lista-T">
+        <h2>Staff en el salón <span id="nStaffLista" style="color:var(--suave);font-weight:600;letter-spacing:0"></span></h2>
         <div data-filas></div>
       </section>
 
@@ -262,6 +267,7 @@ function pintar(r) {
   movimientos(r.alumnos);
   grafico(dentro.concat((r.equipo || []).filter(a => a.e === "D")));   // el staff solo en el mapa: no entra en las cifras ni en las listas
   ["D", "R"].forEach(lista);
+  listaStaff((r.equipo || []).filter(a => a.e === "D"));
 }
 
 /* Transmisión en vivo: el servidor (v17+) puede mandar "stream" (ID de video de YouTube). Si no viene, no se muestra nada. */
@@ -287,7 +293,7 @@ function pintarStream(id) {
 const orden = (a, b) => a.a.localeCompare(b.a, "es", { sensitivity: "base" });
 function figura(a, cls) {
   const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
-  use.setAttribute("href", a.c === "S" ? "#mujer" : "#hombre"); svg.append(use);
+  use.setAttribute("href", SIMBOLO[a.c] || "#hombre"); svg.append(use);
   if (cls) svg.setAttribute("class", cls);
   return svg;
 }
@@ -305,12 +311,23 @@ try { pausa = localStorage.getItem("grafo_pausa") === "1"; } catch (_) {}
 const G = { w: 0, h: 0, dpr: 1, alto: 22, nodos: new Map(), ondas: [], total: { M: 0, S: 0, T: 0 }, sprites: {}, antes: 0, raf: 0, primera: true, elegido: null };
 const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
 const azar = (a, b) => a + Math.random() * (b - a);
+/* Plano real del salón (plano-salon.jpg, 1067 × 774). x0..y1 = el piso donde se puede caminar (fracción del plano); puerta = la entrada de abajo.
+   En celulares angostos el plano se gira 90° para aprovechar el alto de la pantalla. */
+const PLANO = { w: 1067, h: 774, x0: .093, x1: .881, y0: .12, y1: .902, puerta: [.48, .93] };
+/* Obstáculos del plano (rectángulos en píxeles del plano 1067 × 774): mesa y equipos del DJ, estantes, barra, banca y refrigerador, escalera y caja, pilares. Ahí no camina nadie. */
+const OBST = [[288, 15, 733, 247], [93, 50, 288, 125], [838, 135, 973, 347], [66, 380, 190, 557], [98, 553, 196, 680], [26, 120, 123, 190], [26, 317, 123, 363]];
+const IMG_PLANO = new Image(); IMG_PLANO.src = "plano-salon.jpg";
+const aCanvas = (u, v) => G.vert ? [(1 - v) * G.w, u * G.h] : [u * G.w, v * G.h];   // punto del plano (0..1) → píxeles del lienzo
 
 function medir() {
   const ancho = $("grafo").clientWidth;
   if (!ancho) return false;
   const w0 = G.w, h0 = G.h;
-  G.w = ancho; G.h = Math.round(ancho < 520 ? Math.min(ancho * 1.5, 600) : Math.min(ancho * .6, 480));
+  G.vert = ancho < 520;
+  G.w = ancho; G.h = Math.round(G.vert ? ancho * PLANO.w / PLANO.h : ancho * PLANO.h / PLANO.w);
+  const [a0, b0] = aCanvas(PLANO.x0, PLANO.y0), [a1, b1] = aCanvas(PLANO.x1, PLANO.y1);
+  G.piso = { x0: Math.min(a0, a1), x1: Math.max(a0, a1), y0: Math.min(b0, b1), y1: Math.max(b0, b1) };
+  G.obst = OBST.map(([x0, y0, x1, y1]) => { const p = aCanvas(x0 / PLANO.w, y0 / PLANO.h), q = aCanvas(x1 / PLANO.w, y1 / PLANO.h); return { x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), y0: Math.min(p[1], q[1]), y1: Math.max(p[1], q[1]) }; });
   G.dpr = Math.min(window.devicePixelRatio || 1, 2);
   lienzo.width = Math.round(G.w * G.dpr); lienzo.height = Math.round(G.h * G.dpr); lienzo.style.height = G.h + "px";
   if (w0) G.nodos.forEach(n => { n.x *= G.w / w0; n.y *= G.h / h0; });
@@ -334,7 +351,8 @@ function sprite(col) {
   return (G.sprites[col] = { img: c, w: ancho + m * 2, h: alto + m * 2 });
 }
 const conId = lista => { const veces = {}; return lista.map(a => { const k = a.a + "|" + a.c + "|" + a.k; veces[k] = (veces[k] || 0) + 1; return Object.assign({ id: k + "|" + veces[k] }, a); }); };
-const ponerEnPista = () => { let x, y; do { x = azar(G.alto, G.w - G.alto); y = azar(G.alto, G.h - G.alto); } while (Math.hypot(x - G.w / 2, y - G.h / 2) < 46); return { x, y }; };
+const enObst = (x, y, pad) => (G.obst || []).find(o => x > o.x0 - pad && x < o.x1 + pad && y > o.y0 - pad && y < o.y1 + pad) || null;
+const ponerEnPista = () => { const P = G.piso; let x, y; do { x = azar(P.x0 + G.alto * .6, P.x1 - G.alto * .6); y = azar(P.y0 + G.alto, P.y1 - G.alto); } while (Math.hypot(x - G.w / 2, y - G.h / 2) < 46 || enObst(x, y, G.alto * .5)); return { x, y }; };
 
 function grafico(dentro) {
   const lista = conId(dentro.slice().sort(orden));
@@ -348,12 +366,12 @@ function grafico(dentro) {
     vistos.add(a.id);
     let n = G.nodos.get(a.id);
     if (!n || n.sale) {          // quien acaba de entrar sale desde el centro hacia la pista
-      const nuevo = !G.primera, ang = azar(0, Math.PI * 2);
-      n = Object.assign(nuevo ? { x: G.w / 2 + Math.cos(ang) * 30, y: G.h / 2 + Math.sin(ang) * 30 } : ponerEnPista(), {
+      const nuevo = !G.primera, pd = aCanvas(PLANO.puerta[0], PLANO.puerta[1]), ang = nuevo ? Math.atan2(G.h / 2 - pd[1], G.w / 2 - pd[0]) + azar(-.5, .5) : azar(0, Math.PI * 2);
+      n = Object.assign(nuevo ? { x: pd[0] + azar(-8, 8), y: pd[1] + azar(-8, 8) } : ponerEnPista(), {
         vx: nuevo ? Math.cos(ang) * 70 : 0, vy: nuevo ? Math.sin(ang) * 70 : 0, rumbo: ang, vel: azar(14, 30), fase: azar(0, 6.28),
         alfa: 0, espera: nuevo ? 0 : ahora + Math.min(i * 20, 1200), brilla: nuevo ? ahora + 6000 : 0 });
       G.nodos.set(a.id, n);
-      if (nuevo) G.ondas.push({ x: G.w / 2, y: G.h / 2, t: ahora, color: "#2ee59d" });
+      if (nuevo) G.ondas.push({ x: pd[0], y: pd[1], t: ahora, color: "#2ee59d" });
     }
     n.a = a; n.sale = false;
   });
@@ -372,12 +390,13 @@ function texto(t, x, y, px, color, peso) { ctx.font = `${peso || 800} ${px}px In
 
 /* cada figura camina a su ritmo, cambia de rumbo, esquiva a las demás y así los dos colegios se mezclan */
 function mover(lista, dt, ms) {
-  const m = G.alto * .7, cx = G.w / 2, cy = G.h / 2, aparte = G.alto * .95, central = 30 + G.alto * .55;
+  const m = G.alto * .7, P = G.piso, cx = G.w / 2, cy = G.h / 2, aparte = G.alto * .95, central = 30 + G.alto * .55;
   lista.forEach(n => {
     if (n.sale || n === G.elegido) return;
     n.rumbo += (Math.random() - .5) * 3.2 * dt;
-    if ((n.x < m && Math.cos(n.rumbo) < 0) || (n.x > G.w - m && Math.cos(n.rumbo) > 0)) n.rumbo = Math.PI - n.rumbo;
-    if ((n.y < m && Math.sin(n.rumbo) < 0) || (n.y > G.h - m && Math.sin(n.rumbo) > 0)) n.rumbo = -n.rumbo;
+    if (enObst(n.x + Math.cos(n.rumbo) * G.alto, n.y + Math.sin(n.rumbo) * G.alto, G.alto * .3)) n.rumbo += Math.PI * (.6 + Math.random() * .8);   // ve un mueble adelante: da la vuelta
+    if ((n.x < P.x0 + m && Math.cos(n.rumbo) < 0) || (n.x > P.x1 - m && Math.cos(n.rumbo) > 0)) n.rumbo = Math.PI - n.rumbo;
+    if ((n.y < P.y0 + m && Math.sin(n.rumbo) < 0) || (n.y > P.y1 - m && Math.sin(n.rumbo) > 0)) n.rumbo = -n.rumbo;
     n.vx += (Math.cos(n.rumbo) * n.vel - n.vx) * 1.6 * dt;
     n.vy += (Math.sin(n.rumbo) * n.vel - n.vy) * 1.6 * dt;
     const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1;
@@ -397,7 +416,15 @@ function mover(lista, dt, ms) {
     const v = Math.hypot(n.vx, n.vy);
     if (v > 80) { n.vx *= 80 / v; n.vy *= 80 / v; }
     n.x += n.vx * dt; n.y += n.vy * dt;
-    if (!n.sale) { n.x = Math.max(m * .6, Math.min(G.w - m * .6, n.x)); n.y = Math.max(m, Math.min(G.h - m, n.y)); }
+    if (!n.sale) {
+      const pad = G.alto * .4, o = enObst(n.x, n.y, pad);
+      if (o) {   // quedó sobre un mueble: sale por el borde libre más cercano
+        const c = [[n.x - (o.x0 - pad), o.x0 - pad, n.y, Math.PI], [(o.x1 + pad) - n.x, o.x1 + pad, n.y, 0], [n.y - (o.y0 - pad), n.x, o.y0 - pad, -Math.PI / 2], [(o.y1 + pad) - n.y, n.x, o.y1 + pad, Math.PI / 2]]
+          .filter(k => k[1] > P.x0 && k[1] < P.x1 && k[2] > P.y0 && k[2] < P.y1).sort((a, b) => a[0] - b[0])[0];
+        if (c) { n.x = c[1]; n.y = c[2]; n.rumbo = c[3]; n.vx = Math.cos(c[3]) * n.vel; n.vy = Math.sin(c[3]) * n.vel; }
+      }
+      n.x = Math.max(P.x0 + m * .6, Math.min(P.x1 - m * .6, n.x)); n.y = Math.max(P.y0 + m, Math.min(P.y1 - m, n.y));
+    }
   });
 }
 
@@ -406,6 +433,13 @@ function cuadro(ms) {
   const dt = Math.min(Math.max(0, ms - (G.antes || ms)) / 1000, .05); G.antes = ms;
   const t = pausa || SUAVE ? 0 : ms / 1000, cx = G.w / 2, cy = G.h / 2;
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
+  if (IMG_PLANO.complete && IMG_PLANO.naturalWidth) {
+    ctx.save();
+    if (G.vert) { ctx.translate(G.w, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(IMG_PLANO, 0, 0, G.h, G.w); }
+    else ctx.drawImage(IMG_PLANO, 0, 0, G.w, G.h);
+    ctx.restore();
+    ctx.fillStyle = "rgba(7,10,28,.5)"; ctx.fillRect(0, 0, G.w, G.h);   // oscurece el plano para que las figuras se vean
+  }
 
   const lista = [];
   G.nodos.forEach((n, id) => {
@@ -582,6 +616,23 @@ function lista(tipo) {
     const h = document.createElement("div"); h.className = "hora";
     const et = document.createElement("span"); et.textContent = tipo === "D" ? "entró" : "salió";
     h.append(et, document.createTextNode((tipo === "D" ? a.he : a.hs) || "—"));
+    fila.append(figura(a), d, h);
+    fila.tabIndex = 0; fila.setAttribute("role", "button");
+    fila.onclick = () => abrirFicha(a); fila.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirFicha(a); } };
+    filas.append(fila);
+  });
+}
+/* Staff que está dentro del salón: solo el listado (sin contadores de llegada ni de salida) */
+function listaStaff(dentro) {
+  const filas = $("lista-T").querySelector("[data-filas]"); filas.textContent = "";
+  $("nStaffLista").textContent = dentro.length ? "· " + dentro.length : "";
+  if (!dentro.length) { const p = document.createElement("p"); p.className = "nada"; p.textContent = "Nadie del staff dentro ahora."; filas.append(p); return; }
+  dentro.slice().sort(orden).forEach(a => {
+    const fila = document.createElement("div"); fila.className = "fila-a t";
+    const d = document.createElement("div"), n = document.createElement("b"), s = document.createElement("small");
+    n.textContent = a.a; s.textContent = "Staff de la fiesta"; d.append(n, s);
+    const h = document.createElement("div"); h.className = "hora";
+    const et = document.createElement("span"); et.textContent = "entró"; h.append(et, document.createTextNode(a.he || "—"));
     fila.append(figura(a), d, h);
     fila.tabIndex = 0; fila.setAttribute("role", "button");
     fila.onclick = () => abrirFicha(a); fila.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirFicha(a); } };
