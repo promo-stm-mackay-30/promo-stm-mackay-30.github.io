@@ -352,6 +352,14 @@ function sprite(col) {
 }
 const conId = lista => { const veces = {}; return lista.map(a => { const k = a.a + "|" + a.c + "|" + a.k; veces[k] = (veces[k] || 0) + 1; return Object.assign({ id: k + "|" + veces[k] }, a); }); };
 const enObst = (x, y, pad) => (G.obst || []).find(o => x > o.x0 - pad && x < o.x1 + pad && y > o.y0 - pad && y < o.y1 + pad) || null;
+/* próxima meta: un punto libre CERCA de donde está (paseo corto). Así recorren todo el piso por parejo; con metas lejanas todos terminarían en el centro. */
+const puntoLibre = (n) => {
+  const P = G.piso, R = G.alto * 6; let x, y, k = 0;
+  do {
+    x = n ? n.x + azar(-R, R) : azar(P.x0 + G.alto, P.x1 - G.alto); y = n ? n.y + azar(-R, R) : azar(P.y0 + G.alto, P.y1 - G.alto);
+  } while ((x < P.x0 + G.alto || x > P.x1 - G.alto || y < P.y0 + G.alto || y > P.y1 - G.alto || Math.hypot(x - G.w / 2, y - G.h / 2) < 46 || enObst(x, y, G.alto * .6)) && ++k < 60);
+  return k >= 60 ? { x: n ? n.x : G.w / 2, y: n ? n.y + G.alto * 2 : G.h / 2 } : { x, y };
+};
 const ponerEnPista = () => { const P = G.piso; let x, y; do { x = azar(P.x0 + G.alto * .6, P.x1 - G.alto * .6); y = azar(P.y0 + G.alto, P.y1 - G.alto); } while (Math.hypot(x - G.w / 2, y - G.h / 2) < 46 || enObst(x, y, G.alto * .5)); return { x, y }; };
 
 function grafico(dentro) {
@@ -393,12 +401,17 @@ function mover(lista, dt, ms) {
   const m = G.alto * .7, P = G.piso, cx = G.w / 2, cy = G.h / 2, aparte = G.alto * .95, central = 30 + G.alto * .55;
   lista.forEach(n => {
     if (n.sale || n === G.elegido) return;
-    n.rumbo += (Math.random() - .5) * 3.2 * dt;
-    if (enObst(n.x + Math.cos(n.rumbo) * G.alto, n.y + Math.sin(n.rumbo) * G.alto, G.alto * .3)) n.rumbo += Math.PI * (.6 + Math.random() * .8);   // ve un mueble adelante: da la vuelta
-    if ((n.x < P.x0 + m && Math.cos(n.rumbo) < 0) || (n.x > P.x1 - m && Math.cos(n.rumbo) > 0)) n.rumbo = Math.PI - n.rumbo;
-    if ((n.y < P.y0 + m && Math.sin(n.rumbo) < 0) || (n.y > P.y1 - m && Math.sin(n.rumbo) > 0)) n.rumbo = -n.rumbo;
-    n.vx += (Math.cos(n.rumbo) * n.vel - n.vx) * 1.6 * dt;
-    n.vy += (Math.sin(n.rumbo) * n.vel - n.vy) * 1.6 * dt;
+    /* cada figura camina hacia un punto al azar del piso; al llegar (o si se atora más de unos segundos) elige otro: nadie se queda quieto ni se junta en un rincón */
+    if (!n.vf) n.vf = azar(.9, 1.6);
+    const vel = n.vf * G.alto;                     // píxeles por segundo: proporcional al tamaño de la figura
+    n.tMeta = (n.tMeta === undefined ? 0 : n.tMeta) - dt;
+    if (!n.meta || n.tMeta <= 0 || Math.hypot(n.meta.x - n.x, n.meta.y - n.y) < G.alto * .8) {
+      n.meta = puntoLibre(n);
+      n.tMeta = Math.hypot(n.meta.x - n.x, n.meta.y - n.y) / vel * 1.8 + 2;   // tiempo de sobra para llegar; si se atora, elige otra meta
+    }
+    const mx = n.meta.x - n.x, my = n.meta.y - n.y, md = Math.hypot(mx, my) || 1;
+    n.vx += (mx / md * vel - n.vx) * 1.6 * dt;
+    n.vy += (my / md * vel - n.vy) * 1.6 * dt;
     const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1;
     if (d < central) { n.vx += dx / d * (central - d) * 9 * dt; n.vy += dy / d * (central - d) * 9 * dt; }
   });
@@ -407,8 +420,10 @@ function mover(lista, dt, ms) {
     for (let j = i + 1; j < lista.length; j++) {
       const b = lista[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
       if (d2 >= aparte * aparte || !d2) continue;
-      const d = Math.sqrt(d2), f = (aparte - d) / aparte * 140 * dt;
+      const d = Math.sqrt(d2), f = (aparte - d) / aparte * 140 * dt, g = f * .8, lado = (i + j) % 2 ? 1 : -1;
       a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f;
+      // al tocarse se esquivan hacia un lado (arriba/abajo/al costado), cada uno por su lado, para no quedar trabados de frente
+      a.vx += -dy / d * g * lado; a.vy += dx / d * g * lado; b.vx -= -dy / d * g * lado; b.vy -= dx / d * g * lado;
     }
   }
   lista.forEach(n => {
