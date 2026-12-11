@@ -38,9 +38,21 @@
   .tip { margin:.9rem 0 0; font-size:.74rem; color:var(--suave); opacity:.85; }
   .guardar { margin-top:.8rem; font:inherit; font-size:.82rem; font-weight:700; color:var(--oro-2); background:none; border:1px dashed var(--oro-2); border-radius:99px; padding:.5rem 1.1rem; cursor:pointer; }
   .guardar:disabled { opacity:.6; }
+  /* ORGANIZADOR / CREADOR: credencial negra y dorada con borde holográfico, distinta a la del staff y a la de los alumnos */
+  @property --giro { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  @keyframes gira { to { --giro:360deg; } }
+  .extra { margin:-.55rem 0 .9rem; font-size:.66rem; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--oro-2); }
+  .pase.vip { background:conic-gradient(from var(--giro,0deg),#fff3c8,#f5a623,#ff5fa2,#8a4dff,#19d3e6,#f5a623,#fff3c8); box-shadow:0 0 5rem rgba(245,166,35,.45), 0 0 9rem rgba(138,77,255,.25), 0 1.5rem 3rem rgba(0,0,0,.6);
+    animation:sube .5s cubic-bezier(.2,.9,.3,1.2) both, gira 7s linear infinite; }
+  .pase.vip .cuerpo { background:radial-gradient(120% 55% at 50% 0%,rgba(245,166,35,.3),transparent 70%),radial-gradient(90% 40% at 50% 100%,rgba(138,77,255,.22),transparent 70%),#06050a; }
+  .pase.vip .marca { color:#fff3c8; text-shadow:0 0 .8rem rgba(245,166,35,.7); }
+  .pase.vip .rol { padding:.5rem 1.15rem; font-size:.74rem; letter-spacing:.3em; background:linear-gradient(110deg,#fff3c8,#f5a623 50%,#fff3c8); box-shadow:0 0 1.4rem rgba(245,166,35,.55); }
+  .pase.vip .nombre { font-size:clamp(2rem,10vw,2.6rem); background:linear-gradient(180deg,#fff,#ffe9ae 55%,#f5a623); -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 0 .7rem rgba(245,166,35,.45)); }
+  .pase.vip .qr { box-shadow:0 0 0 3px #f5a623, 0 0 0 6px rgba(255,243,200,.25), 0 0 3rem rgba(245,166,35,.45); }
+  .pase.vip .num b { background:linear-gradient(180deg,#fff,#f5a623); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .vacio-msg { position:relative; z-index:1; max-width:22rem; text-align:center; color:var(--suave); }
   .vacio-msg h1 { font-size:1.6rem; margin-bottom:.6rem; }
-  @media (prefers-reduced-motion: reduce) { .pase, .cuerpo::after { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .pase, .pase.vip, .cuerpo::after { animation:none; } }
 </style>
 </head>
 <body>
@@ -52,6 +64,7 @@
     <div class="adorno">★</div>
     <span class="rol" id="rol">Staff</span>
     <div class="nombre" id="nombre"></div>
+    <div class="extra oculto" id="extra"></div>
     <div class="qr" id="qr" role="img" aria-label="Código QR de entrada"></div>
     <div class="num" id="numCaja">Credencial<b id="num"></b></div>
     <div class="cuando"><b>Miércoles 16 de diciembre · 20:00</b><br>Patio 511, Reñaca</div>
@@ -75,49 +88,61 @@ function leer(h) {
   try {
     const b = h.replace(/-/g, "+").replace(/_/g, "/"), t = decodeURIComponent(escape(atob(b + "=".repeat((4 - b.length % 4) % 4))));
     const d = JSON.parse(t);
-    return d && /^[0-9a-fA-F-]{20,}$/.test(d.t || "") && d.n ? { t: String(d.t), n: String(d.n).slice(0, 60), r: String(d.r || "Invitado").slice(0, 40), f: String(d.f || "").slice(0, 6) } : null;
+    return d && /^[0-9a-fA-F-]{20,}$/.test(d.t || "") && d.n ? { t: String(d.t), n: String(d.n).slice(0, 60), r: String(d.r || "Invitado").slice(0, 40), f: String(d.f || "").slice(0, 6), x: String(d.x || "").slice(0, 60) } : null;
   } catch (_) { return null; }
 }
 const LOGO = { w: 580, h: 270 };   // logo-g30.jpg
 const cargarLogo = () => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "logo-g30.jpg"; });
 const redondo = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 
+/* corona dorada (credencial de organizador) */
+function corona(g, cx, cy, w, color) {
+  const h = w * .72; g.save(); g.translate(cx, cy);
+  g.beginPath(); g.moveTo(-w / 2, h / 2); g.lineTo(-w / 2, -h * .22); g.lineTo(-w * .24, h * .14); g.lineTo(0, -h / 2); g.lineTo(w * .24, h * .14); g.lineTo(w / 2, -h * .22); g.lineTo(w / 2, h / 2); g.closePath();
+  if (color) g.fillStyle = color; else { const k = g.createLinearGradient(0, -h / 2, 0, h / 2); k.addColorStop(0, "#fff3c8"); k.addColorStop(1, "#f5a623"); g.fillStyle = k; g.shadowColor = "rgba(245,166,35,.8)"; g.shadowBlur = 24; }
+  g.fill();
+  [[-w / 2, -h * .22], [0, -h / 2], [w / 2, -h * .22]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y - h * .04, w * .06, 0, 6.2832); g.fill(); });
+  g.restore();
+}
 /* Imagen de la credencial (1080 × 1920, para guardar en la galería o imprimir) */
 async function dibujarImagen(c) {
   try { await document.fonts.load("800 60px Inter"); await document.fonts.load("700 30px Inter"); } catch (_) {}
   const logo = await cargarLogo();
   const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), F = "Inter, Arial, sans-serif";
-  g.fillStyle = "#070a1c"; g.fillRect(0, 0, W, H);
-  [[0, 0, "245,166,35", .30], [W, H, "25,211,230", .26], [W * .75, H * .35, "138,77,255", .24]].forEach(([x, y, col, a]) => {
+  const vip = /organizador|creador/i.test(c.r);
+  g.fillStyle = vip ? "#050409" : "#070a1c"; g.fillRect(0, 0, W, H);
+  (vip ? [[0, 0, "245,166,35", .42], [W, H, "138,77,255", .34], [W * .8, H * .3, "255,95,162", .2]] : [[0, 0, "245,166,35", .30], [W, H, "25,211,230", .26], [W * .75, H * .35, "138,77,255", .24]]).forEach(([x, y, col, a]) => {
     const r = g.createRadialGradient(x, y, 0, x, y, 900); r.addColorStop(0, `rgba(${col},${a})`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, W, H);
   });
   const bx = 90, by = 170, bw = 900, bh = 1580;
   const borde = g.createLinearGradient(bx, by, bx + bw, by + bh);
-  [[0, "#ffe9ae"], [.28, "#f5a623"], [.5, "#7a5310"], [.78, "#19d3e6"], [1, "#ffe9ae"]].forEach(([p, col]) => borde.addColorStop(p, col));
-  g.save(); g.shadowColor = "rgba(245,166,35,.35)"; g.shadowBlur = 90; g.fillStyle = borde; redondo(g, bx, by, bw, bh, 78); g.fill(); g.restore();
+  (vip ? [[0, "#fff3c8"], [.2, "#f5a623"], [.4, "#ff5fa2"], [.6, "#8a4dff"], [.8, "#19d3e6"], [1, "#fff3c8"]] : [[0, "#ffe9ae"], [.28, "#f5a623"], [.5, "#7a5310"], [.78, "#19d3e6"], [1, "#ffe9ae"]]).forEach(([p, col]) => borde.addColorStop(p, col));
+  g.save(); g.shadowColor = vip ? "rgba(245,166,35,.6)" : "rgba(245,166,35,.35)"; g.shadowBlur = vip ? 120 : 90; g.fillStyle = borde; redondo(g, bx, by, bw, bh, 78); g.fill(); g.restore();
   const ix = bx + 8, iy = by + 8, iw = bw - 16, ih = bh - 16;
-  g.fillStyle = "#0a0f28"; redondo(g, ix, iy, iw, ih, 70); g.fill();
-  const lu = g.createRadialGradient(W / 2, iy, 0, W / 2, iy, 700); lu.addColorStop(0, "rgba(40,56,130,.85)"); lu.addColorStop(1, "rgba(40,56,130,0)");
+  g.fillStyle = vip ? "#06050a" : "#0a0f28"; redondo(g, ix, iy, iw, ih, 70); g.fill();
+  const lu = g.createRadialGradient(W / 2, iy, 0, W / 2, iy, 700); lu.addColorStop(0, vip ? "rgba(245,166,35,.34)" : "rgba(40,56,130,.85)"); lu.addColorStop(1, vip ? "rgba(245,166,35,0)" : "rgba(40,56,130,0)");
   g.save(); redondo(g, ix, iy, iw, ih, 70); g.clip(); g.fillStyle = lu; g.fillRect(ix, iy, iw, 700); g.restore();
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = "#ffd36b"; g.font = `700 36px ${F}`; g.letterSpacing = "12px"; g.fillText("PROM PARTY G'30", W / 2 + 6, 300); g.letterSpacing = "0px";
   g.strokeStyle = "#f5a623"; g.lineWidth = 3; [[W / 2 - 330, W / 2 - 60], [W / 2 + 60, W / 2 + 330]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a, 360); g.lineTo(b, 360); g.stroke(); });
-  g.fillStyle = "#f5a623"; g.font = `700 40px ${F}`; g.fillText("★", W / 2, 362);
+  if (vip) corona(g, W / 2, 360, 64); else { g.fillStyle = "#f5a623"; g.font = `700 40px ${F}`; g.fillText("★", W / 2, 362); }
   g.font = `800 32px ${F}`; g.letterSpacing = "6px";
-  const rolT = c.r.toUpperCase(), rw = g.measureText(rolT).width + 90;
+  const rolT = c.r.toUpperCase(), rw = g.measureText(rolT).width + 90 + (vip ? 40 : 0);
   const pil = g.createLinearGradient(W / 2 - rw / 2, 0, W / 2 + rw / 2, 0); pil.addColorStop(0, "#ffd36b"); pil.addColorStop(1, "#f5a623");
   g.fillStyle = pil; redondo(g, W / 2 - rw / 2, 424, rw, 76, 38); g.fill();
-  g.fillStyle = "#1a1204"; g.fillText(rolT, W / 2 + 3, 463); g.letterSpacing = "0px";
+  g.fillStyle = "#1a1204"; g.fillText(rolT, W / 2 + 3 + (vip ? 22 : 0), 463); g.letterSpacing = "0px";
+  if (vip) { const tw = rw - 130; corona(g, W / 2 + 25 - tw / 2 - 40, 463, 36, "#1a1204"); }   // rw = ancho del texto + 130
   let px = 104; g.font = `800 ${px}px ${F}`;
   while (g.measureText(c.n).width > 760 && px > 40) { px -= 4; g.font = `800 ${px}px ${F}`; }
   const ng = g.createLinearGradient(0, 560, 0, 680); ng.addColorStop(0, "#ffffff"); ng.addColorStop(1, "#ffe3a1");
   g.fillStyle = ng; g.fillText(c.n, W / 2, 625);
+  if (c.x) { g.fillStyle = "#ffd36b"; g.font = `700 28px ${F}`; g.letterSpacing = "7px"; g.fillText(c.x.toUpperCase(), W / 2 + 3, 696); g.letterSpacing = "0px"; }
   // QR
   const q = qrcode(0, "H"); q.addData(SITIO + "#" + c.t); q.make();
-  const n = q.getModuleCount(), caja = 640, qx = (W - caja) / 2, qy = 720, pad = 36, mod = (caja - 2 * pad) / n;
+  const n = q.getModuleCount(), caja = c.x ? 610 : 640, qx = (W - caja) / 2, qy = c.x ? 745 : 720, pad = 36, mod = (caja - 2 * pad) / n;
   g.save(); g.shadowColor = "rgba(25,211,230,.35)"; g.shadowBlur = 60; g.fillStyle = "#fff"; redondo(g, qx, qy, caja, caja, 48); g.fill(); g.restore();
-  g.lineWidth = 5; g.strokeStyle = "rgba(245,166,35,.6)"; redondo(g, qx, qy, caja, caja, 48); g.stroke();
+  g.lineWidth = vip ? 8 : 5; g.strokeStyle = vip ? "#f5a623" : "rgba(245,166,35,.6)"; redondo(g, qx, qy, caja, caja, 48); g.stroke();
   g.fillStyle = "#000";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(Math.round(qx + pad + k * mod), Math.round(qy + pad + r * mod), Math.ceil(mod), Math.ceil(mod));
   const lw = n * .27 * mod, lh = lw * LOGO.h / LOGO.w, cx = W / 2, cy = qy + caja / 2, mg = 1.6 * mod / 2;
@@ -157,7 +182,10 @@ if (!cred) { try { cred = JSON.parse(localStorage.getItem(LLAVE) || "null"); } c
 
 if (!cred) { $("sinDatos").classList.remove("oculto"); }
 else {
-  $("rol").textContent = cred.r; $("nombre").textContent = cred.n;
+  const vip = /organizador|creador/i.test(cred.r);
+  $("pase").classList.toggle("vip", vip);
+  $("rol").textContent = (vip ? "♛ " : "") + cred.r; $("nombre").textContent = cred.n;
+  if (cred.x) { $("extra").textContent = cred.x; $("extra").classList.remove("oculto"); }
   if (cred.f) $("num").textContent = "N.º " + cred.f; else $("numCaja").classList.add("oculto");
   let qr = null;
   try {
