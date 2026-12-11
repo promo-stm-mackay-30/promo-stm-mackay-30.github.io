@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
-  :root { --mackay:#3d8bff; --margaret:#ff4d6d; }
+  :root { --mackay:#3d8bff; --margaret:#ff4d6d; --staff:#2ee59d; }
   .contenedor { width:min(100%,46rem); }
   #secGrafo { margin-top:.4rem; }
   /* transmisión en vivo (YouTube, solo si el servidor manda un ID) */
@@ -110,6 +110,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="hombre" viewBox="0 0 20 32"><circle cx="10" cy="4.6" r="4.2" fill="currentColor"/><path fill="currentColor" d="M5.2 10.4h9.6a2.6 2.6 0 0 1 2.6 2.6v7.6h-2.7v11h-3.4v-9H8.7v9H5.3v-11H2.6V13a2.6 2.6 0 0 1 2.6-2.6z"/></symbol>
   <symbol id="mujer" viewBox="0 0 20 32"><circle cx="10" cy="4.6" r="4.2" fill="currentColor"/><path fill="currentColor" d="M7.4 10.4h5.2a2.4 2.4 0 0 1 2.3 1.8l3.4 11.6h-4.1v7.8h-3V23.8H8.8v7.8h-3v-7.8H1.7l3.4-11.6a2.4 2.4 0 0 1 2.3-1.8z"/></symbol>
+  <symbol id="estrella" viewBox="0 0 20 32"><path fill="currentColor" d="M10 6l2.9 6.3 6.9.8-5.1 4.700 1.400 6.800L10 21.2l-6.100 3.400 1.400-6.800L.2 13.100l6.900-.8z"/></symbol>
 </svg>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="contenedor">
@@ -140,6 +141,7 @@
       <div class="leyenda">
         <span><svg style="color:var(--mackay)"><use href="#hombre"/></svg>The Mackay School <b id="gM">0</b></span>
         <span><svg style="color:var(--margaret)"><use href="#mujer"/></svg>St Margaret's <b id="gS">0</b></span>
+        <span id="leyStaff" class="oculto"><svg style="color:var(--staff)"><use href="#estrella"/></svg>Staff <b id="gT">0</b></span>
       </div>
       <div class="grafo" id="grafo"><canvas id="lienzo" role="img" aria-label="Grafo de alumnos dentro de la fiesta"></canvas><button type="button" class="pausa" id="bPausa">⏸ Pausar</button></div>
       <p class="nota" style="margin:.6rem 0 0;text-align:center">Toca una figura o un nombre para ver la ficha.<br>Las figuras se mueven al azar: su posición no muestra dónde ni con quién está cada alumno.</p>
@@ -258,7 +260,7 @@ function pintar(r) {
   $("nDentro").textContent = dentro.length; $("nFuera").textContent = fuera.length;
   $("nFaltan").textContent = Math.max(0, totalReg - dentro.length - fuera.length);
   movimientos(r.alumnos);
-  grafico(dentro);
+  grafico(dentro.concat((r.equipo || []).filter(a => a.e === "D")));   // el staff solo en el mapa: no entra en las cifras ni en las listas
   ["D", "R"].forEach(lista);
 }
 
@@ -294,11 +296,13 @@ const CUERPO = {
   M: "M5.2 10.4h9.6a2.6 2.6 0 0 1 2.6 2.6v7.6h-2.7v11h-3.4v-9H8.7v9H5.3v-11H2.6V13a2.6 2.6 0 0 1 2.6-2.6z",
   S: "M7.4 10.4h5.2a2.4 2.4 0 0 1 2.3 1.8l3.4 11.6h-4.1v7.8h-3V23.8H8.8v7.8h-3v-7.8H1.7l3.4-11.6a2.4 2.4 0 0 1 2.3-1.8z"
 };
-const COLOR = { M: "#3d8bff", S: "#ff4d6d" };
+const COLOR = { M: "#3d8bff", S: "#ff4d6d", T: "#2ee59d" };
+const SIMBOLO = { M: "#hombre", S: "#mujer", T: "#estrella" };
+const ESTRELLA = "M10 6l2.9 6.3 6.9.8-5.1 4.700 1.400 6.800L10 21.2l-6.100 3.400 1.400-6.800L.2 13.100l6.900-.8z";   // el staff de la fiesta
 const SUAVE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;   // equipo con "reducir movimiento": caminan más lento y sin saltos
 let pausa = false;
 try { pausa = localStorage.getItem("grafo_pausa") === "1"; } catch (_) {}
-const G = { w: 0, h: 0, dpr: 1, alto: 22, nodos: new Map(), ondas: [], total: { M: 0, S: 0 }, sprites: {}, antes: 0, raf: 0, primera: true, elegido: null };
+const G = { w: 0, h: 0, dpr: 1, alto: 22, nodos: new Map(), ondas: [], total: { M: 0, S: 0, T: 0 }, sprites: {}, antes: 0, raf: 0, primera: true, elegido: null };
 const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
 const azar = (a, b) => a + Math.random() * (b - a);
 
@@ -315,7 +319,7 @@ function medir() {
 }
 /* mientras más alumnos, figuras más chicas para que todos quepan en la pista */
 function tamano() {
-  const n = Math.max(1, G.total.M + G.total.S), alto = Math.max(15, Math.min(32, Math.floor(Math.sqrt(G.w * G.h / (n * 5.5)))));
+  const n = Math.max(1, G.total.M + G.total.S + G.total.T), alto = Math.max(15, Math.min(32, Math.floor(Math.sqrt(G.w * G.h / (n * 5.5)))));
   if (alto !== G.alto) { G.alto = alto; G.sprites = {}; }
 }
 function sprite(col) {
@@ -325,8 +329,8 @@ function sprite(col) {
   const g = c.getContext("2d");
   g.scale(G.dpr, G.dpr); g.translate(m, m); g.scale(alto / 32, alto / 32);
   g.fillStyle = COLOR[col]; g.shadowColor = COLOR[col]; g.shadowBlur = 8 * G.dpr;
-  g.beginPath(); g.arc(10, 4.6, 4.2, 0, Math.PI * 2); g.fill();
-  g.fill(new Path2D(CUERPO[col]));
+  if (col === "T") g.fill(new Path2D(ESTRELLA));
+  else { g.beginPath(); g.arc(10, 4.6, 4.2, 0, Math.PI * 2); g.fill(); g.fill(new Path2D(CUERPO[col])); }
   return (G.sprites[col] = { img: c, w: ancho + m * 2, h: alto + m * 2 });
 }
 const conId = lista => { const veces = {}; return lista.map(a => { const k = a.a + "|" + a.c + "|" + a.k; veces[k] = (veces[k] || 0) + 1; return Object.assign({ id: k + "|" + veces[k] }, a); }); };
@@ -334,8 +338,9 @@ const ponerEnPista = () => { let x, y; do { x = azar(G.alto, G.w - G.alto); y = 
 
 function grafico(dentro) {
   const lista = conId(dentro.slice().sort(orden));
-  G.total = { M: lista.filter(a => a.c === "M").length, S: lista.filter(a => a.c === "S").length };
-  $("gM").textContent = G.total.M; $("gS").textContent = G.total.S;
+  G.total = { M: lista.filter(a => a.c === "M").length, S: lista.filter(a => a.c === "S").length, T: lista.filter(a => a.c === "T").length };
+  $("gM").textContent = G.total.M; $("gS").textContent = G.total.S; $("gT").textContent = G.total.T;
+  $("leyStaff").classList.toggle("oculto", !G.total.T);
   if (!G.w && !medir()) return;
   tamano();
   const ahora = performance.now(), vistos = new Set();
@@ -361,7 +366,7 @@ function grafico(dentro) {
   G.primera = false;
   if (!G.raf) G.raf = requestAnimationFrame(cuadro);
 }
-function reiniciarGrafo() { G.nodos.clear(); G.ondas = []; G.total = { M: 0, S: 0 }; G.primera = true; previos = null; $("movs").textContent = ""; $("gM").textContent = $("gS").textContent = "0"; }
+function reiniciarGrafo() { G.nodos.clear(); G.ondas = []; G.total = { M: 0, S: 0, T: 0 }; G.primera = true; previos = null; $("movs").textContent = ""; $("gM").textContent = $("gS").textContent = $("gT").textContent = "0"; $("leyStaff").classList.add("oculto"); }
 
 function texto(t, x, y, px, color, peso) { ctx.font = `${peso || 800} ${px}px Inter, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(t, x, y); }
 
@@ -458,7 +463,7 @@ function cuadro(ms) {
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - 10, w, 20, 10); else ctx.rect(x - w / 2, y - 10, w, 20); ctx.fill(); ctx.stroke();
     texto(t2, x, y + .5, 11, "#fff", 700); ctx.globalAlpha = 1;
   });
-  if (!G.total.M && !G.total.S) texto("Nadie dentro todavía", cx, cy + 48, 12, "#b9c3de", 600);
+  if (!G.total.M && !G.total.S && !G.total.T) texto("Nadie dentro todavía", cx, cy + 48, 12, "#b9c3de", 600);
 }
 const pintarPausa = () => { $("bPausa").textContent = pausa ? "▶ Mover" : "⏸ Pausar"; };
 $("bPausa").onclick = () => { pausa = !pausa; try { localStorage.setItem("grafo_pausa", pausa ? "1" : "0"); } catch (_) {} pintarPausa(); };
@@ -477,14 +482,14 @@ function abrirFicha(a) {
   f.innerHTML = `<div class="ficha-caja"><div class="cred">
     <div class="marca">Prom Party G'30</div>
     <div class="adorno">★</div>
-    <svg class="silueta" style="color:${COLOR[a.c]}"><use href="${a.c === "S" ? "#mujer" : "#hombre"}"/></svg>
-    <span class="rot">Alumno</span>
+    <svg class="silueta" style="color:${COLOR[a.c]}"><use href="${SIMBOLO[a.c]}"/></svg>
+    <span class="rot">${a.c === "T" ? "Staff de la fiesta" : "Alumno"}</span>
     <div class="nombre">${esc(a.a)}</div>
-    <div class="grado">
+    <div class="grado${a.c === "T" ? " oculto" : ""}">
       <div class="curso"><b>${esc(a.k)}</b><span>Curso</span></div>
       <div class="caja-d colegio ${a.c === "S" ? "s" : ""}"><span class="rot">Colegio</span><b>${COLEGIO[a.c]}</b></div>
     </div>
-    ${a.ap ? `<div class="caja-d apod"><span class="rot">Apoderado</span><b>${esc(a.ap)}</b></div>` : ""}
+    ${a.ap && a.c !== "T" ? `<div class="caja-d apod"><span class="rot">Apoderado</span><b>${esc(a.ap)}</b></div>` : ""}
     <div class="horas"><div class="caja-d"><span class="rot">Entró</span><b>${esc(a.he || "—")}</b></div>${dentro ? "" : `<div class="caja-d"><span class="rot">Salió</span><b>${esc(a.hs || "—")}</b></div>`}</div>
     <div class="pieta">${a.f ? `<span>Pulsera N.º <b>${esc(a.f)}</b></span>` : ""}<span class="estado ${a.e}">${dentro ? "En la fiesta" : "Se fue"}</span></div>
     <button class="btn" type="button" id="fCerrar">Cerrar</button>
