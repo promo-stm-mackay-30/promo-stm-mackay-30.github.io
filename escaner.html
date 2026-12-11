@@ -66,6 +66,16 @@
   .o-pin { text-align:center; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--suave); margin:.7rem 0 .2rem; }
 
   .al-toque { font-size:1.5rem !important; font-weight:800; line-height:1.2; margin:.2rem 0; }
+  /* avisos de lectura rápida: no tapan la cámara ni la detienen */
+  #avisos { position:fixed; z-index:25; left:.8rem; right:.8rem; top:max(.7rem,env(safe-area-inset-top)); display:flex; flex-direction:column; gap:.4rem; pointer-events:none; width:min(100% - 1.6rem,28rem); margin:0 auto; }
+  .aviso { display:flex; align-items:center; gap:.8rem; padding:.7rem .9rem; border-radius:1rem; border:2px solid var(--oro); background:rgba(12,18,48,.97); box-shadow:0 .6rem 2rem rgba(0,0,0,.55); animation:avisoEntra .22s ease-out both; }
+  .aviso.ok { border-color:var(--ok); box-shadow:0 .6rem 2rem rgba(46,229,157,.25); }
+  .aviso.mal { border-color:var(--mal); background:rgba(58,10,22,.98); pointer-events:auto; }
+  .aviso .gira { width:1.6rem; height:1.6rem; flex:none; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:var(--oro-2); animation:giro .7s linear infinite; }
+  .aviso .ic { font-size:1.6rem; flex:none; line-height:1; }
+  .aviso b { display:block; font-size:1.1rem; line-height:1.2; overflow-wrap:anywhere; }
+  .aviso small { color:var(--suave); font-size:.82rem; }
+  @keyframes avisoEntra { from { opacity:0; transform:translateY(-.6rem); } }
   .girando { width:2.6rem; height:2.6rem; margin:.4rem auto .8rem; border-radius:50%; border:4px solid rgba(255,255,255,.15); border-top-color:var(--oro-2); animation:giro .7s linear infinite; }
   @keyframes giro { to { transform:rotate(360deg); } }
 
@@ -444,6 +454,7 @@
 
 <div id="lectorFoto" hidden></div>
 <div id="resultado" class="resultado oculto"><div class="caja" id="caja"></div></div>
+<div id="avisos" aria-live="polite"></div>
 
 <div id="sala" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="salaTit">
   <div class="hoja">
@@ -625,12 +636,17 @@ function extraerToken(txt) {
 
 /* ===== Nómina en el teléfono: permite mostrar el nombre al instante, mientras el servidor confirma ===== */
 let nomina = new Map(), nominaEn = 0;
-async function cargarNomina() {
-  if (Date.now() - nominaEn < 120000) return;
+const estadoLocal = new Map(), tocadoLocal = new Map();   // hash → presencia según este teléfono ('D' dentro, 'R' retirado, '') y cuándo la tocó
+async function cargarNomina(maxEdad = 120000) {
+  if (Date.now() - nominaEn < maxEdad) return;
   nominaEn = Date.now();
   try {
     const r = await api({ accion: "nomina" });
-    if (r.ok && r.alumnos) nomina = new Map(r.alumnos.map(a => [a.h, a])); else nominaEn = 0;
+    if (r.ok && r.alumnos) {
+      nomina = new Map(r.alumnos.map(a => [a.h, a]));
+      const ahora = Date.now();   // la presencia del servidor manda, salvo lo que este teléfono acaba de registrar (aún puede no estar guardado)
+      nomina.forEach((a, h) => { if (a.p !== undefined && ahora - (tocadoLocal.get(h) || 0) > 10000) estadoLocal.set(h, a.p); });
+    } else nominaEn = 0;
   } catch (_) { nominaEn = 0; }
 }
 async function deLaNomina(token) {
@@ -642,8 +658,66 @@ async function deLaNomina(token) {
 /* cada lectura tiene un número: si llega tarde la respuesta de una anterior, no pisa la pantalla actual */
 let turno = 0;
 
+/* Lectura rápida (entrada, y salida del staff): la cámara NO se apaga y el aviso sale al instante, sin esperar al servidor.
+   El teléfono ya sabe quién está dentro (la nómina trae la presencia y se refresca cada 5 s), así que decide en el acto:
+   · dentro/retirado según su registro → ROJO inmediato.  · no estaba → VERDE inmediato.
+   El servidor guarda y confirma por detrás. Si el servidor no está de acuerdo, el aviso se vuelve una ALARMA ("no dejar pasar"). */
+const recientes = new Map(); let tCont = 0;
+async function leerRapido(token, ya) {
+  const t0 = Date.now();
+  recientes.forEach((t, k) => { if (t0 - t > 8000) recientes.delete(k); });
+  if (recientes.has(token)) return;          // la misma credencial sigue frente a la cámara: no se repite
+  recientes.set(token, t0);
+  if (navigator.vibrate) navigator.vibrate(40);
+  armarTiempoCam();
+  const staff = !!ya && /^staff$/i.test(String(ya.k).trim()), salida = modo === "salida";
+  const h = ya ? ya.h : "", pres = ya && ya.p !== undefined ? (estadoLocal.has(h) ? estadoLocal.get(h) : ya.p) : null;
+  let previo = null;                          // veredicto inmediato: "ok" | "yaDentro" | "dentro" | "retirado" | null (hay que esperar al servidor)
+  if (pres !== null) previo = salida ? (pres === "D" ? "ok" : null) : pres === "D" ? (staff ? "yaDentro" : "dentro") : pres === "R" && !staff ? "retirado" : "ok";
+  const nombre = ya ? ya.a : "Verificando…", datos = ya ? ya.k + " · Pulsera " + ya.f : "";
+  const el = document.createElement("div"); el.className = "aviso"; let reloj = 0;
+  const ver = (clase, icono, titulo, sub, ms) => {
+    clearTimeout(reloj);
+    el.className = "aviso " + clase;
+    el.innerHTML = (icono ? `<span class="ic">${icono}</span>` : '<i class="gira"></i>') + `<div><b>${esc(titulo)}</b><small>${esc(sub)}</small></div>`;
+    if (ms) { el.onclick = () => el.remove(); reloj = setTimeout(() => el.remove(), ms); }
+  };
+  const alarma = () => { pitar(false); if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]); };
+  $("avisos").prepend(el);
+  while ($("avisos").children.length > 4) { const k = [...$("avisos").children].reverse().find(x => !x.classList.contains("mal")) || $("avisos").lastChild; k.remove(); }   // se quitan primero los avisos viejos que no son alarmas
+  const que = salida ? "SALIDA" : "ENTRADA";
+  if (previo === "ok") { pitar(true); ver("ok", "✅", nombre, que + " REGISTRADA · " + datos, 2800); estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, t0); }
+  else if (previo === "yaDentro") { pitar(true); ver("ok", "✅", nombre, "YA ESTABA DENTRO · " + datos, 2800); }
+  else if (previo) { pitar(false); ver("mal", "⛔", nombre, (previo === "dentro" ? "QR YA USADO: ya está dentro" : "YA FUE RETIRADO") + " · " + datos, 6500); }
+  else ver("", "", nombre, (datos ? datos + " · " : "") + (salida ? "Registrando salida…" : "Registrando entrada…"));
+  try {
+    const r = await api({ accion: "escanear", token, modo, evento });      // el servidor guarda y confirma (también anota los intentos rechazados)
+    if (r.auth === false) { el.remove(); return cerrarSesion(); }
+    if (r.recargar) contadores();
+    if (r.requiere === "confirmar") { el.remove(); recientes.delete(token); ocupado = true; pitar(true); await apagar(); return mostrarPersonas({ token, r }); }
+    const detalle = [r.msg, r.curso, r.folio ? "Cupo " + r.folio : ""].filter(Boolean).join(" · ");
+    if (r.ok) {
+      if (previo === "ok" || previo === "yaDentro") { /* el servidor confirmó lo que ya se mostró */ }
+      else { pitar(true); ver("ok", "✅", r.alumno || nombre, previo ? detalle + " (estado actualizado)" : detalle, 2800); }
+      if (h) { estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, Date.now()); }
+    } else if (previo === "ok") {            // se mostró VERDE y el servidor la rechaza: alarma
+      alarma(); ver("mal", "🚨", "¡RECHAZADA! NO DEJAR PASAR", (r.alumno || nombre) + " · " + r.msg, 12000);
+      if (h) { estadoLocal.set(h, /retirad/i.test(r.msg) ? "R" : "D"); tocadoLocal.set(h, Date.now()); }
+    } else if (!previo) { pitar(false); ver("mal", "⛔", r.alumno || r.msg, r.alumno ? detalle : (r.curso || ""), 6500); }
+    clearTimeout(tCont); tCont = setTimeout(contadores, 800);
+  } catch (_) {
+    recientes.delete(token);
+    if (previo === "ok") { if (h) { estadoLocal.set(h, pres); tocadoLocal.set(h, 0); } alarma(); ver("mal", "📡", "SIN CONEXIÓN: NO SE GUARDÓ", nombre + " · vuelve a escanear antes de dejar pasar", 12000); }
+    else if (!previo) { pitar(false); ver("mal", "📡", "Sin conexión", "No se registró nada: vuelve a escanear.", 6500); }
+  }
+}
+
 async function alLeer(leido) {
   const token = extraerToken(leido);
+  if (!carnet && lector && tabActual === "puerta") {
+    const ya0 = await deLaNomina(token);
+    if (modo === "entrada" || (ya0 && /^staff$/i.test(String(ya0.k).trim()))) return leerRapido(token, ya0);
+  }
   apagar();                               // lee y apaga cámara y luz, sin esperar a que termine
   if (ocupado) return;
   ocupado = true;
@@ -831,6 +905,7 @@ async function retirar(token, quien) {
       `<div class="ico">${r.ok ? "✅" : "⛔"}</div><h2>${esc(r.msg)}</h2>`
       + (r.ok ? `<p class="alu">${esc(r.alumno)}</p><p class="sub">Retirado por ${esc(r.retiradoPor)}<br><span id="estadoCorreo" data-folio="${esc(r.folio)}">${esc(textoCorreo(r.correo))}</span></p>` : "")
       + botonesFin);
+    if (r.ok) deLaNomina(token).then(a => { if (a) { estadoLocal.set(a.h, "R"); tocadoLocal.set(a.h, Date.now()); } });   // el teléfono sabe que ya salió
     activarFin(r.ok ? 3 : 4); contadores();
     if (r.ok && r.correo === "Pendiente") avisarRetiro(r.folio, evento);
   } catch (_) {
@@ -841,6 +916,7 @@ async function retirar(token, quien) {
 
 /* ===== Cámara: solo se enciende al pulsar ESCANEAR. Linterna (si el teléfono lo permite) y cambio de cámara ===== */
 const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+const armarTiempoCam = () => { clearTimeout(tiempoCam); tiempoCam = setTimeout(async () => { await volverCam(); estadoEsc("Cámara apagada para ahorrar batería. Pulsa ESCANEAR."); }, 60000); };   // la cámara se apaga sola tras 60 s sin lecturas
 let lector = null, camEstado = "off", cancelarInicio = false, camId = guardado("camara_g30") || "", luzPedida = false, colaLuz = Promise.resolve(), tiempoCam = null;
 const estadoEsc = t => { $("estadoEsc").textContent = t || ""; };
 const estadoCam = t => { $("estadoCam").textContent = t || ""; };
@@ -878,7 +954,10 @@ async function encender() {
   if (camEstado !== "off" || (tabActual === "puerta" && !evento)) return;
   camEstado = "iniciando"; cancelarInicio = false; tituloCam(); vistaCamara(true); estadoEsc(""); estadoCam("Encendiendo cámara…");
   let leido = false;
-  const alAcertar = txt => { if (leido) return; leido = true; alLeer(txt.trim()); };
+  const alAcertar = txt => {
+    if (leido) return; leido = true; alLeer(txt.trim());
+    setTimeout(() => { if (lector) leido = false; }, 1200);   // lectura rápida: la cámara sigue encendida y puede leer a la siguiente persona
+  };
   /* El QR del carnet es chico y denso: se pide más resolución, se lee casi todo el cuadro y se usa el lector nativo del teléfono si existe */
   const fino = true;   // pulseras y carnet tienen QR chicos: siempre alta resolución, lector nativo y zoom
   const nuevoLector = () => new Html5Qrcode("lector", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
@@ -904,8 +983,7 @@ async function encender() {
   }
   camEstado = "on";
   if (cancelarInicio) return apagar();
-  clearTimeout(tiempoCam);
-  tiempoCam = setTimeout(async () => { await volverCam(); estadoEsc("Cámara apagada para ahorrar batería. Pulsa ESCANEAR."); }, 60000);
+  armarTiempoCam();
   const mio = lector;
   const lista = await camaras();
   if (lector !== mio) return;
@@ -1690,11 +1768,12 @@ function entrarPanel() {
   document.body.classList.remove("rol-puerta", "rol-staff", "rol-admin"); document.body.classList.add("rol-" + como);
   $("tituloAcceso").textContent = ACCESOS[como];
   $("elegir").classList.add("oculto"); $("login").classList.add("oculto"); $("panel").classList.remove("oculto");
-  irTab("puerta"); contadores(); nominaEn = 0; cargarNomina(); clearInterval(window._c); window._c = setInterval(() => { contadores(); cargarNomina(); }, 15000);
+  irTab("puerta"); contadores(); nominaEn = 0; cargarNomina(); clearInterval(window._c); window._c = setInterval(contadores, 15000);
+  clearInterval(window._n); window._n = setInterval(() => { if (!document.hidden) cargarNomina(4000); }, 5000);   // presencia al día cada 5 s (solo con la pantalla visible)
 }
 function cerrarSesion() {
   pin = ""; tk = ""; carnet = null; nomina = new Map(); try { sessionStorage.removeItem("pin_g30"); sessionStorage.removeItem("tk_g30"); } catch (_) {}
-  clearInterval(window._c); apagar(); cerrar(); cerrarSala(); $("dj").classList.add("oculto"); musDj = null; cerrarClaves();
+  clearInterval(window._c); clearInterval(window._n); apagar(); cerrar(); cerrarSala(); $("dj").classList.add("oculto"); musDj = null; cerrarClaves();
   $("alModal").classList.add("oculto"); $("alCuerpo").textContent = ""; alDatos = null; GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
   $("pin").value = "";
   elegirAcceso();
