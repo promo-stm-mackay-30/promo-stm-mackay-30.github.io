@@ -167,6 +167,36 @@
   .btn:hover .flecha { transform: translateX(.3rem); opacity: 1; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+  /* Cartel mínimo sobre la palabra PROM del flyer: "YA CASI LLEGA". El tamaño sigue al del flyer (--fw lo pone el script). */
+  .ya { position: absolute; left: 12.6%; top: 14.3%; z-index: 3; display: flex; align-items: center; gap: .8em; pointer-events: none;
+    font-size: calc(var(--fw, 320px) * .04); font-weight: 800; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+  .ya[hidden] { display: none; }
+  .ya-txt { color: transparent; background: linear-gradient(100deg, #ffe9ae 0%, #ffffff 22%, #f5a623 44%, #fff3c8 66%, #ffe9ae 100%); background-size: 280% 100%;
+    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .35em rgba(245,166,35,.95)) drop-shadow(0 0 .9em rgba(245,166,35,.6));
+    animation: yaEntra 1.5s .8s cubic-bezier(.16,.84,.24,1) both, yaBrillo 5s 2.6s linear infinite; }
+  .ya-pto { position: relative; flex: none; width: .5em; height: .5em; border-radius: 50%; background: var(--oro-2); box-shadow: 0 0 .8em var(--oro); animation: yaAparece .6s .5s both; }
+  .ya-pto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--oro-2); animation: yaPulso 2.4s 1.4s ease-out infinite; }
+  .ya-txt { position: relative; padding-bottom: .38em; }
+  .ya-txt::after { content: ""; position: absolute; left: 0; right: .34em; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--oro-2), rgba(255,211,107,0)); transform-origin: left center; animation: yaLinea 1.4s 1.5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes yaLinea { from { transform: scaleX(0); } }
+  @keyframes yaEntra { from { opacity: 0; letter-spacing: 1.1em; filter: blur(6px) drop-shadow(0 0 0 transparent); } to { opacity: 1; } }
+  @keyframes yaBrillo { to { background-position: -180% 0; } }
+  @keyframes yaAparece { from { opacity: 0; transform: scale(0); } }
+  @keyframes yaPulso { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+
+  /* confeti: cae por toda la pantalla mientras falta para la fiesta (se dibuja en un lienzo, sin tocar nada) */
+  #confeti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  /* foco sobre el logo del flyer: halo que late y dos haces de luz que se cruzan en el logo */
+  .foco { position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px); overflow: hidden; pointer-events: none; mix-blend-mode: screen; z-index: 2; }
+  .foco::before { content: ""; position: absolute; left: 50%; top: 38%; width: 95%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255,232,170,.55), rgba(255,200,90,.2) 48%, transparent 74%); animation: focoLate 3.8s ease-in-out infinite; }
+  .foco i { position: absolute; top: -6%; width: 30%; height: 72%; transform-origin: 50% 0; filter: blur(7px); opacity: .55;
+    background: linear-gradient(180deg, rgba(255,244,214,.8), rgba(255,244,214,0) 92%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+  .foco i:nth-child(1) { left: 6%; transform: rotate(-30deg); animation: focoIzq 6.5s ease-in-out infinite alternate; }
+  .foco i:nth-child(2) { right: 6%; transform: rotate(30deg); animation: focoDer 7.5s ease-in-out infinite alternate; }
+  @keyframes focoLate { 0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+  @keyframes focoIzq { from { transform: rotate(-36deg); opacity: .35; } to { transform: rotate(-22deg); opacity: .75; } }
+  @keyframes focoDer { from { transform: rotate(36deg); opacity: .75; } to { transform: rotate(22deg); opacity: .35; } }
   .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; }
   .countdown div {
     background: var(--vidrio); border: 1px solid var(--borde);
@@ -486,11 +516,14 @@
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="en-vivo" id="en-vivo" role="status" hidden><i></i><span id="en-vivo-txt"></span></div>
 <div class="estrellas" aria-hidden="true"></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
 
 <div class="escena">
   <div class="flyer-cell">
     <div class="flyer">
       <img src="flyer.jpg" alt="Flyer Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
+      <span class="foco" aria-hidden="true"><i></i><i></i></span>
+      <div class="ya" id="ya" hidden><i class="ya-pto"></i><span class="ya-txt" id="ya-txt">Ya casi llega</span></div>
     </div>
   </div>
 
@@ -498,7 +531,6 @@
     <span class="chip">Inicio de la Generación 2030</span>
     <h1 class="sr-only" id="titulo"></h1>
     <p class="sr-only" id="colegio"></p>
-    <p class="lema" id="lema"></p>
 
     <div class="datos"><span>📅 16 de diciembre</span><span>🕗 20:00 hrs</span><span>📍 Patio 511, Reñaca</span></div>
     <p class="etiqueta" id="etiqueta">Faltan para la fiesta</p>
@@ -610,7 +642,6 @@ if (location.hash.length > 1) history.replaceState(null, "", location.pathname +
 
 document.getElementById("colegio").textContent = PROMO.colegio;
 document.getElementById("titulo").textContent = PROMO.titulo;
-document.getElementById("lema").textContent = PROMO.lema;
 document.getElementById("link-portal").href = PROMO.linkPortal;
 document.getElementById("link-subir").href = PROMO.linkSubir;
 document.getElementById("link-ver").href = PROMO.linkVer;
@@ -645,10 +676,66 @@ const post = document.getElementById("mensaje-post");
 let modoEvento = "";   // "" | "fiesta" | "simulacro": lo activa el staff y lo informa el servidor
 let ultimoDiff = null, activando = false;   // al llegar a cero se consulta el evento UNA vez más (con retraso al azar)
 
+/* ---------- Confeti: cae despacio por toda la pantalla mientras falta para la fiesta ---------- */
+const confeti = { cv: document.getElementById("confeti"), piezas: [], raf: 0, antes: 0, w: 0, h: 0, dpr: 1 };
+const SIN_MOVIMIENTO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COLORES_CONFETI = ["#f5a623", "#ffd36b", "#fff3c8", "#19d3e6", "#8a4dff", "#ff5fa2", "#ffffff"];
+function medirConfeti() {
+  const c = confeti; c.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.w = window.innerWidth; c.h = window.innerHeight;
+  c.cv.width = Math.round(c.w * c.dpr); c.cv.height = Math.round(c.h * c.dpr);
+  const n = Math.max(28, Math.min(100, Math.round(c.w / 9)));
+  while (c.piezas.length < n) c.piezas.push(piezaConfeti(true));
+  c.piezas.length = n;
+}
+function piezaConfeti(inicial) {
+  const c = confeti, forma = Math.random();
+  return { x: Math.random() * c.w, y: inicial ? Math.random() * c.h : -20 - Math.random() * 60, w: 5 + Math.random() * 7, h: 3 + Math.random() * 4,
+    vy: 38 + Math.random() * 55, bal: 8 + Math.random() * 22, fase: Math.random() * 6.28, velBal: .6 + Math.random() * 1.2, rot: Math.random() * 6.28, velRot: (Math.random() - .5) * 5,
+    col: COLORES_CONFETI[Math.floor(Math.random() * COLORES_CONFETI.length)], redondo: forma < .18, alfa: .55 + Math.random() * .4 };
+}
+function cuadroConfeti(ms) {
+  const c = confeti; c.raf = requestAnimationFrame(cuadroConfeti);
+  const dt = Math.min(Math.max(0, ms - (c.antes || ms)) / 1000, .05); c.antes = ms;
+  const g = c.cv.getContext("2d"); g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.clearRect(0, 0, c.w, c.h);
+  c.piezas.forEach((p, i) => {
+    p.y += p.vy * dt; p.fase += p.velBal * dt; p.rot += p.velRot * dt;
+    const x = p.x + Math.sin(p.fase) * p.bal;
+    if (p.y > c.h + 20) c.piezas[i] = Object.assign(piezaConfeti(false), { y: -12 });
+    g.save(); g.globalAlpha = p.alfa; g.translate(x, p.y); g.rotate(p.rot); g.fillStyle = p.col;
+    if (p.redondo) { g.beginPath(); g.arc(0, 0, p.h * .8, 0, 6.2832); g.fill(); }
+    else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.fase * 1.7)) + .6);   // el ancho "gira" como papel real
+    g.restore();
+  });
+}
+function confetiOn(on) {
+  const c = confeti;
+  if (on && !c.raf && !SIN_MOVIMIENTO) { medirConfeti(); c.antes = 0; c.raf = requestAnimationFrame(cuadroConfeti); }
+  else if (!on && c.raf) { cancelAnimationFrame(c.raf); c.raf = 0; c.cv.getContext("2d").clearRect(0, 0, c.cv.width, c.cv.height); }
+}
+window.addEventListener("resize", () => { if (confeti.raf) medirConfeti(); });
+
+/* Cartel "ya casi llega" sobre la palabra PROM del flyer: el texto cambia según los días que faltan (calendario de Chile). Se oculta cuando la fiesta empieza. */
+const ya = document.getElementById("ya"), flyerEl = document.querySelector(".flyer");
+let yaTxt = "";
+function medirFlyer() { document.documentElement.style.setProperty("--fw", flyerEl.clientWidth + "px"); }
+if (window.ResizeObserver) new ResizeObserver(medirFlyer).observe(flyerEl); else window.addEventListener("resize", medirFlyer);
+medirFlyer();
+function pintarGala(diff) {
+  if (modoEvento === "fiesta" || diff <= 0) { ya.hidden = true; confetiOn(false); return; }
+  confetiOn(true);
+  const fechaChile = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date(ms));
+  const [a, b] = [fechaChile(fiesta), fechaChile(ahora())].map(s => Date.UTC(...s.split("-").map((n, i) => i === 1 ? n - 1 : +n)));
+  const dias = Math.round((a - b) / 864e5);
+  const txt = dias <= 0 ? "Hoy es" : dias === 1 ? "Mañana es" : dias <= 10 ? "Ya casi llega" : "Se acerca";
+  if (txt !== yaTxt) { yaTxt = txt; document.getElementById("ya-txt").textContent = txt; }
+  ya.hidden = false;
+}
 function tick() {
   if (isNaN(fiesta)) return;
   const diff = fiesta - ahora();
   const antes = ultimoDiff; ultimoDiff = diff;
+  pintarGala(diff);
   document.getElementById("etiqueta").hidden = modoEvento === "fiesta" || diff <= 0;
   if (modoEvento === "fiesta") { cd.hidden = true; post.hidden = true; return; }   // en la fiesta real el contador da paso a la asistencia
   if (diff <= 0) {
