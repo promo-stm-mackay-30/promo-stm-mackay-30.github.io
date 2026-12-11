@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Credencial · Prom Party G'30</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070a1c">
+<link rel="icon" href="flyer.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  html, body { min-height:100vh; min-height:100dvh; }
+  body { display:grid; place-items:center; padding:max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); }
+  .pase { position:relative; z-index:1; width:min(100%, 22.5rem); padding:3px; border-radius:1.8rem; text-align:center;
+    background:linear-gradient(150deg,#ffe9ae,var(--oro) 28%,#7a5310 50%,var(--cian) 78%,#ffe9ae); box-shadow:0 0 4.5rem rgba(245,166,35,.28), 0 1.5rem 3rem rgba(0,0,0,.5);
+    animation:sube .5s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes sube { from { opacity:0; transform:translateY(1.2rem) scale(.95); } }
+  .cuerpo { position:relative; overflow:hidden; border-radius:1.65rem; padding:1.4rem 1.2rem 1.2rem; background:radial-gradient(120% 50% at 50% 0%,#232f6e,transparent 70%),#0a0f28; }
+  .cuerpo::after { content:""; position:absolute; inset:-40% -60%; background:linear-gradient(105deg,transparent 42%,rgba(255,233,174,.13) 50%,transparent 58%); transform:translateX(-60%); animation:brillo 6s ease-in-out 1s infinite; pointer-events:none; }
+  @keyframes brillo { 0%,55% { transform:translateX(-60%); } 100% { transform:translateX(60%); } }
+  .marca { font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; color:var(--oro-2); font-weight:700; }
+  .adorno { display:flex; align-items:center; gap:.7rem; justify-content:center; color:var(--oro); margin:.45rem 0 .7rem; font-size:.8rem; }
+  .adorno::before, .adorno::after { content:""; height:1px; width:4.5rem; background:linear-gradient(90deg,transparent,var(--oro)); }
+  .adorno::after { transform:scaleX(-1); }
+  .rol { display:inline-block; font-size:.66rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:#1a1204; padding:.34rem .85rem; border-radius:99px; background:linear-gradient(110deg,var(--oro-2),var(--oro)); }
+  .nombre { font-size:clamp(1.7rem,8.4vw,2.2rem); font-weight:800; line-height:1.1; margin:.75rem 0 1rem; overflow-wrap:anywhere; background:linear-gradient(180deg,#fff,#ffe3a1); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .qr { position:relative; width:min(100%,15.5rem); margin:0 auto; padding:.7rem; border-radius:1.2rem; background:#fff; box-shadow:0 0 0 3px rgba(245,166,35,.55), 0 0 2.4rem rgba(25,211,230,.25); }
+  .qr svg { display:block; width:100%; height:auto; }
+  .qr.vacio { padding:2rem 1rem; color:#333; font-size:.9rem; font-weight:600; }
+  .num { margin:1rem 0 .1rem; font-size:.66rem; letter-spacing:.3em; text-transform:uppercase; color:var(--suave); }
+  .num b { display:block; font-size:2.2rem; letter-spacing:.02em; line-height:1.1; color:var(--oro-2); font-variant-numeric:tabular-nums; }
+  .cuando { margin-top:.7rem; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.1); font-size:.82rem; color:var(--suave); line-height:1.5; }
+  .cuando b { color:var(--texto); }
+  .tip { margin:.9rem 0 0; font-size:.74rem; color:var(--suave); opacity:.85; }
+  .vacio-msg { position:relative; z-index:1; max-width:22rem; text-align:center; color:var(--suave); }
+  .vacio-msg h1 { font-size:1.6rem; margin-bottom:.6rem; }
+  @media (prefers-reduced-motion: reduce) { .pase, .cuerpo::after { animation:none; } }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="pase oculto" id="pase" aria-label="Credencial de entrada">
+  <div class="cuerpo">
+    <div class="marca">Prom Party G'30</div>
+    <div class="adorno">★</div>
+    <span class="rol" id="rol">Staff</span>
+    <div class="nombre" id="nombre"></div>
+    <div class="qr" id="qr" role="img" aria-label="Código QR de entrada"></div>
+    <div class="num" id="numCaja">Credencial<b id="num"></b></div>
+    <div class="cuando"><b>Miércoles 16 de diciembre · 20:00</b><br>Patio 511, Reñaca</div>
+    <p class="tip">Muestra este código en la puerta y sube el brillo de tu pantalla.<br>Es personal: no lo compartas ni lo reenvíes.</p>
+  </div>
+</main>
+
+<main class="vacio-msg oculto" id="sinDatos">
+  <h1>Credencial no encontrada</h1>
+  <p>Abre el enlace personal que te envió la organización. Si perdiste el enlace, pídelo de nuevo.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* El enlace trae todo después del "#" (nunca viaja al servidor): #<datos en base64>, con { t: token, n: nombre, r: rol, f: número }.
+   Al abrirlo se guarda en el teléfono y se limpia la dirección, así la credencial sigue ahí aunque se cierre la página. */
+const SITIO = "https://promo-stm-mackay-30.github.io/", LLAVE = "credencial_g30";
+const $ = id => document.getElementById(id);
+function leer(h) {
+  try {
+    const b = h.replace(/-/g, "+").replace(/_/g, "/"), t = decodeURIComponent(escape(atob(b + "=".repeat((4 - b.length % 4) % 4))));
+    const d = JSON.parse(t);
+    return d && /^[0-9a-fA-F-]{20,}$/.test(d.t || "") && d.n ? { t: String(d.t), n: String(d.n).slice(0, 60), r: String(d.r || "Invitado").slice(0, 40), f: String(d.f || "").slice(0, 6) } : null;
+  } catch (_) { return null; }
+}
+let cred = null;
+const h = location.hash.slice(1);
+if (h) {
+  cred = leer(h);
+  if (cred) { try { localStorage.setItem(LLAVE, JSON.stringify(cred)); } catch (_) {} }
+  history.replaceState(null, "", location.pathname + location.search);
+}
+if (!cred) { try { cred = JSON.parse(localStorage.getItem(LLAVE) || "null"); } catch (_) {} }
+
+if (!cred) { $("sinDatos").classList.remove("oculto"); }
+else {
+  $("rol").textContent = cred.r; $("nombre").textContent = cred.n;
+  if (cred.f) $("num").textContent = "N.º " + cred.f; else $("numCaja").classList.add("oculto");
+  try {
+    const q = qrcode(0, "M"); q.addData(SITIO + "#" + cred.t); q.make();
+    const n = q.getModuleCount(), m = 4, lado = n + 2 * m;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    $("qr").innerHTML = `<svg viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${lado}" height="${lado}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  } catch (_) { $("qr").classList.add("vacio"); $("qr").textContent = "No se pudo dibujar el código. Revisa tu conexión y recarga."; }
+  $("pase").classList.remove("oculto");
+  // mantiene la pantalla encendida mientras se muestra
+  const luz = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request("screen"); } catch (_) {} };
+  luz(); document.addEventListener("visibilitychange", luz);
+}
+</script>
+</body>
+</html>
