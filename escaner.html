@@ -536,13 +536,19 @@ function pitar(ok) {
   if (navigator.vibrate) navigator.vibrate(ok ? 80 : [200, 80, 200]);
 }
 
+let finTimer = 0;
 function mostrar(tipo, html) {
+  clearTimeout(finTimer);   // cualquier pantalla nueva cancela el regreso automático
   $("resultado").className = "resultado " + tipo;
   $("caja").innerHTML = html;
 }
-function cerrar() { $("resultado").className = "resultado oculto"; ocupado = false; }
+function cerrar() { clearTimeout(finTimer); $("resultado").className = "resultado oculto"; ocupado = false; }
 const botonesFin = '<button class="btn" id="sig" type="button">Escanear siguiente</button><button class="btn sec" id="ok" type="button">Cerrar</button>';
-function activarFin() { $("ok").onclick = cerrar; $("sig").onclick = () => { cerrar(); encender(); }; }
+/* seg > 0: el resultado se cierra solo y la cámara queda lista para la siguiente persona (los botones siguen sirviendo para adelantarlo) */
+function activarFin(seg) {
+  $("ok").onclick = cerrar; $("sig").onclick = () => { cerrar(); encender(); };
+  if (seg) finTimer = setTimeout(() => { if ($("resultado").classList.contains("oculto") || !$("sig")) return; cerrar(); encender(); }, seg * 1000);
+}
 
 async function contadores() {
   try {
@@ -658,7 +664,7 @@ async function alLeer(leido) {
       `<div class="ico">${r.ok ? "✅" : "⛔"}</div><h2>${esc(r.msg)}</h2>`
       + (r.alumno ? `<p class="alu">${esc(r.alumno)}</p><p class="sub">${esc(r.curso)} · Cupo ${esc(r.folio)}</p>` : "")
       + botonesFin);
-    activarFin(); contadores();
+    activarFin(r.ok ? 2.5 : 4); contadores();
   } catch (_) {
     pitar(false);
     mostrar("mal", `<div class="ico">📡</div><h2>Sin conexión</h2><p class="sub">No se registró nada. Intenta de nuevo.</p>` + botonesFin);
@@ -825,7 +831,7 @@ async function retirar(token, quien) {
       `<div class="ico">${r.ok ? "✅" : "⛔"}</div><h2>${esc(r.msg)}</h2>`
       + (r.ok ? `<p class="alu">${esc(r.alumno)}</p><p class="sub">Retirado por ${esc(r.retiradoPor)}<br><span id="estadoCorreo" data-folio="${esc(r.folio)}">${esc(textoCorreo(r.correo))}</span></p>` : "")
       + botonesFin);
-    activarFin(); contadores();
+    activarFin(r.ok ? 3 : 4); contadores();
     if (r.ok && r.correo === "Pendiente") avisarRetiro(r.folio, evento);
   } catch (_) {
     mostrar("mal", `<div class="ico">📡</div><h2>Sin conexión</h2><p class="sub">No se registró la salida. Vuelve a escanear.</p>` + botonesFin);
