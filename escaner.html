@@ -70,6 +70,8 @@
   #avisos { position:fixed; z-index:25; left:.8rem; right:.8rem; top:max(.7rem,env(safe-area-inset-top)); display:flex; flex-direction:column; gap:.4rem; pointer-events:none; width:min(100% - 1.6rem,28rem); margin:0 auto; }
   .aviso { display:flex; align-items:center; gap:.8rem; padding:.7rem .9rem; border-radius:1rem; border:2px solid var(--oro); background:rgba(12,18,48,.97); box-shadow:0 .6rem 2rem rgba(0,0,0,.55); animation:avisoEntra .22s ease-out both; }
   .aviso.ok { border-color:var(--ok); box-shadow:0 .6rem 2rem rgba(46,229,157,.25); }
+  .aviso.grande { padding:1.15rem 1rem; border-width:3px; border-color:var(--oro); background:rgba(74,50,6,.98); box-shadow:0 .8rem 2.6rem rgba(245,166,35,.45); }
+  .aviso.grande .ic { font-size:2.6rem; } .aviso.grande b { font-size:1.55rem; } .aviso.grande small { font-size:1rem; color:#ffe9ae; }
   .aviso.mal { border-color:var(--mal); background:rgba(58,10,22,.98); pointer-events:auto; }
   .aviso .gira { width:1.6rem; height:1.6rem; flex:none; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:var(--oro-2); animation:giro .7s linear infinite; }
   .aviso .ic { font-size:1.6rem; flex:none; line-height:1; }
@@ -672,8 +674,9 @@ async function leerRapido(token, ya) {
   armarTiempoCam();
   const staff = !!ya && /^staff$/i.test(String(ya.k).trim()), salida = modo === "salida";
   const h = ya ? ya.h : "", pres = ya && ya.p !== undefined ? (estadoLocal.has(h) ? estadoLocal.get(h) : ya.p) : null;
-  let previo = null;                          // veredicto inmediato: "ok" | "yaDentro" | "dentro" | "retirado" | null (hay que esperar al servidor)
-  if (pres !== null) previo = salida ? (pres === "D" ? "ok" : null) : pres === "D" ? (staff ? "yaDentro" : "dentro") : pres === "R" && !staff ? "retirado" : "ok";
+  let previo = null;                          // veredicto inmediato: "ok" | "dentro" | "retirado" | "salio" | "noDentro" | null (hay que esperar al servidor)
+  // una credencial de staff se trata igual que la de un alumno: si ya está dentro no vuelve a entrar, y si ya salió no vuelve a salir
+  if (pres !== null) previo = salida ? (pres === "D" ? "ok" : pres === "R" ? "salio" : "noDentro") : pres === "D" ? "dentro" : pres === "R" && !staff ? "retirado" : "ok";
   const nombre = ya ? ya.a : "Verificando…", datos = ya ? ya.k + " · Pulsera " + ya.f : "";
   const el = document.createElement("div"); el.className = "aviso"; let reloj = 0;
   const ver = (clase, icono, titulo, sub, ms) => {
@@ -686,9 +689,11 @@ async function leerRapido(token, ya) {
   $("avisos").prepend(el);
   while ($("avisos").children.length > 4) { const k = [...$("avisos").children].reverse().find(x => !x.classList.contains("mal")) || $("avisos").lastChild; k.remove(); }   // se quitan primero los avisos viejos que no son alarmas
   const que = salida ? "SALIDA" : "ENTRADA";
-  if (previo === "ok") { pitar(true); ver("ok", "✅", nombre, que + " REGISTRADA · " + datos, 2800); estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, t0); }
-  else if (previo === "yaDentro") { pitar(true); ver("ok", "✅", nombre, "YA ESTABA DENTRO · " + datos, 2800); }
-  else if (previo) { pitar(false); ver("mal", "⛔", nombre, (previo === "dentro" ? "QR YA USADO: ya está dentro" : "YA FUE RETIRADO") + " · " + datos, 6500); }
+  /* Cuando SALE un staff, el aviso es grande y dura varios segundos: quien está en la puerta debe verificar que sea esa persona */
+  const saleStaff = () => { pitar(true); setTimeout(() => pitar(true), 220); if (navigator.vibrate) navigator.vibrate([120, 80, 120]); ver("ok grande", "🧍", "SALE STAFF: " + nombre, "Verifica que sea esa persona · " + datos, 5000); };
+  const MAL = { dentro: "QR YA USADO: ya está dentro", retirado: "YA FUE RETIRADO", salio: "QR YA USADO: ya salió", noDentro: "NO ESTÁ DENTRO" };
+  if (previo === "ok") { estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, t0); if (salida && staff) saleStaff(); else { pitar(true); ver("ok", "✅", nombre, que + " REGISTRADA · " + datos, 2800); } }
+  else if (previo) { pitar(false); ver("mal", "⛔", nombre, MAL[previo] + " · " + datos, 6500); }
   else ver("", "", nombre, (datos ? datos + " · " : "") + (salida ? "Registrando salida…" : "Registrando entrada…"));
   try {
     const r = await api({ accion: "escanear", token, modo, evento });      // el servidor guarda y confirma (también anota los intentos rechazados)
@@ -697,7 +702,8 @@ async function leerRapido(token, ya) {
     if (r.requiere === "confirmar") { el.remove(); recientes.delete(token); ocupado = true; pitar(true); await apagar(); return mostrarPersonas({ token, r }); }
     const detalle = [r.msg, r.curso, r.folio ? "Cupo " + r.folio : ""].filter(Boolean).join(" · ");
     if (r.ok) {
-      if (previo === "ok" || previo === "yaDentro") { /* el servidor confirmó lo que ya se mostró */ }
+      if (previo === "ok") { /* el servidor confirmó lo que ya se mostró */ }
+      else if (salida && staff) saleStaff();
       else { pitar(true); ver("ok", "✅", r.alumno || nombre, previo ? detalle + " (estado actualizado)" : detalle, 2800); }
       if (h) { estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, Date.now()); }
     } else if (previo === "ok") {            // se mostró VERDE y el servidor la rechaza: alarma
