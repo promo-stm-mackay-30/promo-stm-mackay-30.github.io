@@ -9,8 +9,19 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; font-family:system-ui, "Segoe UI", sans-serif; }
   video, iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
-  #fondo { position:fixed; inset:0; display:grid; place-items:center; }
-  #fondo img { width:min(46vw, 580px); border-radius:1rem; }
+  /* Fondo de espera: el afiche de la fiesta con luces en movimiento */
+  #fondo { position:fixed; inset:0; overflow:hidden; background:#070a1c; }
+  #fondo::before { content:""; position:absolute; inset:-6%; background:url(flyer.jpg) center 62% / cover; filter:blur(22px) brightness(.55) saturate(1.35); animation:respira 14s ease-in-out infinite alternate; }
+  .foco { position:absolute; top:-12vh; width:22vw; height:135vh; transform-origin:50% 0; mix-blend-mode:screen; pointer-events:none;
+    background:linear-gradient(to bottom, var(--c), transparent 82%); clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter:blur(28px); opacity:.36; animation:barre var(--t) ease-in-out infinite alternate; }
+  .afiche { position:absolute; top:0; bottom:0; left:50%; height:100%; aspect-ratio:1122 / 1402; transform:translateX(-50%); }
+  .afiche img { width:100%; height:100%; object-fit:contain; display:block; animation:acerca 12s ease-in-out infinite alternate;
+    -webkit-mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+  .destello { position:absolute; width:var(--d); height:var(--d); border-radius:50%; background:radial-gradient(circle, #fff 0, var(--c) 30%, transparent 70%); animation:titila var(--t) ease-in-out infinite; pointer-events:none; }
+  @keyframes respira { to { transform:scale(1.08); } }
+  @keyframes acerca { to { transform:scale(1.035); } }
+  @keyframes barre { from { transform:rotate(-28deg); } to { transform:rotate(28deg); } }
+  @keyframes titila { 0%, 100% { opacity:0; transform:scale(.3); } 50% { opacity:1; transform:scale(1); } }
   #activar { position:fixed; inset:0; z-index:5; border:0; cursor:pointer; background:rgba(5,8,22,.92); color:#fff; font-family:inherit; font-weight:800; font-size:1.6rem; line-height:1.5; padding:2rem; }
   #activar small { display:block; font-size:1rem; font-weight:600; color:#b9c2e0; margin-top:.8rem; }
   /* Dedicatoria flotante */
@@ -32,12 +43,23 @@
 </style>
 </head>
 <body>
-<div id="fondo"><img src="logo-g30.jpg" alt="Prom Party G'30"></div>
+<div id="fondo">
+  <i class="foco" style="left:2vw;--c:#c64bff;--t:7s"></i>
+  <i class="foco" style="left:16vw;--c:#25d3e6;--t:9s"></i>
+  <i class="foco" style="right:16vw;--c:#ffb72e;--t:8s"></i>
+  <i class="foco" style="right:2vw;--c:#ff4f9a;--t:6.5s"></i>
+  <div class="afiche"><img src="flyer.jpg" alt="Prom Party G'30 · 16 de diciembre · 20:00 · Patio 511, Reñaca"></div>
+</div>
 <div id="escena"></div>
 <div id="flota" aria-live="polite"></div>
 <button type="button" id="activar">Toca aquí para activar la pantalla<small>Antes, arrastra esta ventana al proyector. Doble clic: entrar o salir de pantalla completa.</small></button>
 <script>
 const $ = id => document.getElementById(id);
+for (let i = 0; i < 46; i++) {   // destellos repartidos por toda la pantalla
+  const e = document.createElement("i"); e.className = "destello";
+  e.style.cssText = "left:" + Math.random() * 100 + "vw;top:" + Math.random() * 100 + "vh;--d:" + (6 + Math.random() * 20) + "px;--c:" + ["#ffd36b", "#25d3e6", "#c64bff", "#ff4f9a"][i % 4] + ";--t:" + (2 + Math.random() * 4) + "s;animation-delay:-" + Math.random() * 5 + "s";
+  $("fondo").append(e);
+}
 let medio = null, url = "", activa = false, pendiente = null;
 const avisar = texto => { if (window.opener) window.opener.postMessage({ de: "pantalla", texto }, location.origin); };
 function completa() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
