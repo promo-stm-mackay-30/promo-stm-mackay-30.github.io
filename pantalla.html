@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pantalla · Prom Party G'30</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; font-family:system-ui, "Segoe UI", sans-serif; }
+  video, iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
+  #fondo { position:fixed; inset:0; display:grid; place-items:center; }
+  #fondo img { width:min(46vw, 580px); border-radius:1rem; }
+  #activar { position:fixed; inset:0; z-index:5; border:0; cursor:pointer; background:rgba(5,8,22,.92); color:#fff; font-family:inherit; font-weight:800; font-size:1.6rem; line-height:1.5; padding:2rem; }
+  #activar small { display:block; font-size:1rem; font-weight:600; color:#b9c2e0; margin-top:.8rem; }
+  .oculto { display:none !important; }
+  body.quieto { cursor:none; }
+</style>
+</head>
+<body>
+<div id="fondo"><img src="logo-g30.jpg" alt="Prom Party G'30"></div>
+<div id="escena"></div>
+<button type="button" id="activar">Toca aquí para activar la pantalla<small>Antes, arrastra esta ventana al proyector. Doble clic: entrar o salir de pantalla completa.</small></button>
+<script>
+const $ = id => document.getElementById(id);
+let medio = null, url = "", activa = false, pendiente = null;
+const avisar = texto => { if (window.opener) window.opener.postMessage({ de: "pantalla", texto }, location.origin); };
+function completa() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+function limpiar() {
+  $("escena").textContent = ""; medio = null;
+  if (url) { URL.revokeObjectURL(url); url = ""; }
+  $("fondo").classList.remove("oculto");
+}
+function mostrar(m) {
+  limpiar();
+  if (m.tipo === "archivo" && m.archivo instanceof Blob) {
+    medio = document.createElement("video"); url = URL.createObjectURL(m.archivo); medio.src = url; medio.playsInline = true;
+    medio.onended = () => { limpiar(); avisar("Video terminado"); };
+    medio.onerror = () => { limpiar(); avisar("Este video no se puede reproducir (usa MP4)"); };
+    $("escena").append(medio); medio.play().catch(() => { activa = false; pendiente = m; $("activar").classList.remove("oculto"); });
+  } else if (m.tipo === "youtube" && /^[\w-]{11}$/.test(m.id)) {
+    medio = document.createElement("iframe"); medio.allow = "autoplay; fullscreen; encrypted-media";
+    medio.src = "https://www.youtube-nocookie.com/embed/" + m.id + "?autoplay=1&controls=0&rel=0&enablejsapi=1";
+    $("escena").append(medio);
+  } else return;
+  $("fondo").classList.add("oculto");
+  avisar("Proyectando: " + String(m.nombre || "video"));
+}
+function yt(func) { medio.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com"); }
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== window.opener) return;
+  const m = e.data || {};
+  if (m.tipo === "archivo" || m.tipo === "youtube") { if (activa) mostrar(m); else { pendiente = m; avisar("Toca la pantalla nueva para activarla"); } }
+  else if (m.tipo === "stop") { pendiente = null; limpiar(); avisar("Pantalla en espera"); }
+  else if (medio && (m.tipo === "pausa" || m.tipo === "sigue")) {
+    if (medio.tagName === "VIDEO") m.tipo === "pausa" ? medio.pause() : medio.play();
+    else yt(m.tipo === "pausa" ? "pauseVideo" : "playVideo");
+  }
+});
+$("activar").onclick = () => {
+  activa = true; $("activar").classList.add("oculto"); completa(); avisar("Pantalla lista");
+  if (pendiente) { const m = pendiente; pendiente = null; mostrar(m); }
+};
+document.addEventListener("dblclick", completa);
+let reposo; document.addEventListener("mousemove", () => { document.body.classList.remove("quieto"); clearTimeout(reposo); reposo = setTimeout(() => document.body.classList.add("quieto"), 2000); });
+window.addEventListener("pagehide", () => avisar("Pantalla cerrada"));
+</script>
+</body>
+</html>
