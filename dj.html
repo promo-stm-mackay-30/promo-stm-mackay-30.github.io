@@ -149,6 +149,7 @@
   .vid { display:flex; align-items:center; gap:.45rem; padding:.45rem .6rem; border-radius:.9rem; background:#10163a; border:1px solid var(--borde); }
   .vid b { flex:1; min-width:0; overflow-wrap:anywhere; font-size:.95rem; }
   .vid.ahora-v { border-color:#2ee59d; box-shadow:0 0 0 2px rgba(46,229,157,.35); }
+  .ded .ancho-ded { grid-column:1 / -1; min-height:2.5rem; border-color:#ffd36b; color:#ffd36b; }
 </style>
 </head>
 <body>
@@ -206,6 +207,7 @@
     </section>
     <section class="panel-tab oculto" id="t-dedic" role="tabpanel" aria-labelledby="tb-dedic">
       <h2>Dedicatorias de las familias</h2>
+      <button type="button" class="bv ancho" id="vQuitarDedic">✕ Quitar dedicatoria de la pantalla</button>
       <p class="vacio oculto" id="vDedic">No hay dedicatorias.</p>
       <div class="lista" id="lDedic"></div>
       <p class="sep oculto" id="sepLeidas">Ya leídas</p>
@@ -474,7 +476,7 @@ function tarjetaDedicatoria(x) {
     const n = boton("✕ No leer", "b-no", () => dobleToque(n, "✕ No leer", () => marcar(x, "novan", n, "noleida", true)));
     acc.append(b, n);
   }
-  d.append(acc);
+  d.append(acc, boton("📺 Mandar a la pantalla", "bv ancho-ded", () => aPantalla(x)));
   return d;
 }
 /* Dedicatoria que el DJ decidió no leer: vive en «No van» y se puede devolver */
@@ -574,6 +576,15 @@ $("vYt").onsubmit = e => {
   if (!m) { estadoVideo("Ese enlace de YouTube no es válido."); return; }
   agregarVideo("YouTube · " + m[1], { tipo: "youtube", id: m[1] }); $("vLink").value = "";
 };
+/* Dedicatoria flotante en la pantalla de proyección */
+function aPantalla(x) {
+  const m = { tipo: "dedic", de: x.tipo === "alumno" ? String(x.de || "") : "", para: String(x.para || x.alumno || ""), msg: String(x.msg || ""), cancion: titulo(x) + (x.a ? " — " + x.a : "") };
+  const nueva = !abierta();
+  if (nueva && !abrirProyeccion()) { mostrarToast("El navegador bloqueó la ventana de proyección. Permite las ventanas emergentes.", true); return; }
+  if (nueva) setTimeout(() => enviar(m), 1200); else enviar(m);
+  mostrarToast(nueva ? "Toca la ventana nueva para activarla 📺" : "Dedicatoria enviada a la pantalla 📺");
+}
+$("vQuitarDedic").onclick = () => { if (abierta()) enviar({ tipo: "quitarDedic" }); };
 window.addEventListener("message", e => { if (e.origin === location.origin && e.source === proy && e.data && e.data.de === "pantalla") estadoVideo(String(e.data.texto)); });
 </script>
 </body>
