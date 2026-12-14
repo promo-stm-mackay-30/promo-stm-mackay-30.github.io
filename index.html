@@ -509,7 +509,7 @@
   .botones [hidden] { display: none !important; }
   /* Panel de alumnos: ocupa todo el ancho, en una fila, bajo el portal de apoderados */
   .botones #link-alumnos { flex: 1 1 100%; flex-direction: row; align-items: center; gap: .9rem; }
-  .botones #link-alumnos .flecha { display: inline; margin-left: auto; }
+  .botones #link-alumnos .flecha, .botones #link-portal .flecha { display: inline; margin-left: auto; }
   /* Auspiciadores: medallones dorados en una cinta que gira sin fin */
   .ausp { margin:1.1rem 0 .2rem; width:100%; min-width:0; }
   .ausp-tit { display:flex; align-items:center; gap:.8rem; justify-content:center; font-size:.72rem; font-weight:800; letter-spacing:.34em; text-transform:uppercase; color:var(--oro-2); }
@@ -525,6 +525,8 @@
   @media (prefers-reduced-motion: reduce) { .ausp-tren { animation:ausp-gira 30s linear infinite !important; animation-duration:30s !important; animation-iteration-count:infinite !important; } .med { animation:none; } }
   @keyframes ausp-gira { to { transform:translateX(-50%); } }
   @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
+  /* Panel de alumnos: mismo tamaño y protagonismo que el de apoderados, en tono cálido */
+  .btn.registro#link-alumnos, .btn.registro#link-alumnos:hover, .btn.registro#link-alumnos:active { background:linear-gradient(135deg, #d9368b, #f0872b); --edge:#8f2456; --brillo:rgba(230,64,143,.6); }
 </style>
 </head>
 <body>
@@ -570,7 +572,7 @@
         <span><strong>Portal de apoderados</strong><small>Retiro autorizado, foto y recuerdos</small></span>
         <span class="flecha">→</span>
       </a>
-      <a class="btn" id="link-alumnos" href="alumnos.html" hidden>
+      <a class="btn registro" id="link-alumnos" href="alumnos.html" hidden>
         <span class="icono">📸</span>
         <span><strong>Panel de alumnos</strong><small>Sube fotos y etiqueta a tus amigos</small></span>
         <span class="flecha">→</span>
