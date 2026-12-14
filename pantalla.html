@@ -14,7 +14,7 @@
   #fondo::before { content:""; position:absolute; inset:-6%; background:url(flyer.jpg) center 62% / cover; filter:blur(22px) brightness(.55) saturate(1.35); animation:respira 14s ease-in-out infinite alternate; }
   .foco { position:absolute; top:-12vh; width:22vw; height:135vh; transform-origin:50% 0; mix-blend-mode:screen; pointer-events:none;
     background:linear-gradient(to bottom, var(--c), transparent 82%); clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter:blur(28px); opacity:.36; animation:barre var(--t) ease-in-out infinite alternate; }
-  .afiche { position:absolute; top:0; bottom:0; left:50%; height:100%; aspect-ratio:1122 / 1402; transform:translateX(-50%); }
+  .afiche { position:absolute; top:0; bottom:0; left:50%; width:min(100%, 80vh); transform:translateX(-50%); }
   .afiche img { width:100%; height:100%; object-fit:contain; display:block; animation:acerca 12s ease-in-out infinite alternate;
     -webkit-mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
   .destello { position:absolute; width:var(--d); height:var(--d); border-radius:50%; background:radial-gradient(circle, #fff 0, var(--c) 30%, transparent 70%); animation:titila var(--t) ease-in-out infinite; pointer-events:none; }
@@ -22,8 +22,9 @@
   @keyframes acerca { to { transform:scale(1.035); } }
   @keyframes barre { from { transform:rotate(-28deg); } to { transform:rotate(28deg); } }
   @keyframes titila { 0%, 100% { opacity:0; transform:scale(.3); } 50% { opacity:1; transform:scale(1); } }
-  #activar { position:fixed; inset:0; z-index:5; border:0; cursor:pointer; background:rgba(5,8,22,.92); color:#fff; font-family:inherit; font-weight:800; font-size:1.6rem; line-height:1.5; padding:2rem; }
-  #activar small { display:block; font-size:1rem; font-weight:600; color:#b9c2e0; margin-top:.8rem; }
+  /* Botón de activar: abajo y chico, para que se vea el afiche completo */
+  #activar { position:fixed; z-index:5; right:2vw; bottom:3vh; width:max-content; max-width:min(92vw, 17rem); border:2px solid #ffd36b; border-radius:2rem; cursor:pointer; background:rgba(5,8,22,.88); color:#fff; font-family:inherit; font-weight:800; font-size:1.15rem; line-height:1.4; padding:.7rem 1.6rem; box-shadow:0 0 2rem rgba(255,211,107,.6); }
+  #activar small { display:block; font-size:.8rem; font-weight:600; color:#b9c2e0; margin-top:.15rem; }
   /* Dedicatoria flotante */
   #flota { position:fixed; z-index:3; left:50%; bottom:6vh; width:min(88vw, 62rem); transform:translateX(-50%); pointer-events:none; }
   .dedi { padding:2.4vh 3vw 2.8vh; border-radius:2rem; text-align:center; background:rgba(10,14,36,.86); border:3px solid #ffd36b; box-shadow:0 0 3rem rgba(255,211,107,.55), 0 1.5rem 3rem rgba(0,0,0,.6);
