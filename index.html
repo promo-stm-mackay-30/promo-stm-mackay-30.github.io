@@ -527,6 +527,16 @@
   @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
   /* Panel de alumnos: mismo tamaño y protagonismo que el de apoderados, en tono cálido */
   .btn.registro#link-alumnos, .btn.registro#link-alumnos:hover, .btn.registro#link-alumnos:active { background:linear-gradient(135deg, #d9368b, #f0872b); --edge:#8f2456; --brillo:rgba(230,64,143,.6); }
+  /* Celular en vertical: el afiche es la portada, de borde a borde; el resto se ve al bajar */
+  @media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+    html, body { height: auto; }
+    body { display: block; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; padding-top: 0; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    .escena { display: flex; flex-direction: column; align-items: center; min-height: 0; gap: 1.1rem; }
+    .flyer-cell { flex: none; align-self: center; justify-self: auto; width: 100vw; max-width: 40rem; height: auto; max-height: none; aspect-ratio: 1122 / 1402; }
+    .flyer { padding: 0; border-radius: 0 0 1.6rem 1.6rem; background: none; box-shadow: 0 1rem 3rem rgba(0,0,0,.55), 0 0 4rem rgba(245,166,35,.22); }
+    .flyer img, .flyer::after, .foco { border-radius: 0 0 1.6rem 1.6rem; }
+    .flyer::after, .foco { inset: 0; }
+  }
 </style>
 </head>
 <body>
