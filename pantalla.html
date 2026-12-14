@@ -36,18 +36,17 @@
   /* Botón de activar: abajo y chico, para que se vea el afiche completo */
   #activar { position:fixed; z-index:5; right:2vw; top:3vh; width:max-content; max-width:min(92vw, 17rem); border:2px solid #ffd36b; border-radius:2rem; cursor:pointer; background:rgba(5,8,22,.88); color:#fff; font-family:inherit; font-weight:800; font-size:1.15rem; line-height:1.4; padding:.7rem 1.6rem; box-shadow:0 0 2rem rgba(255,211,107,.6); }
   #activar small { display:block; font-size:.8rem; font-weight:600; color:#b9c2e0; margin-top:.15rem; }
-  /* Dedicatoria flotante */
-  #flota { position:fixed; z-index:3; left:50%; bottom:6vh; width:min(88vw, 62rem); transform:translateX(-50%); pointer-events:none; }
-  .dedi { padding:2.4vh 3vw 2.8vh; border-radius:2rem; text-align:center; background:rgba(10,14,36,.86); border:3px solid #ffd36b; box-shadow:0 0 3rem rgba(255,211,107,.55), 0 1.5rem 3rem rgba(0,0,0,.6);
-    animation:entra .9s cubic-bezier(.2,1.4,.4,1) both, mece 4s .9s ease-in-out infinite; }
+  /* Dedicatoria flotante: tarjeta chica que da la vuelta por la pantalla */
+  #flota { position:fixed; z-index:3; left:0; top:0; width:clamp(15rem, 30vw, 34rem); pointer-events:none; will-change:transform; }
+  .dedi { padding:1.8vh 1.4vw 2vh; border-radius:1.6rem; text-align:center; background:rgba(10,14,36,.86); border:3px solid #ffd36b; box-shadow:0 0 2.5rem rgba(255,211,107,.55), 0 1rem 2rem rgba(0,0,0,.6);
+    animation:entra .9s cubic-bezier(.2,1.4,.4,1) both; }
   .dedi.sale { animation:sale .8s ease-in forwards; }
-  .dedi .eti { font-size:clamp(.8rem, 1.5vw, 1.2rem); letter-spacing:.3em; font-weight:800; color:#ffd36b; text-transform:uppercase; }
-  .dedi .quien { font-size:clamp(1.2rem, 3vw, 2.6rem); font-weight:800; line-height:1.2; margin-top:1vh; overflow-wrap:anywhere; }
-  .dedi .msg { font-size:clamp(1.1rem, 2.6vw, 2.2rem); font-weight:600; line-height:1.3; margin-top:1.2vh; color:#fff3d6; overflow-wrap:anywhere; }
-  .dedi .can { font-size:clamp(.9rem, 1.7vw, 1.4rem); color:#9fe9f3; margin-top:1.2vh; overflow-wrap:anywhere; }
+  .dedi .eti { font-size:clamp(.7rem, 1vw, 1rem); letter-spacing:.25em; font-weight:800; color:#ffd36b; text-transform:uppercase; }
+  .dedi .quien { font-size:clamp(1.1rem, 1.9vw, 2rem); font-weight:800; line-height:1.2; margin-top:.8vh; overflow-wrap:anywhere; }
+  .dedi .msg { font-size:clamp(1rem, 1.7vw, 1.8rem); font-weight:600; line-height:1.3; margin-top:.9vh; color:#fff3d6; overflow-wrap:anywhere; }
+  .dedi .can { font-size:clamp(.8rem, 1.1vw, 1.1rem); color:#9fe9f3; margin-top:.9vh; overflow-wrap:anywhere; }
   .corazon { position:fixed; z-index:2; bottom:-3rem; pointer-events:none; animation:sube linear forwards; }
   @keyframes entra { from { opacity:0; transform:translateY(60%) scale(.7); } to { opacity:1; transform:none; } }
-  @keyframes mece { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-1.4vh); } }
   @keyframes sale { to { opacity:0; transform:translateY(-40%) scale(.92); } }
   @keyframes sube { 10% { opacity:.95; } to { transform:translateY(-112vh) rotate(25deg); opacity:0; } }
   .oculto { display:none !important; }
@@ -98,7 +97,17 @@ function mostrar(m) {
 }
 function yt(func) { medio.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com"); }
 /* Dedicatorias: una a la vez, en orden de llegada; el video sigue sonando detrás */
-const cola = []; let mostrando = null, reloj = null;
+const cola = []; let mostrando = null, reloj = null, paseo = null;
+/* La tarjeta da una vuelta suave por los bordes: abajo al centro → izquierda → arriba → derecha → abajo */
+const VUELTA = 28000;
+function pasear() {
+  const f = $("flota"), m = Math.min(innerWidth, innerHeight) * .04;
+  const x = Math.max(0, innerWidth - f.offsetWidth - 2 * m), y = Math.max(0, innerHeight - f.offsetHeight - 2 * m);
+  const puntos = [[.5, 1], [.12, .88], [0, .5], [.12, .12], [.5, 0], [.88, .12], [1, .5], [.88, .88], [.5, 1]];
+  if (paseo) paseo.cancel();
+  paseo = f.animate(puntos.map(p => ({ transform: "translate(" + (m + p[0] * x) + "px," + (m + p[1] * y) + "px)" })), { duration: VUELTA, iterations: Infinity, easing: "linear" });
+}
+addEventListener("resize", () => { if (mostrando) { const t = paseo.currentTime; pasear(); paseo.currentTime = t; } });
 function parte(cls, texto) { const p = document.createElement("p"); p.className = cls; p.textContent = texto; return p; }
 function siguiente() {
   if (mostrando || !activa || !cola.length) return;
@@ -106,8 +115,8 @@ function siguiente() {
   c.append(parte("eti", "💜 Dedicatoria 💜"), parte("quien", (d.de ? d.de + "  →  " : "Para ") + d.para));
   if (d.msg) c.append(parte("msg", "“" + d.msg + "”"));
   if (d.cancion) c.append(parte("can", "🎵 " + d.cancion));
-  $("flota").append(c); corazones(); avisar("Dedicatoria en pantalla");
-  reloj = setTimeout(quitarDedic, 15000);
+  $("flota").append(c); pasear(); corazones(); avisar("Dedicatoria en pantalla");
+  reloj = setTimeout(quitarDedic, VUELTA);
 }
 function quitarDedic() {
   const c = mostrando; if (!c) return;
