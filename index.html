@@ -527,15 +527,29 @@
   @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
   /* Panel de alumnos: mismo tamaño y protagonismo que el de apoderados, en tono cálido */
   .btn.registro#link-alumnos, .btn.registro#link-alumnos:hover, .btn.registro#link-alumnos:active { background:linear-gradient(135deg, #d9368b, #f0872b); --edge:#8f2456; --brillo:rgba(230,64,143,.6); }
-  /* Celular en vertical: el afiche es la portada, de borde a borde; el resto se ve al bajar */
+  /* Celular en vertical: TODO en una pantalla; lo de abajo va compacto para que el afiche sea lo más grande posible */
   @media (max-width: 860px) and (max-aspect-ratio: 1/1) {
-    html, body { height: auto; }
-    body { display: block; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; padding-top: 0; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-    .escena { display: flex; flex-direction: column; align-items: center; min-height: 0; gap: 1.1rem; }
-    .flyer-cell { flex: none; align-self: center; justify-self: auto; width: 100vw; max-width: 40rem; height: auto; max-height: none; aspect-ratio: 1122 / 1402; }
-    .flyer { padding: 0; border-radius: 0 0 1.6rem 1.6rem; background: none; box-shadow: 0 1rem 3rem rgba(0,0,0,.55), 0 0 4rem rgba(245,166,35,.22); }
-    .flyer img, .flyer::after, .foco { border-radius: 0 0 1.6rem 1.6rem; }
-    .flyer::after, .foco { inset: 0; }
+    body { padding: max(.45rem, env(safe-area-inset-top)) .6rem max(.4rem, env(safe-area-inset-bottom)); }
+    .escena { gap: .5rem; height: 100%; }
+    .panel { gap: .45rem; min-width: 0; }
+    .countdown { gap: .4rem; margin: 0; }
+    .countdown div { padding: .25rem 0 .2rem; border-radius: .7rem; }
+    .countdown b { font-size: 1.35rem; line-height: 1.15; }
+    .countdown span { font-size: .55rem; }
+    .cancion { padding-top: .3rem; padding-bottom: .3rem; margin: 0; min-height: 0; }
+    .cancion .aro { width: 2.5rem; height: 2.5rem; flex: none; }
+    .cancion .cdd-play { width: 2.3rem; height: 2.3rem; flex: none; }
+    .botones { flex-direction: row; flex-wrap: nowrap; gap: .5rem; }
+    .botones .btn.registro, .botones #link-portal, .botones #link-alumnos { flex: 1 1 0; min-width: 0; flex-direction: row; justify-content: center; align-items: center; gap: .5rem; padding: .7rem .55rem; border-radius: 1rem; }
+    .botones .btn.registro .icono { font-size: 1.7rem; }
+    .botones .btn.registro strong { font-size: .95rem; line-height: 1.15; }
+    .botones .btn small, .botones .btn .flecha, .botones #link-portal .flecha, .botones #link-alumnos .flecha { display: none; }
+    .ausp { margin: 0; }
+    .ausp-tit { font-size: .55rem; }
+    .ausp-cinta { padding: .3rem 0 .2rem; }
+    .ausp .med { width: 3.7rem; height: 3.7rem; }
+    .staff { margin: 0; font-size: .75rem; padding-top: 0; padding-bottom: 0; }
+    #footer:empty { display: none; }
   }
 </style>
 </head>
