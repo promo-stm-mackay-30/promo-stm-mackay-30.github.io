@@ -14,27 +14,27 @@
   #fondo::before { content:""; position:absolute; inset:-6%; background:url(flyer.jpg) center 62% / cover; filter:blur(22px) brightness(.55) saturate(1.35); animation:respira 14s ease-in-out infinite alternate; }
   .foco { position:absolute; top:-12vh; width:22vw; height:135vh; transform-origin:50% 0; mix-blend-mode:screen; pointer-events:none;
     background:linear-gradient(to bottom, var(--c), transparent 82%); clip-path:polygon(47% 0, 53% 0, 100% 100%, 0 100%); filter:blur(28px); opacity:.36; animation:barre var(--t) ease-in-out infinite alternate; }
-  .afiche { position:absolute; top:0; bottom:0; left:50%; width:min(100%, 80vh); transform:translateX(-50%); }
+  .afiche { position:absolute; top:0; bottom:20vh; left:50%; width:min(100%, 64vh); transform:translateX(-50%); }
   .afiche img { width:100%; height:100%; object-fit:contain; display:block; animation:acerca 12s ease-in-out infinite alternate;
     -webkit-mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
-  /* Auspiciadores: medallones dorados a los lados del afiche */
-  .col { position:absolute; top:0; bottom:0; width:calc((100vw - 80vh) / 2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3.5vh; }
-  .col.izq { left:0; } .col.der { right:0; }
-  .col b { font-size:clamp(.7rem, 2.2vh, 1.5rem); letter-spacing:.34em; text-transform:uppercase; color:#ffd36b; text-shadow:0 0 1rem rgba(0,0,0,.9); }
-  .med { display:block; width:min(25vh, 19vw); height:min(25vh, 19vw); animation:flota 6s ease-in-out infinite, turno 15s ease-in-out infinite; animation-delay:calc(var(--i) * -1.3s), calc(var(--i) * 3s); }
-  .med > span { display:block; width:100%; height:100%; }
-  .med img { width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 1vh 2vh rgba(0,0,0,.7)) drop-shadow(0 0 1.5vh rgba(255,211,107,.4)); }
-  .med img.sp-aro { border-radius:50%; box-shadow:0 0 0 .35vh #e9bd5c, 0 0 4vh rgba(255,211,107,.5); }
-  @keyframes flota { 50% { translate:0 -1.8vh; } }
-  @keyframes turno { 0%, 22%, 100% { scale:1; filter:brightness(.92); } 8%, 14% { scale:1.17; filter:brightness(1.12); } }
-  @media (max-aspect-ratio: 5/4) { .col { top:auto; bottom:1vh; width:auto; flex-direction:row; gap:2vw; } .col b { display:none; } .med { width:17vw; height:17vw; } .col.izq { left:2vw; } .col.der { right:2vw; } }
+  /* Auspiciadores: marquesina a todo lo ancho, de derecha a izquierda */
+  .ausp { position:absolute; left:0; right:0; bottom:0; height:21vh; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(to bottom, transparent, rgba(5,8,22,.85) 30%); }
+  .ausp b { display:block; text-align:center; font-size:2vh; letter-spacing:.45em; text-transform:uppercase; color:#ffd36b; }
+  .cinta { overflow:hidden; padding:1.2vh 0; -webkit-mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .tren { display:flex; width:max-content; animation:gira 24s linear infinite; }
+  .grupo { display:flex; align-items:center; justify-content:space-around; min-width:100vw; gap:5vh; padding-right:5vh; }
+  .med { display:block; flex:none; width:15.5vh; height:15.5vh; animation:flota 5s ease-in-out infinite; animation-delay:calc(var(--i) * -1s); }
+  .med img { width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 .6vh 1.2vh rgba(0,0,0,.7)) drop-shadow(0 0 1.2vh rgba(255,211,107,.4)); }
+  .med img.sp-aro { border-radius:50%; box-shadow:0 0 0 .3vh #e9bd5c, 0 0 2.5vh rgba(255,211,107,.5); }
+  @keyframes gira { to { transform:translateX(-50%); } }
+  @keyframes flota { 50% { transform:translateY(-.8vh); } }
   .destello { position:absolute; width:var(--d); height:var(--d); border-radius:50%; background:radial-gradient(circle, #fff 0, var(--c) 30%, transparent 70%); animation:titila var(--t) ease-in-out infinite; pointer-events:none; }
   @keyframes respira { to { transform:scale(1.08); } }
   @keyframes acerca { to { transform:scale(1.035); } }
   @keyframes barre { from { transform:rotate(-28deg); } to { transform:rotate(28deg); } }
   @keyframes titila { 0%, 100% { opacity:0; transform:scale(.3); } 50% { opacity:1; transform:scale(1); } }
   /* Botón de activar: abajo y chico, para que se vea el afiche completo */
-  #activar { position:fixed; z-index:5; right:2vw; bottom:3vh; width:max-content; max-width:min(92vw, 17rem); border:2px solid #ffd36b; border-radius:2rem; cursor:pointer; background:rgba(5,8,22,.88); color:#fff; font-family:inherit; font-weight:800; font-size:1.15rem; line-height:1.4; padding:.7rem 1.6rem; box-shadow:0 0 2rem rgba(255,211,107,.6); }
+  #activar { position:fixed; z-index:5; right:2vw; top:3vh; width:max-content; max-width:min(92vw, 17rem); border:2px solid #ffd36b; border-radius:2rem; cursor:pointer; background:rgba(5,8,22,.88); color:#fff; font-family:inherit; font-weight:800; font-size:1.15rem; line-height:1.4; padding:.7rem 1.6rem; box-shadow:0 0 2rem rgba(255,211,107,.6); }
   #activar small { display:block; font-size:.8rem; font-weight:600; color:#b9c2e0; margin-top:.15rem; }
   /* Dedicatoria flotante */
   #flota { position:fixed; z-index:3; left:50%; bottom:6vh; width:min(88vw, 62rem); transform:translateX(-50%); pointer-events:none; }
@@ -60,9 +60,8 @@
   <i class="foco" style="left:16vw;--c:#25d3e6;--t:9s"></i>
   <i class="foco" style="right:16vw;--c:#ffb72e;--t:8s"></i>
   <i class="foco" style="right:2vw;--c:#ff4f9a;--t:6.5s"></i>
-  <div class="col izq"><b>Auspician</b><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="Pure Spa · Head Spa Japonés"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span></span></div>
-  <div class="col der"><b>Gracias</b><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></span></div>
   <div class="afiche"><img src="flyer.jpg" alt="Prom Party G'30 · 16 de diciembre · 20:00 · Patio 511, Reñaca"></div>
+  <div class="ausp" aria-label="Auspiciadores"><b>Auspiciadores</b><div class="cinta"><div class="tren"><div class="grupo"><span class="med" style="--i:0"><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span><span class="med" style="--i:1"><img src="sp-purespa.png" alt="Pure Spa"></span><span class="med" style="--i:2"><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span><span class="med" style="--i:3"><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span><span class="med" style="--i:4"><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></div><div class="grupo" aria-hidden="true"><span class="med" style="--i:0"><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span><span class="med" style="--i:1"><img src="sp-purespa.png" alt="Pure Spa"></span><span class="med" style="--i:2"><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span><span class="med" style="--i:3"><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span><span class="med" style="--i:4"><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></div></div></div></div>
 </div>
 <div id="escena"></div>
 <div id="flota" aria-live="polite"></div>
