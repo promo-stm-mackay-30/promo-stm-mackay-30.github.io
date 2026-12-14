@@ -516,15 +516,15 @@
   .ausp-tit::before, .ausp-tit::after { content:""; height:1px; flex:1; max-width:5rem; background:linear-gradient(90deg, transparent, var(--oro-2)); }
   .ausp-tit::after { transform:scaleX(-1); }
   .ausp-cinta { overflow:hidden; padding:.8rem 0; -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .ausp-tren { display:flex; width:max-content; animation:ausp-gira 22s linear infinite; }
+  .ausp-tren { display:flex; width:max-content; animation:ausp-gira 18s linear infinite; will-change:transform; }
   .ausp-grupo { display:flex; gap:1rem; padding-right:1rem; }
   .med { display:block; width:5.8rem; height:5.8rem; animation:ausp-flota 4.5s ease-in-out infinite; animation-delay:calc(var(--i) * -.9s); }
   .med > span { display:block; width:100%; height:100%; }
   .med img { width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.55)) drop-shadow(0 0 .5rem rgba(255,211,107,.35)); }
   .med img.sp-aro { border-radius:50%; box-shadow:0 0 0 2px #e9bd5c, 0 0 1rem rgba(255,211,107,.4); }
+  @media (prefers-reduced-motion: reduce) { .ausp-tren { animation:ausp-gira 30s linear infinite !important; animation-duration:30s !important; animation-iteration-count:infinite !important; } .med { animation:none; } }
   @keyframes ausp-gira { to { transform:translateX(-50%); } }
   @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
-  @media (prefers-reduced-motion: reduce) { .ausp-tren { animation:none; width:auto; justify-content:center; } .ausp-grupo { flex-wrap:wrap; justify-content:center; padding:0; } .ausp-grupo.copia { display:none; } .med { animation:none; } }
 </style>
 </head>
 <body>
