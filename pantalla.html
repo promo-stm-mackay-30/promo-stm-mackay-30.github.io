@@ -17,6 +17,17 @@
   .afiche { position:absolute; top:0; bottom:0; left:50%; width:min(100%, 80vh); transform:translateX(-50%); }
   .afiche img { width:100%; height:100%; object-fit:contain; display:block; animation:acerca 12s ease-in-out infinite alternate;
     -webkit-mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+  /* Auspiciadores: medallones dorados a los lados del afiche */
+  .col { position:absolute; top:0; bottom:0; width:calc((100vw - 80vh) / 2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3.5vh; }
+  .col.izq { left:0; } .col.der { right:0; }
+  .col b { font-size:clamp(.7rem, 2.2vh, 1.5rem); letter-spacing:.34em; text-transform:uppercase; color:#ffd36b; text-shadow:0 0 1rem rgba(0,0,0,.9); }
+  .med { display:block; width:min(25vh, 19vw); height:min(25vh, 19vw); animation:flota 6s ease-in-out infinite, turno 15s ease-in-out infinite; animation-delay:calc(var(--i) * -1.3s), calc(var(--i) * 3s); }
+  .med > span { display:block; width:100%; height:100%; }
+  .med img { width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 1vh 2vh rgba(0,0,0,.7)) drop-shadow(0 0 1.5vh rgba(255,211,107,.4)); }
+  .med img.sp-aro { border-radius:50%; box-shadow:0 0 0 .35vh #e9bd5c, 0 0 4vh rgba(255,211,107,.5); }
+  @keyframes flota { 50% { translate:0 -1.8vh; } }
+  @keyframes turno { 0%, 22%, 100% { scale:1; filter:brightness(.92); } 8%, 14% { scale:1.17; filter:brightness(1.12); } }
+  @media (max-aspect-ratio: 5/4) { .col { top:auto; bottom:1vh; width:auto; flex-direction:row; gap:2vw; } .col b { display:none; } .med { width:17vw; height:17vw; } .col.izq { left:2vw; } .col.der { right:2vw; } }
   .destello { position:absolute; width:var(--d); height:var(--d); border-radius:50%; background:radial-gradient(circle, #fff 0, var(--c) 30%, transparent 70%); animation:titila var(--t) ease-in-out infinite; pointer-events:none; }
   @keyframes respira { to { transform:scale(1.08); } }
   @keyframes acerca { to { transform:scale(1.035); } }
@@ -49,6 +60,8 @@
   <i class="foco" style="left:16vw;--c:#25d3e6;--t:9s"></i>
   <i class="foco" style="right:16vw;--c:#ffb72e;--t:8s"></i>
   <i class="foco" style="right:2vw;--c:#ff4f9a;--t:6.5s"></i>
+  <div class="col izq"><b>Auspician</b><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="Pure Spa · Head Spa Japonés"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span></span></div>
+  <div class="col der"><b>Gracias</b><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></span></div>
   <div class="afiche"><img src="flyer.jpg" alt="Prom Party G'30 · 16 de diciembre · 20:00 · Patio 511, Reñaca"></div>
 </div>
 <div id="escena"></div>
