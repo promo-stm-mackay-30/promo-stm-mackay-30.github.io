@@ -192,7 +192,7 @@
       <div class="fila-v"><label class="bv ancho">＋ Agregar videos del computador<input type="file" id="vArchivos" accept="video/*" multiple hidden></label></div>
       <form class="fila-v" id="vYt"><input type="url" id="vLink" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button type="submit" class="bv">Agregar</button></form>
       <div class="lista" id="vLista"></div>
-      <p class="nota">Los videos quedan solo en este computador (no se suben). Si recargas la página, hay que agregarlos de nuevo.</p>
+      <p class="nota">Agrega cada video una sola vez: queda guardado en este computador (no se sube a internet) y aparece aquí al volver a entrar, incluso sin señal.</p>
     </section>
     <section class="panel-tab" id="t-cola" role="tabpanel" aria-labelledby="tb-cola">
       <div id="sonandoCaja"></div>
@@ -560,11 +560,34 @@ function proyectar(m, fila) {
   document.querySelectorAll(".vid").forEach(x => x.classList.toggle("ahora-v", x === fila));
   if (nueva) setTimeout(() => enviar(m), 1200); else enviar(m);
 }
-function agregarVideo(nombre, m) {
-  const d = el("div", "vid");
-  d.append(el("b", "", nombre), boton("▶ Proyectar", "bv", () => proyectar(Object.assign({ nombre }, m), d)), boton("✕", "bv", () => d.remove()));
-  $("vLista").append(d);
+/* Los videos quedan guardados en este computador (IndexedDB): siguen ahí al recargar, sin internet y sin subirse a ninguna parte */
+function baseVideos(modo, hacer) {
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open("dj_videos_g30", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("v", { keyPath: "id", autoIncrement: true });
+    r.onerror = () => mal(r.error);
+    r.onsuccess = () => {
+      const db = r.result, t = db.transaction("v", modo), q = hacer(t.objectStore("v"));
+      t.oncomplete = () => { db.close(); ok(q.result); };
+      t.onabort = t.onerror = () => { db.close(); mal(t.error); };
+    };
+  });
 }
+function filaVideo(id, nombre, m) {
+  const d = el("div", "vid");
+  d.append(el("b", "", nombre), boton("▶ Proyectar", "bv", () => proyectar(Object.assign({ nombre }, m), d)), boton("✕", "bv", () => {
+    if (!confirm("¿Quitar «" + nombre + "» de este computador?")) return;
+    d.remove(); if (id != null) baseVideos("readwrite", st => st.delete(id)).catch(() => {});
+  }));
+  if (/intro/i.test(nombre)) $("vLista").prepend(d); else $("vLista").append(d);   // la intro de la fiesta va primero
+}
+async function agregarVideo(nombre, m) {
+  let id = null;
+  try { id = await baseVideos("readwrite", st => st.add({ nombre, m })); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+  catch (_) { estadoVideo("No se pudo guardar «" + nombre + "» (falta espacio): sirve solo hasta recargar la página."); }
+  filaVideo(id, nombre, m);
+}
+baseVideos("readonly", st => st.getAll()).then(l => l.forEach(v => filaVideo(v.id, v.nombre, v.m))).catch(() => {});
 $("vPantalla").onclick = abrirProyeccion;
 $("vPausa").onclick = () => enviar({ tipo: "pausa" });
 $("vSigue").onclick = () => enviar({ tipo: "sigue" });
