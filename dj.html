@@ -121,6 +121,7 @@
     .card:not(.ded):not(.sonando-card) { grid-template-columns:auto 1fr auto; align-items:center; }
     .card:not(.ded):not(.sonando-card) .acc { grid-column:auto; grid-template-columns:9.5rem 7rem; }
     .card:not(.ded):not(.sonando-card) .acc.uno { grid-template-columns:11rem; }
+    .card:not(.ded):not(.sonando-card) .acc.tres-p { grid-template-columns:7rem 9rem 6.5rem; }
   }
   /* v24: dedicatorias compactas + la pestaña late mientras haya sin leer */
   .ded { padding:.5rem .7rem; gap:.3rem .6rem; }
@@ -136,7 +137,14 @@
   .tabs { grid-template-columns:repeat(6, 1fr); gap:.15rem; }
   .tabs button { font-size:.68rem; padding:.25rem .05rem; overflow-wrap:anywhere; }
   @media (min-width:700px) { .tabs button { font-size:.8rem; } }
-  .sp-caja iframe { width:100%; height:27rem; border:0; border-radius:.9rem; display:block; }
+  .sp-ahora { padding:.7rem .9rem; border-radius:.9rem; border:2px solid #2ee59d; background:rgba(46,229,157,.14); overflow-wrap:anywhere; }
+  .sp-auto { display:flex; gap:.7rem; align-items:center; padding:.6rem .8rem; border-radius:.9rem; border:1px solid #ffd36b; cursor:pointer; }
+  .sp-auto input { width:1.5rem; height:1.5rem; flex:none; accent-color:#f5a623; }
+  .sp-auto span { font-size:.82rem; color:var(--suave); } .sp-auto b { display:block; font-size:1rem; color:#fff; }
+  .sp-buscar { width:100%; min-height:2.7rem; margin-bottom:.45rem; border-radius:.8rem; border:1px solid var(--borde); background:#0c1130; color:#fff; padding:0 .7rem; font:inherit; }
+  .acc.tres-p { grid-template-columns:repeat(3, 1fr); }
+  .acc .b-play { background:#1db954; border-color:#7dffc6; color:#04210f; }
+  .ded .ancho-ded.verde { border-color:#2ee59d; color:#7dffc6; }
   .fila-v { display:flex; gap:.45rem; margin:.45rem 0; }
   .fila-v > .bv { flex:1; }
   .fila-v input[type=url] { flex:1; min-width:0; min-height:2.7rem; border-radius:.8rem; border:1px solid var(--borde); background:#0c1130; color:#fff; padding:0 .7rem; font:inherit; }
@@ -179,10 +187,20 @@
 
   <main class="zona">
     <section class="panel-tab oculto" id="t-lista" role="tabpanel" aria-labelledby="tb-lista">
+      <h2>Reproductor · Spotify</h2>
+      <button type="button" class="bv ancho oro" id="spConectar">🎧 Conectar Spotify</button>
+      <div id="spControles" class="oculto">
+        <div class="sp-ahora"><h3 id="spT">Nada sonando</h3><p id="spA"></p><p class="nota" id="spTiempo"></p></div>
+        <div class="fila-v"><button type="button" class="bv" id="spAnt">⏮</button><button type="button" class="bv" id="spPlay">▶ Play</button><button type="button" class="bv" id="spProx">⏭ Siguiente</button></div>
+        <label class="sp-auto"><input type="checkbox" id="spAuto"> <span><b>Automático</b>Las peticiones entran solas, la más votada primero</span></label>
+        <p class="nota" id="spSig"></p>
+        <button type="button" class="bv" id="spSalir">Desconectar Spotify</button>
+      </div>
+      <p class="nota" id="spEstado" role="status"></p>
       <h2>Playlist de la promo</h2>
-      <div id="spCaja" class="sp-caja"></div>
+      <input type="search" id="spBuscar" class="sp-buscar" placeholder="Buscar en la playlist" aria-label="Buscar en la playlist">
+      <div class="lista" id="spLista"></div>
       <a class="bv ancho" id="spAbrir" href="https://open.spotify.com/playlist/7JvFh7KkQOaUfRyV11qppF" target="_blank" rel="noopener">Abrir en Spotify</a>
-      <p class="nota">Para escuchar las canciones completas, ábrela en Spotify con tu cuenta.</p>
     </section>
     <section class="panel-tab oculto" id="t-videos" role="tabpanel" aria-labelledby="tb-videos">
       <h2>Videos para la pantalla</h2>
@@ -225,7 +243,7 @@
     <button type="button" role="tab" id="tb-dedic" data-tab="dedic" aria-controls="t-dedic" aria-selected="false"><span>💜</span>Dedicatorias (<b id="nDedic" class="pend">0</b> sin leer)</button>
     <button type="button" role="tab" id="tb-sonaron" data-tab="sonaron" aria-controls="t-sonaron" aria-selected="false"><span>✓</span>Ya sonaron (<b id="nSonaron">0</b>)</button>
     <button type="button" role="tab" id="tb-novan" data-tab="novan" aria-controls="t-novan" aria-selected="false"><span>✕</span>No van (<b id="nNovan">0</b>)</button>
-    <button type="button" role="tab" id="tb-lista" data-tab="lista" aria-controls="t-lista" aria-selected="false"><span>🎵</span>Playlist</button>
+    <button type="button" role="tab" id="tb-lista" data-tab="lista" aria-controls="t-lista" aria-selected="false"><span>🎵</span>Reproductor</button>
     <button type="button" role="tab" id="tb-videos" data-tab="videos" aria-controls="t-videos" aria-selected="false"><span>🎬</span>Videos</button>
   </nav>
 
@@ -355,7 +373,6 @@ function irTab(t) {
   tab = TABS.indexOf(t) >= 0 ? t : "cola";
   TABS.forEach(x => { $("t-" + x).classList.toggle("oculto", x !== tab); $("tb-" + x).setAttribute("aria-selected", x === tab); });
   window.scrollTo(0, scrollDe[tab] || 0);
-  if (tab === "lista") cargarPlaylist();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => irTab(b.dataset.tab));
 
@@ -430,7 +447,8 @@ function chipsDe(c) {
 function tarjetaCola(c) {
   const d = el("article", "card");
   d.append(portada(c.img), cabeza(c, chipsDe(c)));
-  const acc = el("div", "acc dos");
+  const acc = el("div", "acc tres-p");
+  acc.append(boton("▶ Poner", "b-play", () => window.spPoner && spPoner(c, true)));
   const bY = boton("✓ Ya la puse", "b-ya", () => marcar(c, "sono", bY, "cola"));
   const bN = boton("✕ No va", "b-no", () => dobleToque(bN, "✕ No va", () => marcar(c, "novan", bN, "cola")));
   acc.append(bY, bN); d.append(acc);
@@ -476,7 +494,8 @@ function tarjetaDedicatoria(x) {
     const n = boton("✕ No leer", "b-no", () => dobleToque(n, "✕ No leer", () => marcar(x, "novan", n, "noleida", true)));
     acc.append(b, n);
   }
-  d.append(acc, boton("📺 Mandar a la pantalla", "bv ancho-ded", () => aPantalla(x)));
+  d.append(acc, boton("▶ Poner su canción", "bv ancho-ded verde", () => window.spPoner && spPoner(x, false)),
+    boton("📺 Mandar a la pantalla", "bv ancho-ded", () => aPantalla(x)));
   return d;
 }
 /* Dedicatoria que el DJ decidió no leer: vive en «No van» y se puede devolver */
@@ -531,17 +550,8 @@ $("toastCerrar").onclick = ocultarToast;
 /* ---------- inicio ---------- */
 if (API && (tk || pin)) entrarPanel(null);
 else { pin = ""; tk = ""; mostrarLogin(API ? "" : "El sistema todavía no está habilitado (en construcción).", false); }
-/* ---------- Playlist de la promo (Spotify) ---------- */
-let spId = "7JvFh7KkQOaUfRyV11qppF", spCargada = false;
-async function cargarPlaylist() {
-  if (spCargada) return;
-  spCargada = true;
-  try { const j = await (await fetch("musica.json", { cache: "no-store" })).json(); if (j && /^[A-Za-z0-9]{10,30}$/.test(j.id || "")) spId = j.id; } catch (_) {}
-  const f = el("iframe"); f.title = "Playlist de la promo"; f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen";
-  f.src = "https://open.spotify.com/embed/playlist/" + spId + "?theme=0";
-  $("spCaja").textContent = ""; $("spCaja").append(f);
-  $("spAbrir").href = "https://open.spotify.com/playlist/" + spId;
-}
+/* ---------- Spotify: ver dj-spotify.js ---------- */
+let spId = "7JvFh7KkQOaUfRyV11qppF";
 
 /* ---------- Videos y pantalla de proyección (segunda ventana) ---------- */
 let proy = null;
@@ -610,5 +620,6 @@ function aPantalla(x) {
 $("vQuitarDedic").onclick = () => { if (abierta()) enviar({ tipo: "quitarDedic" }); };
 window.addEventListener("message", e => { if (e.origin === location.origin && e.source === proy && e.data && e.data.de === "pantalla") estadoVideo(String(e.data.texto)); });
 </script>
+<script src="dj-spotify.js"></script>
 </body>
 </html>
