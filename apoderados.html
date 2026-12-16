@@ -639,7 +639,7 @@ function pintar() {
   $("rAut").textContent = n ? `Tú y ${n} ${n === 1 ? "persona más" : "personas más"}` : "Solo tú";
   $("rFoto").textContent = a.foto ? "Lista ✓" : "Falta";
   $("rFoto").className = "der " + (a.foto ? "ok" : "falta");
-  const vivo = $("vivo"); vivo.hidden = !datos.evento;
+  const vivo = $("vivo"); vivo.hidden = !datos.evento || (datos.evento === "fiesta" && Date.now() < INICIO_FIESTA);   // pre-apertura: visible desde las 20:00
   vivo.textContent = datos.evento === "fiesta" ? "🎉 ¡La fiesta comenzó! Ver asistencia en vivo →" : "🧪 Simulacro en curso · ver asistencia →";
   pintarFaltan();
   const dl = $("misDatos"); dl.textContent = "";
@@ -656,7 +656,7 @@ const INICIO_FIESTA = new Date("2026-12-16T20:00:00-03:00").getTime();   // 16-d
 const dos = n => String(n).padStart(2, "0");
 function pintarFaltan() {
   const f = $("faltan"), diff = INICIO_FIESTA - Date.now();
-  if (!datos || datos.evento === "fiesta" || !(diff > 0)) { f.hidden = true; return; }
+  if (!datos || !(diff > 0)) { f.hidden = true; return; }
   const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
   f.textContent = "Faltan " + (d ? d + (d === 1 ? " día " : " días ") : "") + dos(h) + ":" + dos(m) + ":" + dos(s) + " para la fiesta";
   f.hidden = false;

@@ -213,6 +213,13 @@ let codigo = "", datos = null, reloj = null;
 const filtros = { D: { q: "", col: "", cur: "" }, R: { q: "", col: "", cur: "" } };
 const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
 try { codigo = sessionStorage.getItem("codigo_vivo") || ""; } catch (_) {}
+/* Vista previa del Admin (asistencia.html?admin): antes de las 20:00 solo se ve con el PIN de Admin */
+const MODO_ADMIN = new URLSearchParams(location.search).has("admin");
+let esAdmin = false;
+async function revisarAdmin(c) {
+  if (!MODO_ADMIN) return false;
+  try { return !!(await api({ accion: "presentes", pin: c, como: "admin" })).ok; } catch (_) { return false; }
+}
 
 async function api(body) {
   const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });   // sin cabecera JSON: evita preflight CORS
@@ -257,6 +264,7 @@ $("fAcceso").addEventListener("submit", async e => {
   try {
     const r = await api({ accion: "asistencia", codigo: c, vid: VID });
     if (!r.ok) throw new Error(r.msg === "Acción desconocida" ? "La asistencia en vivo aún no está habilitada." : r.msg);
+    esAdmin = await revisarAdmin(c);
     codigo = c; guardar("codigo_vivo", c); mostrarVista(r);
   } catch (err) {
     const m = $("errAcceso"); m.textContent = err.message === "Failed to fetch" ? "Sin conexión. Inténtalo de nuevo." : err.message; m.classList.remove("oculto");
@@ -285,6 +293,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) actu
 /* ---------- pintar ---------- */
 function pintar(r) {
   if (r.cada) cada = r.cada * 1000;
+  if (!esAdmin && r.modo === "fiesta" && Date.now() < Date.parse("2026-12-16T20:00:00-03:00")) r = { modo: "", cada: r.cada };   // pre-apertura del Staff: visible desde las 20:00
   pintarStream(r.stream);
   const sim = r.modo === "simulacro";
   $("chip").classList.toggle("sim", sim);

@@ -809,6 +809,7 @@ setInterval(tick, 1000);
 /* Fiesta o simulacro en curso: aviso en la esquina y botón para ver la asistencia en vivo. Todo lo demás queda igual. */
 function pintarEvento(m) {
   modoEvento = m === "fiesta" || m === "simulacro" ? m : "";
+  if (modoEvento === "fiesta" && ahora() < fiesta) modoEvento = "";   // pre-apertura del Staff: el público no la ve hasta las 20:00
   const sim = modoEvento === "simulacro", on = !!modoEvento;
   const badge = document.getElementById("en-vivo"), link = document.getElementById("link-vivo");
   badge.hidden = link.hidden = !on;
