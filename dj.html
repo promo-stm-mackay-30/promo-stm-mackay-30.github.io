@@ -134,7 +134,15 @@
   .tabs button.late { animation:late 1.1s ease-in-out infinite; border-color:#ffd36b; background:linear-gradient(135deg, rgba(245,166,35,.45), rgba(255,92,140,.3)); color:#fff; }
   @keyframes late { 0%, 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(255,211,107,.7); } 50% { transform:scale(1.06); box-shadow:0 0 1.1rem 4px rgba(255,211,107,.8); } }
   /* v25: playlist y videos */
-  .tabs { grid-template-columns:repeat(6, 1fr); gap:.15rem; }
+  .tabs { grid-template-columns:repeat(7, 1fr); gap:.15rem; }
+  .tr-p { padding:.8rem .9rem; border-radius:.9rem; border:2px solid #ffd36b; background:rgba(255,211,107,.1); }
+  .tr-p h3 { font-size:1.2rem; line-height:1.25; margin-bottom:.4rem; }
+  .tr-op { font-weight:700; padding:.15rem 0; } .tr-op.bien { color:#7dffc6; }
+  #trR { color:#7dffc6; font-weight:800; margin-top:.4rem; }
+  .tr-grande { width:100%; min-height:3.2rem; margin-top:.45rem; font-size:1.05rem; }
+  .tr-item { text-align:left; justify-content:flex-start; min-height:2.6rem; font-weight:600; font-size:.88rem; }
+  .tr-item.actual { border-color:#ffd36b; background:rgba(255,211,107,.18); }
+  .bv:disabled { opacity:.35; }
   .tabs button { font-size:.68rem; padding:.25rem .05rem; overflow-wrap:anywhere; }
   @media (min-width:700px) { .tabs button { font-size:.8rem; } }
   .sp-ahora { padding:.7rem .9rem; border-radius:.9rem; border:2px solid #2ee59d; background:rgba(46,229,157,.14); overflow-wrap:anywhere; }
@@ -202,6 +210,16 @@
       <div class="lista" id="spLista"></div>
       <a class="bv ancho" id="spAbrir" href="https://open.spotify.com/playlist/7JvFh7KkQOaUfRyV11qppF" target="_blank" rel="noopener">Abrir en Spotify</a>
     </section>
+    <section class="panel-tab oculto" id="t-trivia" role="tabpanel" aria-labelledby="tb-trivia">
+      <h2 id="trNum">Trivia</h2>
+      <div class="tr-p"><h3 id="trP"></h3><div id="trOps"></div><p id="trR"></p></div>
+      <button type="button" class="bv oro tr-grande" id="trVerP">📺 Mostrar pregunta</button>
+      <button type="button" class="bv tr-grande" id="trVerR" style="border-color:#2ee59d;background:#13614a">✅ Mostrar respuesta</button>
+      <div class="fila-v"><button type="button" class="bv" id="trAnt">◀ Anterior</button><button type="button" class="bv" id="trSig">Siguiente ▶</button></div>
+      <button type="button" class="bv ancho rojo" id="trFin">✕ Quitar trivia de la pantalla</button>
+      <p class="nota">La respuesta que ves aquí no aparece en la pantalla hasta que tocas «Mostrar respuesta».</p>
+      <div class="lista" id="trLista"></div>
+    </section>
     <section class="panel-tab oculto" id="t-videos" role="tabpanel" aria-labelledby="tb-videos">
       <h2>Videos para la pantalla</h2>
       <button type="button" class="bv ancho oro" id="vPantalla">🖥 Abrir pantalla de proyección</button>
@@ -244,6 +262,7 @@
     <button type="button" role="tab" id="tb-sonaron" data-tab="sonaron" aria-controls="t-sonaron" aria-selected="false"><span>✓</span>Ya sonaron (<b id="nSonaron">0</b>)</button>
     <button type="button" role="tab" id="tb-novan" data-tab="novan" aria-controls="t-novan" aria-selected="false"><span>✕</span>No van (<b id="nNovan">0</b>)</button>
     <button type="button" role="tab" id="tb-lista" data-tab="lista" aria-controls="t-lista" aria-selected="false"><span>🎵</span>Reproductor</button>
+    <button type="button" role="tab" id="tb-trivia" data-tab="trivia" aria-controls="t-trivia" aria-selected="false"><span>❓</span>Trivia</button>
     <button type="button" role="tab" id="tb-videos" data-tab="videos" aria-controls="t-videos" aria-selected="false"><span>🎬</span>Videos</button>
   </nav>
 
@@ -367,7 +386,7 @@ async function pedirPantalla() {
 function soltarPantalla() { if (candado) { candado.release().catch(() => {}); candado = null; } }
 
 /* ---------- pestañas ---------- */
-const TABS = ["cola", "dedic", "sonaron", "novan", "lista", "videos"];
+const TABS = ["cola", "dedic", "sonaron", "novan", "lista", "trivia", "videos"];
 function irTab(t) {
   if (!$("panel").classList.contains("oculto")) scrollDe[tab] = window.scrollY;
   tab = TABS.indexOf(t) >= 0 ? t : "cola";
@@ -621,5 +640,6 @@ $("vQuitarDedic").onclick = () => { if (abierta()) enviar({ tipo: "quitarDedic" 
 window.addEventListener("message", e => { if (e.origin === location.origin && e.source === proy && e.data && e.data.de === "pantalla") estadoVideo(String(e.data.texto)); });
 </script>
 <script src="dj-spotify.js"></script>
+<script src="dj-trivia.js"></script>
 </body>
 </html>

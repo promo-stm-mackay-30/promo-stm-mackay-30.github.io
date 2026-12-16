@@ -49,6 +49,18 @@
   @keyframes entra { from { opacity:0; transform:translateY(60%) scale(.7); } to { opacity:1; transform:none; } }
   @keyframes sale { to { opacity:0; transform:translateY(-40%) scale(.92); } }
   @keyframes sube { 10% { opacity:.95; } to { transform:translateY(-112vh) rotate(25deg); opacity:0; } }
+  /* Trivia: tapa toda la pantalla */
+  #trivia { position:fixed; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4vh; padding:5vh 5vw; text-align:center;
+    background:radial-gradient(circle at 50% 0, #2a3a86, #070a1c 70%); }
+  #trivia .num { font-size:2.6vh; letter-spacing:.4em; text-transform:uppercase; font-weight:800; color:#ffd36b; }
+  #trivia h1 { font-size:min(7.5vh, 4.6vw); line-height:1.2; max-width:90vw; }
+  #trivia .ops { display:grid; grid-template-columns:1fr 1fr; gap:2.5vh; width:min(90vw, 100rem); }
+  #trivia .op { display:flex; align-items:center; gap:1.5vw; text-align:left; padding:2.6vh 2vw; border-radius:2.5vh; border:3px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); font-size:min(5vh, 3vw); font-weight:700; transition:.4s; }
+  #trivia .op b { color:#ffd36b; }
+  #trivia .op.bien { background:#13814f; border-color:#7dffc6; box-shadow:0 0 5vh rgba(46,229,157,.7); transform:scale(1.04); }
+  #trivia .op.bien b { color:#fff; }
+  #trivia .op.mal { opacity:.3; }
+  #trivia .resp { padding:3vh 3vw; border-radius:3vh; background:#13814f; border:3px solid #7dffc6; font-size:min(7vh, 4.2vw); font-weight:800; max-width:90vw; animation:entra .8s cubic-bezier(.2,1.4,.4,1) both; }
   .oculto { display:none !important; }
   body.quieto { cursor:none; }
 </style>
@@ -64,6 +76,7 @@
 </div>
 <div id="escena"></div>
 <div id="flota" aria-live="polite"></div>
+<div id="trivia" class="oculto" aria-live="polite"></div>
 <button type="button" id="activar">Toca aquí para activar la pantalla<small>Antes, arrastra esta ventana al proyector. Doble clic: entrar o salir de pantalla completa.</small></button>
 <script>
 const $ = id => document.getElementById(id);
@@ -131,11 +144,31 @@ function corazones() {
     h.onanimationend = () => h.remove(); document.body.append(h);
   }
 }
+/* Trivia: primero la pregunta; al revelar se marca la alternativa correcta (o aparece la respuesta) */
+function trivia(m) {
+  const t = $("trivia"), ops = Array.isArray(m.ops) ? m.ops.slice(0, 4) : [], correcta = Number(m.correcta);
+  t.textContent = "";
+  const titulo = document.createElement("h1"); titulo.textContent = String(m.p || "");
+  t.append(parte("num", "Trivia · " + Number(m.n) + " de " + Number(m.total)), titulo);
+  if (ops.length) {
+    const g = document.createElement("div"); g.className = "ops";
+    ops.forEach((o, k) => {
+      const d = document.createElement("div"), letra = document.createElement("b"), txt = document.createElement("span");
+      d.className = "op" + (correcta >= 0 ? (k === correcta ? " bien" : " mal") : ""); letra.textContent = "ABCD"[k]; txt.textContent = String(o);
+      d.append(letra, txt); g.append(d);
+    });
+    t.append(g);
+  } else if (m.respuesta) t.append(parte("resp", String(m.respuesta)));
+  t.classList.remove("oculto");
+}
 window.addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== window.opener) return;
   const m = e.data || {};
   if (m.tipo === "dedic") { cola.push({ de: String(m.de || ""), para: String(m.para || ""), msg: String(m.msg || ""), cancion: String(m.cancion || "") }); if (!activa) avisar("Toca la pantalla nueva para activarla"); siguiente(); return; }
+  if (m.tipo === "trivia") { trivia(m); if (!activa) avisar("Toca la pantalla nueva para activarla"); else avisar("Trivia en pantalla"); return; }
+  if (m.tipo === "quitarTrivia") { $("trivia").classList.add("oculto"); return; }
   if (m.tipo === "quitarDedic") { cola.length = 0; quitarDedic(); return; }
+  if (m.tipo === "archivo" || m.tipo === "youtube" || m.tipo === "stop") $("trivia").classList.add("oculto");
   if (m.tipo === "archivo" || m.tipo === "youtube") { if (activa) mostrar(m); else { pendiente = m; avisar("Toca la pantalla nueva para activarla"); } }
   else if (m.tipo === "stop") { pendiente = null; limpiar(); avisar("Pantalla en espera"); }
   else if (medio && (m.tipo === "pausa" || m.tipo === "sigue")) {
