@@ -166,6 +166,12 @@
   .vid b { flex:1; min-width:0; overflow-wrap:anywhere; font-size:.95rem; }
   .vid.ahora-v { border-color:#2ee59d; box-shadow:0 0 0 2px rgba(46,229,157,.35); }
   .ded .ancho-ded { grid-column:1 / -1; min-height:2.5rem; border-color:#ffd36b; color:#ffd36b; }
+  .rm-caja { margin:.8rem 0; padding:.2rem .8rem .5rem; border-radius:.9rem; border:1px solid var(--borde); background:#10163a; }
+  .rm-barra { height:.7rem; margin:.6rem 0 .3rem; border-radius:.4rem; background:#0c1130; overflow:hidden; }
+  .rm-barra i { display:block; width:0; height:100%; background:linear-gradient(90deg,#25d3e6,#c64bff); transition:width .08s; }
+  .rm-barra i.golpe { background:linear-gradient(90deg,#ffd36b,#ff4f9a); }
+  .rm-ajuste { display:grid; grid-template-columns:6.5rem 1fr; align-items:center; gap:.6rem; font-size:.85rem; font-weight:700; margin:.35rem 0; }
+  .rm-ajuste input { width:100%; accent-color:#f5a623; }
 </style>
 </head>
 <body>
@@ -225,6 +231,14 @@
       <button type="button" class="bv ancho oro" id="vPantalla">🖥 Abrir pantalla de proyección</button>
       <p class="nota" id="vEstado">1. Abre la pantalla. 2. Arrástrala al proyector y tócala. 3. Elige un video y pulsa Proyectar.</p>
       <div class="fila-v"><button type="button" class="bv" id="vPausa">⏸ Pausa</button><button type="button" class="bv" id="vSigue">▶ Seguir</button><button type="button" class="bv rojo" id="vStop">■ Quitar video</button></div>
+      <div class="rm-caja">
+        <h2>🎤 Ritmo con el micrófono</h2>
+        <button type="button" class="bv ancho oro" id="rmBoton">🎤 Activar ritmo</button>
+        <div class="rm-barra" aria-hidden="true"><i id="rmNivel"></i></div>
+        <label class="rm-ajuste">Sensibilidad <input type="range" id="rmSens" min="1" max="10" value="5"></label>
+        <label class="rm-ajuste">Movimiento <input type="range" id="rmFuerza" min="1" max="10" value="5"></label>
+        <p class="nota" id="rmEstado" role="status">Escucha la música por el micrófono de este computador y hace que el afiche de la pantalla salte con cada golpe del bajo. El navegador te pedirá permiso para usar el micrófono. Se ve cuando no hay video ni trivia en pantalla.</p>
+      </div>
       <div class="fila-v"><label class="bv ancho">＋ Agregar videos del computador<input type="file" id="vArchivos" accept="video/*" multiple hidden></label></div>
       <form class="fila-v" id="vYt"><input type="url" id="vLink" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button type="submit" class="bv">Agregar</button></form>
       <div class="lista" id="vLista"></div>
@@ -641,5 +655,6 @@ window.addEventListener("message", e => { if (e.origin === location.origin && e.
 </script>
 <script src="dj-spotify.js"></script>
 <script src="dj-trivia.js"></script>
+<script src="dj-ritmo.js"></script>
 </body>
 </html>
