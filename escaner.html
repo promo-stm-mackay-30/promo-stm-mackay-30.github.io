@@ -322,7 +322,6 @@
         <button type="button" id="bFiesta">✨ INICIAR FIESTA</button>
         <button type="button" id="bSim">🧪 Simulacro</button>
       </div>
-      <a class="btn sec solo-admin" href="asistencia.html?admin" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:.6rem">🗺️ Ver plano en vivo (solo Admin)</a>
     </section>
 
     <!-- ===== Consultar pulsera (no registra entrada ni salida) ===== -->
@@ -411,16 +410,12 @@
           <button class="btn" id="aGuardar" type="submit" style="margin-top:1rem">Agregar a la lista</button>
           <p class="res" id="aRes"></p>
         </form>
-        <p class="nota" style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--borde)">Registro de un alumno que ya está en la lista:
-          <a href="registro.html" target="_blank" rel="noopener" style="color:var(--cian);font-weight:700">Abrir registro</a> ·
-          <button type="button" id="copiarReg" style="font:inherit;font-weight:700;color:var(--cian);background:none;border:none;padding:.3rem 0;cursor:pointer;text-decoration:underline">Copiar enlace para la familia</button></p>
       </div>
       <div class="tarjeta">
         <h2>🎶 Música para el DJ</h2>
         <div class="mus-k"><div><b id="kPed">–</b><span>Canciones</span></div><div><b id="kVot">–</b><span>Votos</span></div><div><b id="kDed">–</b><span>Dedicatorias</span></div></div>
         <p class="nota" id="kPlaylist"></p>
         <button class="btn sec" id="bDj" type="button">Ver pedidos y dedicatorias</button>
-        <a class="btn sec" href="dj.html" target="_blank" rel="noopener" style="margin-top:.7rem">🎧 Abrir pantalla del DJ</a>
       </div>
       <div class="tarjeta solo-admin">
         <h2>📱 Panel de alumnos</h2>
@@ -1474,14 +1469,6 @@ async function cargarResumen() {
     });
   } catch (_) {}
 }
-
-/* ===== Más: enlace del registro (ya no está en la portada) ===== */
-$("copiarReg").onclick = async () => {
-  const url = new URL("registro.html", location.href).href, b = $("copiarReg");
-  try { await navigator.clipboard.writeText(url); b.textContent = "✓ Enlace copiado"; }
-  catch (_) { prompt("Copia este enlace:", url); }
-  setTimeout(() => b.textContent = "Copiar enlace para la familia", 2500);
-};
 
 /* ===== Más: agregar un alumno nuevo a la lista ===== */
 const PREFIJO = "+56 9 ";

@@ -80,7 +80,6 @@
   .der.pronto { background: rgba(255,255,255,.1); color: var(--suave); }
   .faltan { text-align: center; color: var(--suave); font-size: .8rem; margin: -.2rem 0 .8rem; font-variant-numeric: tabular-nums; }
   .faltan[hidden] { display: none; }
-  .evento-vivo { display: block; text-decoration: none; color: #fff; text-align: center; font-weight: 800; border-radius: 1.1rem; padding: .95rem; margin-bottom: .9rem; background: linear-gradient(110deg, #ff3d7f, var(--viol)); }
   dl.datos { margin: 0; }
   dl.datos div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.09); }
   dl.datos div:last-child { border-bottom: none; }
@@ -246,7 +245,6 @@
     </div>
 
     <div id="v-inicio">
-      <a class="evento-vivo" id="vivo" href="asistencia.html" hidden></a>
       <p class="faltan" id="faltan" aria-live="off" hidden></p>
       <button class="acceso" type="button" data-ir="autorizados"><span class="ico">👨‍👩‍👧</span><span><strong>Autorizados para el retiro</strong><small id="rAut"></small></span><span class="der ok">Ver</span></button>
       <button class="acceso" type="button" data-ir="foto"><span class="ico">📸</span><span><strong>Foto del alumno</strong><small>Ayudará a encontrar sus fotos de la fiesta</small></span><span class="der" id="rFoto"></span></button>
@@ -483,11 +481,6 @@ $("f1").addEventListener("submit", async ev => {
     if (r.ok) pasoDos();
     else {
       mensaje("e1", r.msg || "No se pudo enviar el código.");
-      if (r.noFigura) {
-        const a = document.createElement("a"); a.href = "registro.html"; a.textContent = "¿Aún no registras al alumno? Regístralo aquí →"; a.className = "mail";
-        a.style.display = "block"; a.style.marginTop = ".5rem";
-        $("e1").append(a);
-      }
     }
   } catch (_) { mensaje("e1", SIN_RED); }
   b.disabled = false; b.textContent = textoEntrada();
@@ -639,8 +632,6 @@ function pintar() {
   $("rAut").textContent = n ? `Tú y ${n} ${n === 1 ? "persona más" : "personas más"}` : "Solo tú";
   $("rFoto").textContent = a.foto ? "Lista ✓" : "Falta";
   $("rFoto").className = "der " + (a.foto ? "ok" : "falta");
-  const vivo = $("vivo"); vivo.hidden = !datos.evento || (datos.evento === "fiesta" && Date.now() < INICIO_FIESTA);   // pre-apertura: visible desde las 20:00
-  vivo.textContent = datos.evento === "fiesta" ? "🎉 ¡La fiesta comenzó! Ver asistencia en vivo →" : "🧪 Simulacro en curso · ver asistencia →";
   pintarFaltan();
   const dl = $("misDatos"); dl.textContent = "";
   [["Alumno", a.alumno], ["Apoderado", a.apoderado], ["Teléfono", a.tel], ["Correo", a.email], ["RUT apoderado", a.rut || "—"]].forEach(([t, v]) => {

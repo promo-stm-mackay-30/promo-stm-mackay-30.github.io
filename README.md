@@ -1,0 +1,32 @@
+# Prom Party G'30
+
+Sitio de la Generación 2030 de The Mackay School y St Margaret's: <https://promo-stm-mackay-30.github.io/>.
+
+La fiesta fue el 16 de diciembre de 2026. Ahora el sitio se está transformando en el **baúl de recuerdos** de esa noche, y mantiene los accesos de apoderados, alumnos, staff y administrador.
+
+## Qué hay en este repositorio
+
+| Ruta | Qué es | ¿Se publica? |
+| --- | --- | --- |
+| `index.html` | Portada | Sí |
+| `apoderados.html` | Acceso de apoderados | Sí |
+| `alumnos.html` | Acceso de alumnos | Sí |
+| `escaner.html` | Acceso de staff y administrador | Sí |
+| `config.js`, `estilo.css`, `atras.js`, `galeria.js`, `lector.js` | Piezas compartidas por las páginas | Sí |
+| `musica.json` | Playlist del grupo, actualizada cada 2 horas por `.github/workflows/playlist.yml` | Sí |
+| `registro.html`, `asistencia.html`, `credencial.html`, `dj.html`, `pantalla.html`, `pase.html`, `pulsera.html` | Redirecciones al inicio para enlaces antiguos | Sí |
+| [`antecedentes/`](antecedentes/) | Respaldo y documentación de la fiesta: cómo resultó, qué se usó y copia exacta del sitio de esa noche | No |
+| [`producto-dj/`](producto-dj/) | Modo DJ separado para convertirlo en producto | No |
+| `scripts/` | Lector de la playlist de Spotify | No |
+
+Lo que no se publica está excluido en `_config.yml`.
+
+## Servidor
+
+Las páginas usan una aplicación web de Google Apps Script (dirección en `config.js`) que guarda todo en la planilla "Promo G30/Registro" de la cuenta de la promo. Su código todavía no está en el repositorio: ver `antecedentes/fiesta-2026-12-16/backend/`.
+
+## Lo que viene
+
+1. La página baúl, para fotos y demás recuerdos.
+2. Mejorar la interfaz de los accesos para la etapa de recuerdos.
+3. Avanzar el Modo DJ según su hoja de ruta (`producto-dj/README.md`).

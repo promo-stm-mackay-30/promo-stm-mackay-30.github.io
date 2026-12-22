@@ -157,7 +157,6 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 1.2rem rgba(245,166,35,.35));
   }
-  .etiqueta { font-size: .72rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--suave); margin-bottom: -.9rem; }
   .datos { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
   .datos span {
     font-size: .85rem; font-weight: 600; padding: .5rem .95rem; border-radius: 99px;
@@ -167,25 +166,6 @@
   .btn:hover .flecha { transform: translateX(.3rem); opacity: 1; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* Cartel mínimo sobre la palabra PROM del flyer: "YA CASI LLEGA". El tamaño sigue al del flyer (--fw lo pone el script). */
-  .ya { position: absolute; left: 12.6%; top: 14.3%; z-index: 3; display: flex; align-items: center; gap: .8em; pointer-events: none;
-    font-size: calc(var(--fw, 320px) * .04); font-weight: 800; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
-  .ya[hidden] { display: none; }
-  .ya-txt { color: transparent; background: linear-gradient(100deg, #ffe9ae 0%, #ffffff 22%, #f5a623 44%, #fff3c8 66%, #ffe9ae 100%); background-size: 280% 100%;
-    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .35em rgba(245,166,35,.95)) drop-shadow(0 0 .9em rgba(245,166,35,.6));
-    animation: yaEntra 1.5s .8s cubic-bezier(.16,.84,.24,1) both, yaBrillo 5s 2.6s linear infinite; }
-  .ya-pto { position: relative; flex: none; width: .5em; height: .5em; border-radius: 50%; background: var(--oro-2); box-shadow: 0 0 .8em var(--oro); animation: yaAparece .6s .5s both; }
-  .ya-pto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--oro-2); animation: yaPulso 2.4s 1.4s ease-out infinite; }
-  .ya-txt { position: relative; padding-bottom: .38em; }
-  .ya-txt::after { content: ""; position: absolute; left: 0; right: .34em; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--oro-2), rgba(255,211,107,0)); transform-origin: left center; animation: yaLinea 1.4s 1.5s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes yaLinea { from { transform: scaleX(0); } }
-  @keyframes yaEntra { from { opacity: 0; letter-spacing: 1.1em; filter: blur(6px) drop-shadow(0 0 0 transparent); } to { opacity: 1; } }
-  @keyframes yaBrillo { to { background-position: -180% 0; } }
-  @keyframes yaAparece { from { opacity: 0; transform: scale(0); } }
-  @keyframes yaPulso { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
-
-  /* confeti: cae por toda la pantalla mientras falta para la fiesta (se dibuja en un lienzo, sin tocar nada) */
-  #confeti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
   /* foco sobre el logo del flyer: halo que late y dos haces de luz que se cruzan en el logo */
   .foco { position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px); overflow: hidden; pointer-events: none; mix-blend-mode: screen; z-index: 2; }
   .foco::before { content: ""; position: absolute; left: 50%; top: 38%; width: 95%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -197,19 +177,6 @@
   @keyframes focoLate { 0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
   @keyframes focoIzq { from { transform: rotate(-36deg); opacity: .35; } to { transform: rotate(-22deg); opacity: .75; } }
   @keyframes focoDer { from { transform: rotate(36deg); opacity: .75; } to { transform: rotate(22deg); opacity: .35; } }
-  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; }
-  .countdown div {
-    background: var(--vidrio); border: 1px solid var(--borde);
-    border-radius: 1.2rem; padding: 1.1rem 0 .9rem;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
-  }
-  .countdown b {
-    display: block; font-size: 3.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1;
-    background: linear-gradient(180deg, #fff, var(--oro-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .countdown span { font-size: .72rem; color: var(--suave); text-transform: uppercase; letter-spacing: .14em; }
   .mensaje-post { font-size: 1.1rem; font-weight: 600; }
 
   .botones { display: flex; flex-direction: column; gap: 1rem; }
@@ -299,34 +266,6 @@
     animation: latido 2.4s ease-out infinite;
   }
   @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(138,77,255,.55); } 70%, 100% { box-shadow: 0 0 0 1.1rem rgba(138,77,255,0); } }
-
-  /* ---------- Fiesta o simulacro en curso (lo activa el staff desde el panel) ---------- */
-  .en-vivo {
-    position: fixed; z-index: 5; top: max(.8rem, env(safe-area-inset-top)); right: max(.8rem, env(safe-area-inset-right));
-    display: inline-flex; align-items: center; gap: .55rem;
-    font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-    padding: .55rem 1rem; border-radius: 99px; color: #fff;
-    background: linear-gradient(110deg, #ff3d7f, var(--viol));
-    box-shadow: 0 .4rem 1.6rem rgba(255,61,127,.45), inset 0 1px 0 rgba(255,255,255,.35);
-    animation: aparece .6s cubic-bezier(.2,.8,.2,1) both;
-  }
-  .en-vivo.sim { background: rgba(138,77,255,.25); border: 1px dashed rgba(200,170,255,.8); color: #e4d6ff; box-shadow: none; }
-  .en-vivo i, .vivo .punto { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.7); animation: punto 1.4s ease-out infinite; flex: none; }
-  @keyframes punto { 70%, 100% { box-shadow: 0 0 0 .55rem rgba(255,255,255,0); } }
-  .en-vivo[hidden], .vivo[hidden], .countdown[hidden], .mensaje-post[hidden], .etiqueta[hidden] { display: none; }
-  .vivo {
-    display: flex; align-items: center; justify-content: center; gap: .8rem;
-    padding: 1.15rem 1.3rem; border-radius: 1.3rem; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.2rem;
-    background: linear-gradient(110deg, #ff3d7f, var(--viol) 55%, #ff3d7f); background-size: 200% 100%; animation: shimmer 4s linear infinite;
-    border: 1px solid rgba(255,255,255,.3);
-    box-shadow: 0 .35rem 0 #6b1d6e, 0 1rem 2rem rgba(255,61,127,.35), inset 0 1px 0 rgba(255,255,255,.35);
-    transition: transform .18s, filter .18s;
-  }
-  .vivo:hover { transform: translateY(-.2rem); filter: brightness(1.1); }
-  .vivo:active { transform: translateY(.3rem); }
-  .vivo small { display: block; font-size: .78rem; font-weight: 600; opacity: .85; }
-  .vivo.sim { background: rgba(138,77,255,.22); border: 1px dashed rgba(200,170,255,.8); box-shadow: 0 .35rem 0 rgba(0,0,0,.45); animation: none; font-size: 1rem; }
-  .vivo.sim .punto { background: #d8c6ff; }
 
   /* ---------- Canción del día y playlist del grupo ---------- */
   .cancion {
@@ -469,13 +408,9 @@
     }
     .flyer-cell { width: 100%; max-height: none; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }
     .panel { gap: .9rem; width: 100%; max-width: 30rem; }
-    .chip, .datos, .etiqueta, .btn .flecha { display: none; }
+    .chip, .datos, .btn .flecha { display: none; }
     .panel { justify-self: center; }
     .lema { font-size: 1.5rem; }
-    .countdown { gap: .5rem; }
-    .countdown div { padding: .55rem 0 .45rem; border-radius: .85rem; }
-    .countdown b { font-size: 1.7rem; }
-    .countdown span { font-size: .6rem; }
     .botones { flex-direction: row; flex-wrap: wrap; gap: .9rem .7rem; }
     .btn.registro { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 1rem 1.1rem; gap: .9rem; }
     .btn.registro .icono { font-size: 2.1rem; }
@@ -486,17 +421,12 @@
     .btn strong { font-size: .95rem; }
     .btn small { font-size: .7rem; }
     footer { display: none; }
-    .vivo { padding: .9rem 1rem; font-size: 1.05rem; }
-    .vivo.sim { font-size: .9rem; padding: .7rem .9rem; }
-    .en-vivo { font-size: .68rem; padding: .45rem .8rem; }
   }
   @media (max-height: 640px) and (max-width: 860px) { .lema { display: none; } }
   /* Pantallas anchas pero bajas: compactar para que siga sin scroll */
   @media (min-width: 861px) and (min-aspect-ratio: 1/1) {
     .panel { gap: 1.1rem; }
     .lema { font-size: 2rem; }
-    .countdown b { font-size: 2.4rem; }
-    .countdown div { padding: .7rem 0 .55rem; }
     .btn { padding: .85rem 1.2rem; }
     .btn .icono { font-size: 1.8rem; }
     .btn strong { font-size: 1.1rem; }
@@ -532,10 +462,6 @@
     body { padding: max(.45rem, env(safe-area-inset-top)) .6rem max(.4rem, env(safe-area-inset-bottom)); }
     .escena { gap: .5rem; height: 100%; }
     .panel { gap: .45rem; min-width: 0; }
-    .countdown { gap: .4rem; margin: 0; }
-    .countdown div { padding: .25rem 0 .2rem; border-radius: .7rem; }
-    .countdown b { font-size: 1.35rem; line-height: 1.15; }
-    .countdown span { font-size: .55rem; }
     .cancion { padding-top: .3rem; padding-bottom: .3rem; margin: 0; min-height: 0; }
     .cancion .aro { width: 2.5rem; height: 2.5rem; flex: none; }
     .cancion .cdd-play { width: 2.3rem; height: 2.3rem; flex: none; }
@@ -555,16 +481,13 @@
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="en-vivo" id="en-vivo" role="status" hidden><i></i><span id="en-vivo-txt"></span></div>
 <div class="estrellas" aria-hidden="true"></div>
-<canvas id="confeti" aria-hidden="true"></canvas>
 
 <div class="escena">
   <div class="flyer-cell">
     <div class="flyer">
       <img src="flyer.jpg" alt="Flyer Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
       <span class="foco" aria-hidden="true"><i></i><i></i></span>
-      <div class="ya" id="ya" hidden><i class="ya-pto"></i><span class="ya-txt" id="ya-txt">Ya casi llega</span></div>
     </div>
   </div>
 
@@ -574,15 +497,7 @@
     <p class="sr-only" id="colegio"></p>
 
     <div class="datos"><span>📅 16 de diciembre</span><span>🕗 20:00 hrs</span><span>📍 Patio 511, Reñaca</span></div>
-    <p class="etiqueta" id="etiqueta">Faltan para la fiesta</p>
-    <div class="countdown" id="countdown" hidden>
-      <div><b id="d">0</b><span>días</span></div>
-      <div><b id="h">0</b><span>horas</span></div>
-      <div><b id="m">0</b><span>min</span></div>
-      <div><b id="s">0</b><span>seg</span></div>
-    </div>
-    <p class="mensaje-post" id="mensaje-post" hidden></p>
-    <a class="vivo" id="link-vivo" href="asistencia.html" hidden><span class="punto"></span><span><span id="vivo-txt">Ver asistencia en tiempo real</span><small id="vivo-sub"></small></span></a>
+    <p class="mensaje-post" id="mensaje-post">💜 Gracias por esa noche. Sube tus fotos y revívela.</p>
 
     <button class="cancion nodisp" id="cancion" type="button" disabled aria-haspopup="dialog">
       <span class="aro"><img id="cdd-img" src="flyer.jpg" alt=""></span>
@@ -712,136 +627,15 @@ document.getElementById("aviso-cerrar").addEventListener("click", cerrarAviso);
 aviso.addEventListener("click", e => { if (e.target === aviso) cerrarAviso(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAviso(); });
 
-const FIESTA_FIJA = new Date(PROMO.fechaFiesta).getTime();
-let fiesta = FIESTA_FIJA;   // si el servidor (v17+) manda "inicio", se usa ese
-let desfase = 0, mejorRtt = Infinity;   // ms: hora del servidor − hora de este teléfono (de la consulta más rápida)
-const ahora = () => Date.now() + desfase;
-const cd = document.getElementById("countdown");
-const post = document.getElementById("mensaje-post");
-
-let modoEvento = "";   // "" | "fiesta" | "simulacro": lo activa el staff y lo informa el servidor
-let ultimoDiff = null, activando = false;   // al llegar a cero se consulta el evento UNA vez más (con retraso al azar)
-
-/* ---------- Confeti: cae despacio por toda la pantalla mientras falta para la fiesta ---------- */
-const confeti = { cv: document.getElementById("confeti"), piezas: [], raf: 0, antes: 0, w: 0, h: 0, dpr: 1 };
-const SIN_MOVIMIENTO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const COLORES_CONFETI = ["#f5a623", "#ffd36b", "#fff3c8", "#19d3e6", "#8a4dff", "#ff5fa2", "#ffffff"];
-function medirConfeti() {
-  const c = confeti; c.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  c.w = window.innerWidth; c.h = window.innerHeight;
-  c.cv.width = Math.round(c.w * c.dpr); c.cv.height = Math.round(c.h * c.dpr);
-  const n = Math.max(28, Math.min(100, Math.round(c.w / 9)));
-  while (c.piezas.length < n) c.piezas.push(piezaConfeti(true));
-  c.piezas.length = n;
-}
-function piezaConfeti(inicial) {
-  const c = confeti, forma = Math.random();
-  return { x: Math.random() * c.w, y: inicial ? Math.random() * c.h : -20 - Math.random() * 60, w: 5 + Math.random() * 7, h: 3 + Math.random() * 4,
-    vy: 38 + Math.random() * 55, bal: 8 + Math.random() * 22, fase: Math.random() * 6.28, velBal: .6 + Math.random() * 1.2, rot: Math.random() * 6.28, velRot: (Math.random() - .5) * 5,
-    col: COLORES_CONFETI[Math.floor(Math.random() * COLORES_CONFETI.length)], redondo: forma < .18, alfa: .55 + Math.random() * .4 };
-}
-function cuadroConfeti(ms) {
-  const c = confeti; c.raf = requestAnimationFrame(cuadroConfeti);
-  const dt = Math.min(Math.max(0, ms - (c.antes || ms)) / 1000, .05); c.antes = ms;
-  const g = c.cv.getContext("2d"); g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.clearRect(0, 0, c.w, c.h);
-  c.piezas.forEach((p, i) => {
-    p.y += p.vy * dt; p.fase += p.velBal * dt; p.rot += p.velRot * dt;
-    const x = p.x + Math.sin(p.fase) * p.bal;
-    if (p.y > c.h + 20) c.piezas[i] = Object.assign(piezaConfeti(false), { y: -12 });
-    g.save(); g.globalAlpha = p.alfa; g.translate(x, p.y); g.rotate(p.rot); g.fillStyle = p.col;
-    if (p.redondo) { g.beginPath(); g.arc(0, 0, p.h * .8, 0, 6.2832); g.fill(); }
-    else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.fase * 1.7)) + .6);   // el ancho "gira" como papel real
-    g.restore();
-  });
-}
-function confetiOn(on) {
-  const c = confeti;
-  if (on && !c.raf && !SIN_MOVIMIENTO) { medirConfeti(); c.antes = 0; c.raf = requestAnimationFrame(cuadroConfeti); }
-  else if (!on && c.raf) { cancelAnimationFrame(c.raf); c.raf = 0; c.cv.getContext("2d").clearRect(0, 0, c.cv.width, c.cv.height); }
-}
-window.addEventListener("resize", () => { if (confeti.raf) medirConfeti(); });
-
-/* Cartel "ya casi llega" sobre la palabra PROM del flyer: el texto cambia según los días que faltan (calendario de Chile). Se oculta cuando la fiesta empieza. */
-const ya = document.getElementById("ya"), flyerEl = document.querySelector(".flyer");
-let yaTxt = "";
-function medirFlyer() { document.documentElement.style.setProperty("--fw", flyerEl.clientWidth + "px"); }
-if (window.ResizeObserver) new ResizeObserver(medirFlyer).observe(flyerEl); else window.addEventListener("resize", medirFlyer);
-medirFlyer();
-function pintarGala(diff) {
-  if (modoEvento === "fiesta" || diff <= 0) { ya.hidden = true; confetiOn(false); return; }
-  confetiOn(true);
-  const fechaChile = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date(ms));
-  const [a, b] = [fechaChile(fiesta), fechaChile(ahora())].map(s => Date.UTC(...s.split("-").map((n, i) => i === 1 ? n - 1 : +n)));
-  const dias = Math.round((a - b) / 864e5);
-  const txt = dias <= 0 ? "Hoy es" : dias === 1 ? "Mañana es" : dias <= 10 ? "Ya casi llega" : "Se acerca";
-  if (txt !== yaTxt) { yaTxt = txt; document.getElementById("ya-txt").textContent = txt; }
-  ya.hidden = false;
-}
-function tick() {
-  if (isNaN(fiesta)) return;
-  const diff = fiesta - ahora();
-  const antes = ultimoDiff; ultimoDiff = diff;
-  pintarGala(diff);
-  document.getElementById("etiqueta").hidden = modoEvento === "fiesta" || diff <= 0;
-  if (modoEvento === "fiesta") { cd.hidden = true; post.hidden = true; return; }   // en la fiesta real el contador da paso a la asistencia
-  if (diff <= 0) {
-    cd.hidden = true;
-    post.hidden = false;
-    const horasDesde = -diff / 36e5;
-    if (horasDesde >= 10) { post.textContent = "💜 Gracias por esa noche. Sube tus fotos y revívela."; return; }
-    post.textContent = "⏳ Activando la fiesta…";   // el servidor la inicia solo a las 20:00; se espera a que lo confirme
-    if (!activando && antes !== null && antes > 0) {   // el contador llegó a cero con la página abierta
-      activando = true;
-      setTimeout(consultarEvento, Math.random() * 5000);   // 0-5 s al azar: que no consulten todos los teléfonos al mismo segundo
-    }
-    return;
-  }
-  cd.hidden = false;
-  post.hidden = true;
-  document.getElementById("d").textContent = Math.floor(diff / 864e5);
-  document.getElementById("h").textContent = Math.floor(diff / 36e5) % 24;
-  document.getElementById("m").textContent = Math.floor(diff / 6e4) % 60;
-  document.getElementById("s").textContent = Math.floor(diff / 1e3) % 60;
-}
-tick();
-setInterval(tick, 1000);
-
-/* Fiesta o simulacro en curso: aviso en la esquina y botón para ver la asistencia en vivo. Todo lo demás queda igual. */
-function pintarEvento(m) {
-  modoEvento = m === "fiesta" || m === "simulacro" ? m : "";
-  if (modoEvento === "fiesta" && ahora() < fiesta) modoEvento = "";   // pre-apertura del Staff: el público no la ve hasta las 20:00
-  const sim = modoEvento === "simulacro", on = !!modoEvento;
-  const badge = document.getElementById("en-vivo"), link = document.getElementById("link-vivo");
-  badge.hidden = link.hidden = !on;
-  badge.classList.toggle("sim", sim); link.classList.toggle("sim", sim);
-  document.getElementById("en-vivo-txt").textContent = sim ? "Simulacro" : "¡La fiesta comenzó!";
-  document.getElementById("vivo-txt").textContent = sim ? "Ver registro del simulacro en tiempo real" : "Ver asistencia en tiempo real";
-  document.getElementById("vivo-sub").textContent = sim ? "Prueba del sistema · no son datos reales" : "Quién está en la fiesta y quién ya se fue";
-  tick();
-}
-const VID = Math.random().toString(36).slice(2, 10);
-let esperaEvento = 8, relojEvento = null, consultando = false;   // el servidor ajusta la espera según cuántos miran
-async function consultarEvento() {
-  clearTimeout(relojEvento);
-  if (!window.API_URL || consultando) return;
-  consultando = true;
-  if (!document.hidden) {
-    try {
-      const t0 = Date.now();
-      const r = await (await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ accion: "evento", vid: VID }) })).json();
-      const t1 = Date.now();
-      if (r && r.ok) {   // v17+: "ahora" (hora del servidor) e "inicio"; si no vienen, se usa la hora del teléfono y la fecha fija
-        if (typeof r.ahora === "number" && isFinite(r.ahora) && t1 - t0 <= mejorRtt) { mejorRtt = t1 - t0; desfase = r.ahora - (t0 + t1) / 2; }
-        if (typeof r.inicio === "number" && isFinite(r.inicio) && r.inicio > 0) fiesta = r.inicio;
-      }
-      if (r && r.ok) { pintarEvento(r.modo); document.getElementById("link-alumnos").hidden = r.alumnos !== true; if (r.cada) esperaEvento = r.cada; }
-    } catch (_) {}
-  }
-  consultando = false;
-  relojEvento = setTimeout(consultarEvento, esperaEvento * 1000 * (.9 + Math.random() * .2));
-}
-consultarEvento();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) consultarEvento(); });
+/* La fiesta ya pasó (16-12-2026): la portada queda como recuerdo, sin cuenta regresiva ni modo evento.
+   Se consulta al servidor una sola vez, solo para saber si el panel de alumnos está abierto. */
+(async () => {
+  if (!window.API_URL) return;
+  try {
+    const r = await (await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ accion: "evento", vid: Math.random().toString(36).slice(2, 10) }) })).json();
+    if (r && r.ok) document.getElementById("link-alumnos").hidden = r.alumnos !== true;
+  } catch (_) {}
+})();
 
 /* ---------- Canción del día (sale de la playlist del grupo; cambia cada día, la misma para todos) ---------- */
 const hoyChile = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
