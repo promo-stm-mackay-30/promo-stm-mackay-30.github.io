@@ -2,7 +2,7 @@
    Usa OAuth PKCE: el Client ID es público y no hay ninguna clave secreta. */
 (() => {
   const CLIENTE = "205dd1b0fd99446a937c914bdb71e073";
-  const VOLVER = location.hostname.endsWith("github.io") ? "https://promo-stm-mackay-30.github.io/dj.html" : location.origin + location.pathname;
+  const VOLVER = location.origin + location.pathname;   // esta misma dirección debe estar en "Redirect URIs" de la app de Spotify
   const PERMISOS = "user-read-playback-state user-modify-playback-state user-read-currently-playing";
   const AVISO = 25000;   // la siguiente petición se manda a la cola cuando quedan 25 s
 
