@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prom Party G'30 · La primera fiesta de la Generación 2030</title>
+<meta name="description" content="Miércoles 16 de diciembre de 2026 · 20:00 hrs · Patio 511, Reñaca. Portal de apoderados, asistencia y recuerdos de la noche en que comienza la Generación 2030.">
+<meta name="theme-color" content="#070a1c">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://promo-stm-mackay-30.github.io/">
+<link rel="icon" href="flyer.jpg">
+<link rel="apple-touch-icon" href="flyer.jpg">
+
+<!-- Vista previa al compartir (WhatsApp, Facebook, Instagram, Telegram, iMessage) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Promo G'30 · The Mackay School & St Margaret's">
+<meta property="og:locale" content="es_CL">
+<meta property="og:url" content="https://promo-stm-mackay-30.github.io/">
+<meta property="og:title" content="✨ Prom Party G'30 · La primera fiesta de la Generación 2030">
+<meta property="og:description" content="📅 16 de diciembre · 🕗 20:00 hrs · 📍 Patio 511, Reñaca. Entra y sé parte del inicio de la Generación 2030.">
+<meta property="og:image" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
+<meta property="og:image:secure_url" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Flyer de la Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="✨ Prom Party G'30 · La primera fiesta de la Generación 2030">
+<meta name="twitter:description" content="📅 16 de diciembre · 🕗 20:00 hrs · 📍 Patio 511, Reñaca">
+<meta name="twitter:image" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     EDITA AQUÍ LOS COLORES DE LA PROMO
+     ============================================================ */
+  :root {
+    --oro:   #f5a623;
+    --oro-2: #ffd36b;
+    --cian:  #19d3e6;
+    --viol:  #8a4dff;
+    --fondo: #070a1c;
+    --texto: #ffffff;
+    --suave: #b9c3de;
+    --vidrio: rgba(255,255,255,.07);
+    --borde:  rgba(255,255,255,.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Escala todo según el tamaño de pantalla: portátil 15,4", 17" y 27" */
+  html { font-size: clamp(13px, min(1.95vh, 1.15vw), 26px); }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    height: 100vh; height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: max(1.4rem, env(safe-area-inset-top)) 2rem max(1.4rem, env(safe-area-inset-bottom));
+    position: relative;
+  }
+
+  /* ---------- Fondo aurora ---------- */
+  .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .aurora i {
+    position: absolute; border-radius: 50%; filter: blur(110px); opacity: .5;
+    width: 46vmax; height: 46vmax;
+    animation: flota 18s ease-in-out infinite alternate;
+  }
+  .aurora i:nth-child(1) { background: var(--oro);  top: -18vmax; left: -14vmax; opacity: .32; }
+  .aurora i:nth-child(2) { background: var(--cian); bottom: -20vmax; right: -12vmax; opacity: .30; animation-delay: -6s; }
+  .aurora i:nth-child(3) { background: var(--viol); top: 25%; left: 38%; width: 30vmax; height: 30vmax; opacity: .28; animation-delay: -11s; }
+  @keyframes flota { to { transform: translate(5vmax, 4vmax) scale(1.15); } }
+  .estrellas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 78% 12%, var(--oro-2), transparent),
+      radial-gradient(1px 1px at 33% 78%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 88% 68%, var(--cian), transparent),
+      radial-gradient(1px 1px at 55% 40%, #fff, transparent),
+      radial-gradient(1px 1px at 6% 62%, var(--oro-2), transparent),
+      radial-gradient(1.5px 1.5px at 66% 88%, #fff, transparent);
+    animation: titila 4s ease-in-out infinite alternate;
+  }
+  @keyframes titila { to { opacity: .2; } }
+
+  /* ---------- Layout ---------- */
+  .escena {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 40rem);
+    grid-template-rows: minmax(0, 1fr);
+    justify-content: center;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 6rem);
+    width: min(100%, 120rem);
+    align-self: stretch;
+    min-height: 0;
+  }
+
+  /* Flyer a la izquierda */
+  .flyer-cell {
+    position: relative; min-height: 0;
+    height: 100%; max-height: 62rem;
+    aspect-ratio: 1122 / 1402;
+    justify-self: end; align-self: center;
+  }
+  .flyer {
+    position: absolute; inset: 0; margin: auto;
+    height: 100%;
+    aspect-ratio: 1122 / 1402;
+    max-width: 100%;
+    border-radius: 1.6rem;
+    padding: 3px;
+    background: conic-gradient(from var(--giro, 0deg), var(--oro), var(--cian), var(--viol), var(--oro));
+    box-shadow: 0 0 4rem rgba(245,166,35,.28), 0 0 9rem rgba(25,211,230,.18);
+    animation: gira 8s linear infinite, aparece .9s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes gira { to { --giro: 360deg; } }
+  .flyer img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(1.6rem - 3px); }
+  .flyer::after {   /* brillo que cruza */
+    content: ""; position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px);
+    background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%);
+    background-size: 250% 100%;
+    animation: brillo 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes brillo { 0%, 55% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+  @keyframes aparece { from { opacity: 0; transform: translateY(2rem) scale(.97); } }
+
+  /* Panel a la derecha */
+  .panel {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 1.7rem;
+    width: min(100%, 40rem);
+    justify-self: start;
+    text-align: center;
+    animation: aparece .9s .15s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .chip {
+    align-self: center;
+    font-size: .72rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--oro-2);
+    padding: .5rem 1rem; border-radius: 99px;
+    background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.35);
+  }
+  .lema {
+    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600;
+    font-size: 2.5rem; line-height: 1.12;
+    background: linear-gradient(120deg, var(--oro-2), var(--oro) 45%, var(--cian));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 1.2rem rgba(245,166,35,.35));
+  }
+  .etiqueta { font-size: .72rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--suave); margin-bottom: -.9rem; }
+  .datos { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
+  .datos span {
+    font-size: .85rem; font-weight: 600; padding: .5rem .95rem; border-radius: 99px;
+    background: var(--vidrio); border: 1px solid var(--borde); white-space: nowrap;
+  }
+  .btn .flecha { margin-left: auto; font-size: 1.3rem; opacity: .7; transition: transform .2s; }
+  .btn:hover .flecha { transform: translateX(.3rem); opacity: 1; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Cartel mínimo sobre la palabra PROM del flyer: "YA CASI LLEGA". El tamaño sigue al del flyer (--fw lo pone el script). */
+  .ya { position: absolute; left: 12.6%; top: 14.3%; z-index: 3; display: flex; align-items: center; gap: .8em; pointer-events: none;
+    font-size: calc(var(--fw, 320px) * .04); font-weight: 800; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+  .ya[hidden] { display: none; }
+  .ya-txt { color: transparent; background: linear-gradient(100deg, #ffe9ae 0%, #ffffff 22%, #f5a623 44%, #fff3c8 66%, #ffe9ae 100%); background-size: 280% 100%;
+    -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .35em rgba(245,166,35,.95)) drop-shadow(0 0 .9em rgba(245,166,35,.6));
+    animation: yaEntra 1.5s .8s cubic-bezier(.16,.84,.24,1) both, yaBrillo 5s 2.6s linear infinite; }
+  .ya-pto { position: relative; flex: none; width: .5em; height: .5em; border-radius: 50%; background: var(--oro-2); box-shadow: 0 0 .8em var(--oro); animation: yaAparece .6s .5s both; }
+  .ya-pto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--oro-2); animation: yaPulso 2.4s 1.4s ease-out infinite; }
+  .ya-txt { position: relative; padding-bottom: .38em; }
+  .ya-txt::after { content: ""; position: absolute; left: 0; right: .34em; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--oro-2), rgba(255,211,107,0)); transform-origin: left center; animation: yaLinea 1.4s 1.5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes yaLinea { from { transform: scaleX(0); } }
+  @keyframes yaEntra { from { opacity: 0; letter-spacing: 1.1em; filter: blur(6px) drop-shadow(0 0 0 transparent); } to { opacity: 1; } }
+  @keyframes yaBrillo { to { background-position: -180% 0; } }
+  @keyframes yaAparece { from { opacity: 0; transform: scale(0); } }
+  @keyframes yaPulso { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+
+  /* confeti: cae por toda la pantalla mientras falta para la fiesta (se dibuja en un lienzo, sin tocar nada) */
+  #confeti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  /* foco sobre el logo del flyer: halo que late y dos haces de luz que se cruzan en el logo */
+  .foco { position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px); overflow: hidden; pointer-events: none; mix-blend-mode: screen; z-index: 2; }
+  .foco::before { content: ""; position: absolute; left: 50%; top: 38%; width: 95%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255,232,170,.55), rgba(255,200,90,.2) 48%, transparent 74%); animation: focoLate 3.8s ease-in-out infinite; }
+  .foco i { position: absolute; top: -6%; width: 30%; height: 72%; transform-origin: 50% 0; filter: blur(7px); opacity: .55;
+    background: linear-gradient(180deg, rgba(255,244,214,.8), rgba(255,244,214,0) 92%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+  .foco i:nth-child(1) { left: 6%; transform: rotate(-30deg); animation: focoIzq 6.5s ease-in-out infinite alternate; }
+  .foco i:nth-child(2) { right: 6%; transform: rotate(30deg); animation: focoDer 7.5s ease-in-out infinite alternate; }
+  @keyframes focoLate { 0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+  @keyframes focoIzq { from { transform: rotate(-36deg); opacity: .35; } to { transform: rotate(-22deg); opacity: .75; } }
+  @keyframes focoDer { from { transform: rotate(36deg); opacity: .75; } to { transform: rotate(22deg); opacity: .35; } }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; }
+  .countdown div {
+    background: var(--vidrio); border: 1px solid var(--borde);
+    border-radius: 1.2rem; padding: 1.1rem 0 .9rem;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .countdown b {
+    display: block; font-size: 3.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1;
+    background: linear-gradient(180deg, #fff, var(--oro-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .countdown span { font-size: .72rem; color: var(--suave); text-transform: uppercase; letter-spacing: .14em; }
+  .mensaje-post { font-size: 1.1rem; font-weight: 600; }
+
+  .botones { display: flex; flex-direction: column; gap: 1rem; }
+  .btn {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 1.1rem;
+    padding: 1.3rem 1.5rem; border-radius: 1.3rem;
+    text-decoration: none; color: var(--texto); text-align: left;
+    background: var(--vidrio); border: 1px solid var(--borde);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover { transform: translateY(-3px); background: rgba(255,255,255,.11); box-shadow: 0 .8rem 2rem rgba(25,211,230,.18); }
+  .btn:active { transform: scale(.98); }
+  .btn.principal {
+    color: #1a1204; border: none;
+    background: linear-gradient(110deg, var(--oro), var(--oro-2) 50%, var(--oro));
+    background-size: 200% 100%;
+    animation: shimmer 4s linear infinite;
+    box-shadow: 0 .6rem 2.2rem rgba(245,166,35,.4);
+  }
+  .btn.principal:hover { box-shadow: 0 .9rem 2.8rem rgba(245,166,35,.6); }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .btn.registro {
+    border: none; color: #fff;
+    background: linear-gradient(110deg, #0aa7c2, var(--viol) 55%, #0aa7c2);
+    background-size: 200% 100%;
+    animation: shimmer 5s linear infinite;
+    box-shadow: 0 .6rem 2.2rem rgba(138,77,255,.45), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .btn.registro:hover { box-shadow: 0 .9rem 2.8rem rgba(138,77,255,.65), inset 0 1px 0 rgba(255,255,255,.3); }
+  .btn .icono { font-size: 2.3rem; line-height: 1; }
+  .btn strong { display: block; font-size: 1.3rem; font-weight: 700; }
+  .btn small { display: block; font-size: .9rem; opacity: .8; margin-top: .2rem; }
+
+  .staff {
+    align-self: center;
+    font-size: .9rem; color: var(--suave); text-decoration: none;
+    border-bottom: 1px dashed var(--suave); padding-bottom: 2px;
+    transition: color .2s;
+  }
+  .staff:hover { color: var(--cian); border-color: var(--cian); }
+  footer { font-size: .72rem; color: var(--suave); opacity: .7; }
+
+  /* ---------- Botones: acabado definido y táctil ---------- */
+  .botones { gap: 1.4rem; }
+  .btn {
+    --edge: rgba(0,0,0,.45);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow: 0 .35rem 0 var(--edge), 0 1rem 1.8rem rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, filter .18s ease;
+  }
+  .btn::after {   /* destello que cruza al pasar el dedo o el mouse */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%);
+    transform: translateX(-120%); transition: transform .6s ease;
+  }
+  .btn .icono { transition: transform .25s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 .2rem .3rem rgba(0,0,0,.35)); }
+  .btn:hover, .btn.principal:hover, .btn.registro:hover {
+    transform: translateY(-.25rem);
+    filter: brightness(1.1);
+    box-shadow: 0 .6rem 0 var(--edge), 0 1.4rem 2.4rem rgba(0,0,0,.4), 0 0 2.4rem var(--brillo, rgba(25,211,230,.35)), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .btn:hover::after { transform: translateX(120%); }
+  .btn:hover .icono { transform: scale(1.18) rotate(-6deg); }
+  .btn:active, .btn.principal:active, .btn.registro:active {
+    transform: translateY(.3rem) scale(.985);
+    filter: brightness(.95);
+    box-shadow: 0 .05rem 0 var(--edge), 0 .3rem .8rem rgba(0,0,0,.35), inset 0 .15rem .5rem rgba(0,0,0,.25);
+  }
+  .btn:focus-visible { outline: 3px solid var(--cian); outline-offset: 4px; }
+  .btn.principal { --edge: #a86a0c; --brillo: rgba(245,166,35,.55); }
+  .btn.registro  { --edge: #4a24a8; --brillo: rgba(138,77,255,.6); }
+  .btn:not(.principal):not(.registro) { --edge: rgba(0,0,0,.55); background: rgba(255,255,255,.1); }
+  .btn[hidden] { display: none; }
+
+  /* Botón de registro como protagonista: más grande, con pulso de luz */
+  .btn.registro { padding: 1.7rem 1.8rem; border-radius: 1.5rem; gap: 1.3rem; }
+  .btn.registro .icono { font-size: 2.8rem; }
+  .btn.registro strong { font-size: 1.5rem; letter-spacing: .01em; }
+  .btn.registro small { font-size: .98rem; opacity: .92; }
+  .btn.registro .flecha { font-size: 1.8rem; opacity: 1; }
+  .btn.registro::before {   /* halo que respira alrededor del botón */
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 0 rgba(138,77,255,.55);
+    animation: latido 2.4s ease-out infinite;
+  }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(138,77,255,.55); } 70%, 100% { box-shadow: 0 0 0 1.1rem rgba(138,77,255,0); } }
+
+  /* ---------- Fiesta o simulacro en curso (lo activa el staff desde el panel) ---------- */
+  .en-vivo {
+    position: fixed; z-index: 5; top: max(.8rem, env(safe-area-inset-top)); right: max(.8rem, env(safe-area-inset-right));
+    display: inline-flex; align-items: center; gap: .55rem;
+    font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    padding: .55rem 1rem; border-radius: 99px; color: #fff;
+    background: linear-gradient(110deg, #ff3d7f, var(--viol));
+    box-shadow: 0 .4rem 1.6rem rgba(255,61,127,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    animation: aparece .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .en-vivo.sim { background: rgba(138,77,255,.25); border: 1px dashed rgba(200,170,255,.8); color: #e4d6ff; box-shadow: none; }
+  .en-vivo i, .vivo .punto { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.7); animation: punto 1.4s ease-out infinite; flex: none; }
+  @keyframes punto { 70%, 100% { box-shadow: 0 0 0 .55rem rgba(255,255,255,0); } }
+  .en-vivo[hidden], .vivo[hidden], .countdown[hidden], .mensaje-post[hidden], .etiqueta[hidden] { display: none; }
+  .vivo {
+    display: flex; align-items: center; justify-content: center; gap: .8rem;
+    padding: 1.15rem 1.3rem; border-radius: 1.3rem; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.2rem;
+    background: linear-gradient(110deg, #ff3d7f, var(--viol) 55%, #ff3d7f); background-size: 200% 100%; animation: shimmer 4s linear infinite;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 .35rem 0 #6b1d6e, 0 1rem 2rem rgba(255,61,127,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    transition: transform .18s, filter .18s;
+  }
+  .vivo:hover { transform: translateY(-.2rem); filter: brightness(1.1); }
+  .vivo:active { transform: translateY(.3rem); }
+  .vivo small { display: block; font-size: .78rem; font-weight: 600; opacity: .85; }
+  .vivo.sim { background: rgba(138,77,255,.22); border: 1px dashed rgba(200,170,255,.8); box-shadow: 0 .35rem 0 rgba(0,0,0,.45); animation: none; font-size: 1rem; }
+  .vivo.sim .punto { background: #d8c6ff; }
+
+  /* ---------- Canción del día y playlist del grupo ---------- */
+  .cancion {
+    display: flex; align-items: center; gap: .85rem; width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--texto);
+    padding: .6rem .7rem .6rem .6rem; border-radius: 1.2rem;
+    background: linear-gradient(110deg, rgba(30,215,96,.16), rgba(255,255,255,.06) 55%);
+    border: 1px solid rgba(30,215,96,.45);
+    box-shadow: 0 .3rem 0 rgba(0,0,0,.45), 0 .8rem 1.8rem rgba(30,215,96,.12), inset 0 1px 0 rgba(255,255,255,.18);
+    transition: transform .18s, filter .18s; -webkit-tap-highlight-color: transparent;
+    animation: aparece .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cancion:hover { transform: translateY(-.15rem); filter: brightness(1.08); }
+  .cancion:active { transform: translateY(.2rem); }
+  .cancion:focus-visible { outline: 3px solid var(--cian); outline-offset: 3px; }
+  .cancion[hidden] { display: none; }
+  .cancion.nodisp { cursor: default; background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.18); box-shadow: 0 .3rem 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1); }
+  .cancion.nodisp:hover, .cancion.nodisp:active { transform: none; filter: none; }
+  .cancion.nodisp img { filter: grayscale(.8) brightness(.7); }
+  .cancion.nodisp .cdd-txt small { color: var(--suave); }
+  .cancion.nodisp .cdd-play { background: rgba(255,255,255,.12); color: #fff; box-shadow: none; padding-left: 0; font-size: .85rem; }
+  .cancion img { width: 3.2rem; height: 3.2rem; flex: none; border-radius: .7rem; object-fit: cover; background: #10173a; box-shadow: 0 .3rem .8rem rgba(0,0,0,.4); }
+  .cdd-txt { flex: 1; min-width: 0; }
+  .cdd-txt small { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #5ff09a; }
+  .cdd-txt b, .cdd-txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cdd-txt b { font-size: 1rem; margin-top: .1rem; }
+  .cdd-txt span { font-size: .82rem; color: var(--suave); }
+  .cdd-play { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; background: #1ed760; color: #06210f; font-size: .95rem; padding-left: .15rem; box-shadow: 0 .3rem .9rem rgba(30,215,96,.45); }
+  .musica { position: fixed; inset: 0; z-index: 11; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(4,6,18,.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .musica[hidden] { display: none; }
+  .musica-caja { position: relative; width: min(100%, 30rem); max-height: 92dvh; overflow-y: auto; border-radius: 1.6rem; padding: 1.4rem 1.2rem 1.2rem; background: linear-gradient(165deg, #142048, #0a0e24); border: 1px solid rgba(30,215,96,.4); box-shadow: 0 2rem 4rem rgba(0,0,0,.6); animation: aparece .35s cubic-bezier(.2,.9,.3,1) both; }
+  .mus-x { position: absolute; top: .8rem; right: .8rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--borde); background: rgba(255,255,255,.08); color: #fff; font-size: 1.3rem; cursor: pointer; }
+  .mus-eti { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #5ff09a; }
+  .musica h2 { font-size: 1.4rem; margin: .2rem 2.6rem .9rem 0; }
+  .musica h3 { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--oro-2); margin: 1.1rem 0 .6rem; }
+  .musica iframe { display: block; width: 100%; border: 0; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .mus-botones { display: grid; gap: .6rem; margin-top: 1rem; }
+  .mus-botones a { display: block; text-align: center; text-decoration: none; font-weight: 800; border-radius: 99px; padding: .85rem 1rem; }
+  .mus-spotify { background: #1ed760; color: #06210f; }
+  .mus-portal { color: #fff; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); }
+  .mus-nota { font-size: .76rem; color: var(--suave); text-align: center; margin-top: .7rem; line-height: 1.4; }
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+    .musica { align-items: flex-end; padding: 0; }
+    .musica-caja { border-radius: 1.6rem 1.6rem 0 0; padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); }
+    .cancion { padding: .45rem .55rem .45rem .45rem; gap: .7rem; border-radius: 1rem; }
+    .cancion img { width: 2.6rem; height: 2.6rem; }
+    .cdd-play { width: 2.1rem; height: 2.1rem; }
+    .cdd-txt b { font-size: .92rem; }
+    .cdd-txt span { font-size: .74rem; }
+  }
+
+  /* ---------- Historia de la playlist (estilo Instagram) ---------- */
+  .aro { flex: none; padding: 2px; border-radius: .85rem; line-height: 0; background: conic-gradient(from 200deg, #f9ce34, #ee2a7b, #6228d7, #1ed760, #f9ce34); }
+  .aro img { border: 2px solid #0b1030; }
+  .cancion.nodisp .aro { background: rgba(255,255,255,.2); }
+  .historia { position: fixed; inset: 0; z-index: 12; background: #000; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .historia[hidden] { display: none; }
+  .h-marco { position: relative; overflow: hidden; height: 100dvh; width: min(100vw, calc(100dvh * 9 / 16)); background: #0b0f26; color: #fff; }
+  @media (min-width: 861px) and (min-aspect-ratio: 1/1) { .h-marco { height: 94dvh; width: calc(94dvh * 9 / 16); border-radius: 1.4rem; box-shadow: 0 0 5rem rgba(138,77,255,.35); } }
+  .h-fondo, .h-fondo .capa { position: absolute; inset: 0; }
+  .h-fondo .capa { background: center / cover no-repeat; filter: blur(38px) saturate(1.5) brightness(.6); transform: scale(1.35); opacity: 0; transition: opacity .8s ease; }
+  .h-fondo .capa.on { opacity: 1; }
+  .h-fondo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,.7)); }
+  .h-barras { position: absolute; z-index: 3; top: max(.6rem, env(safe-area-inset-top)); left: .6rem; right: .6rem; display: flex; gap: 3px; }
+  .h-barras i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden; }
+  .h-barras i b { display: block; height: 100%; width: 0; background: #fff; }
+  .h-cab { position: absolute; z-index: 3; top: calc(max(.6rem, env(safe-area-inset-top)) + .75rem); left: .8rem; right: .5rem; display: flex; align-items: center; gap: .6rem; }
+  .h-cab img { width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.85); }
+  .h-cab div { flex: 1; min-width: 0; line-height: 1.2; }
+  .h-cab b { display: block; font-size: .9rem; }
+  .h-cab small { display: block; font-size: .72rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-cab button { flex: none; width: 2.5rem; height: 2.5rem; border: none; background: none; color: #fff; font-size: 1.25rem; cursor: pointer; border-radius: 50%; }
+  .h-cab button:focus-visible, .h-pie a:focus-visible, .h-pie button:focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+  .h-tocar { position: absolute; z-index: 2; inset: 0; cursor: pointer; }
+  .h-escena { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5.5rem 1.6rem 7rem; text-align: center; pointer-events: none; }
+  .h-eti { font-size: .7rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #ffd36b; margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .h-tapa { width: min(72vw, 40dvh, 19rem); aspect-ratio: 1; border-radius: 1.1rem; object-fit: cover; box-shadow: 0 1.6rem 3.4rem rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.12); animation: hEntra .7s cubic-bezier(.2,.9,.3,1.15) both, hZoom 9s ease-out .7s both; }
+  @keyframes hEntra { from { opacity: 0; transform: translateY(2.2rem) scale(.82) rotate(-4deg); } }
+  @keyframes hZoom { to { transform: scale(1.06); } }
+  .h-titulo { font-size: clamp(1.4rem, 3.4dvh, 2rem); font-weight: 800; line-height: 1.15; margin-top: 1.4rem; text-shadow: 0 3px 14px rgba(0,0,0,.55); overflow-wrap: anywhere; animation: hSube .6s .15s both; }
+  .h-artista { font-size: 1rem; opacity: .85; margin-top: .35rem; animation: hSube .6s .25s both; }
+  @keyframes hSube { from { opacity: 0; transform: translateY(1rem); } }
+  .h-eq { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 1.6rem; margin-top: 1.1rem; }
+  .h-eq i { width: 5px; height: 100%; border-radius: 3px; background: #1ed760; transform-origin: bottom; animation: hEq .9s ease-in-out infinite alternate; }
+  .h-eq i:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; } .h-eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.6s; }
+  .h-eq i:nth-child(4) { animation-duration: .8s; animation-delay: -.2s; } .h-eq i:nth-child(5) { animation-duration: 1s; animation-delay: -.5s; }
+  @keyframes hEq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+  .historia.quieto .h-eq i { animation-play-state: paused; }
+  .historia.quieto .h-tapa { animation-play-state: paused; }
+  .h-vinilo { position: relative; width: min(64vw, 36dvh, 17rem); aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 2px, #1c1c1c 2px 4px); box-shadow: 0 1.6rem 3.4rem rgba(0,0,0,.7); animation: hGira 6s linear infinite, hEntra .8s both; display: grid; place-items: center; }
+  .h-vinilo img { width: 44%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid #000; }
+  @keyframes hGira { to { transform: rotate(360deg); } }
+  .historia.quieto .h-vinilo { animation-play-state: paused; }
+  .h-grande { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(2.4rem, 7dvh, 3.6rem); line-height: 1; margin-top: 1.4rem; background: linear-gradient(120deg, #ffd36b, #f5a623 45%, #19d3e6); -webkit-background-clip: text; background-clip: text; color: transparent; animation: hSube .7s .2s both; }
+  .h-texto { font-size: 1rem; opacity: .9; margin-top: .6rem; line-height: 1.45; animation: hSube .7s .3s both; }
+  .h-pie { position: absolute; z-index: 3; left: 1rem; right: 1rem; bottom: max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: .6rem; }
+  .h-pie a, .h-pie button { display: flex; align-items: center; justify-content: center; gap: .5rem; font: inherit; font-weight: 800; font-size: .95rem; text-decoration: none; border-radius: 99px; padding: .85rem 1rem; cursor: pointer; border: none; }
+  .h-pie .verde { background: #1ed760; color: #06210f; }
+  .h-pie .vidrio { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .h-pie .oro { background: linear-gradient(110deg, #f5a623, #ffd36b); color: #1a1204; }
+  .h-pie small { text-align: center; font-size: .7rem; opacity: .7; }
+  .h-pausa { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 4.5rem; height: 4.5rem; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 1.6rem; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .historia.quieto .h-pausa { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .h-tapa, .h-vinilo, .h-titulo, .h-artista, .h-grande, .h-texto { animation: none !important; } }
+
+  /* ---------- Aviso "en construcción" ---------- */
+  .aviso {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1.5rem;
+    background: rgba(4,6,18,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
+  }
+  .aviso.abierto { opacity: 1; visibility: visible; }
+  .aviso-caja {
+    width: min(100%, 24rem); text-align: center; padding: 2rem 1.6rem 1.6rem; border-radius: 1.6rem;
+    background: linear-gradient(160deg, rgba(30,36,72,.96), rgba(10,14,36,.98));
+    border: 1px solid rgba(245,166,35,.45);
+    box-shadow: 0 0 3rem rgba(245,166,35,.25), 0 2rem 4rem rgba(0,0,0,.5);
+    transform: translateY(1.2rem) scale(.94); transition: transform .3s cubic-bezier(.2,.9,.3,1.3);
+  }
+  .aviso.abierto .aviso-caja { transform: none; }
+  .aviso-caja .ico { font-size: 3rem; display: block; margin-bottom: .6rem; animation: balanceo 1.6s ease-in-out infinite; }
+  @keyframes balanceo { 50% { transform: rotate(-10deg) scale(1.08); } }
+  .aviso-caja h2 { font-size: 1.4rem; margin-bottom: .5rem; background: linear-gradient(120deg, var(--oro-2), var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .aviso-caja p { color: var(--suave); font-size: 1rem; line-height: 1.45; margin-bottom: 1.4rem; }
+  .aviso-caja button {
+    cursor: pointer; font: inherit; font-weight: 700; color: #1a1204; border: none; border-radius: 99px; padding: .8rem 2.2rem;
+    background: linear-gradient(110deg, var(--oro), var(--oro-2)); box-shadow: 0 .25rem 0 #a86a0c;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .aviso-caja button:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 #a86a0c; }
+
+  /* ---------- Móvil / pantallas verticales ---------- */
+  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+    html { font-size: clamp(12px, min(2.15vh, 3.6vw), 17px); }
+    body { padding: max(.9rem, env(safe-area-inset-top)) 1.1rem max(.9rem, env(safe-area-inset-bottom)); }
+    .escena {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 1.1rem;
+      justify-items: center;
+    }
+    .flyer-cell { width: 100%; max-height: none; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }
+    .panel { gap: .9rem; width: 100%; max-width: 30rem; }
+    .chip, .datos, .etiqueta, .btn .flecha { display: none; }
+    .panel { justify-self: center; }
+    .lema { font-size: 1.5rem; }
+    .countdown { gap: .5rem; }
+    .countdown div { padding: .55rem 0 .45rem; border-radius: .85rem; }
+    .countdown b { font-size: 1.7rem; }
+    .countdown span { font-size: .6rem; }
+    .botones { flex-direction: row; flex-wrap: wrap; gap: .9rem .7rem; }
+    .btn.registro { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 1rem 1.1rem; gap: .9rem; }
+    .btn.registro .icono { font-size: 2.1rem; }
+    .btn.registro strong { font-size: 1.1rem; }
+    .btn.registro small { font-size: .8rem; }
+    .btn { flex: 1; flex-direction: column; align-items: flex-start; gap: .35rem; padding: .8rem .9rem; border-radius: 1rem; }
+    .btn .icono { font-size: 1.6rem; }
+    .btn strong { font-size: .95rem; }
+    .btn small { font-size: .7rem; }
+    footer { display: none; }
+    .vivo { padding: .9rem 1rem; font-size: 1.05rem; }
+    .vivo.sim { font-size: .9rem; padding: .7rem .9rem; }
+    .en-vivo { font-size: .68rem; padding: .45rem .8rem; }
+  }
+  @media (max-height: 640px) and (max-width: 860px) { .lema { display: none; } }
+  /* Pantallas anchas pero bajas: compactar para que siga sin scroll */
+  @media (min-width: 861px) and (min-aspect-ratio: 1/1) {
+    .panel { gap: 1.1rem; }
+    .lema { font-size: 2rem; }
+    .countdown b { font-size: 2.4rem; }
+    .countdown div { padding: .7rem 0 .55rem; }
+    .btn { padding: .85rem 1.2rem; }
+    .btn .icono { font-size: 1.8rem; }
+    .btn strong { font-size: 1.1rem; }
+    .botones { gap: 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  .botones [hidden] { display: none !important; }
+  /* Panel de alumnos: ocupa todo el ancho, en una fila, bajo el portal de apoderados */
+  .botones #link-alumnos { flex: 1 1 100%; flex-direction: row; align-items: center; gap: .9rem; }
+  .botones #link-alumnos .flecha, .botones #link-portal .flecha { display: inline; margin-left: auto; }
+  /* Auspiciadores: medallones dorados en una cinta que gira sin fin */
+  .ausp { margin:1.1rem 0 .2rem; width:100%; min-width:0; }
+  .ausp-tit { display:flex; align-items:center; gap:.8rem; justify-content:center; font-size:.72rem; font-weight:800; letter-spacing:.34em; text-transform:uppercase; color:var(--oro-2); }
+  .ausp-tit::before, .ausp-tit::after { content:""; height:1px; flex:1; max-width:5rem; background:linear-gradient(90deg, transparent, var(--oro-2)); }
+  .ausp-tit::after { transform:scaleX(-1); }
+  .ausp-cinta { overflow:hidden; padding:.8rem 0; -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ausp-tren { display:flex; width:max-content; animation:ausp-gira 18s linear infinite; will-change:transform; }
+  .ausp-grupo { display:flex; gap:1rem; padding-right:1rem; }
+  .med { display:block; width:5.8rem; height:5.8rem; animation:ausp-flota 4.5s ease-in-out infinite; animation-delay:calc(var(--i) * -.9s); }
+  .med > span { display:block; width:100%; height:100%; }
+  .med img { width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.55)) drop-shadow(0 0 .5rem rgba(255,211,107,.35)); }
+  .med img.sp-aro { border-radius:50%; box-shadow:0 0 0 2px #e9bd5c, 0 0 1rem rgba(255,211,107,.4); }
+  @media (prefers-reduced-motion: reduce) { .ausp-tren { animation:ausp-gira 30s linear infinite !important; animation-duration:30s !important; animation-iteration-count:infinite !important; } .med { animation:none; } }
+  @keyframes ausp-gira { to { transform:translateX(-50%); } }
+  @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
+  /* Panel de alumnos: mismo tamaño y protagonismo que el de apoderados, en tono cálido */
+  .btn.registro#link-alumnos, .btn.registro#link-alumnos:hover, .btn.registro#link-alumnos:active { background:linear-gradient(135deg, #d9368b, #f0872b); --edge:#8f2456; --brillo:rgba(230,64,143,.6); }
+  /* Celular en vertical: TODO en una pantalla; lo de abajo va compacto para que el afiche sea lo más grande posible */
+  @media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+    body { padding: max(.45rem, env(safe-area-inset-top)) .6rem max(.4rem, env(safe-area-inset-bottom)); }
+    .escena { gap: .5rem; height: 100%; }
+    .panel { gap: .45rem; min-width: 0; }
+    .countdown { gap: .4rem; margin: 0; }
+    .countdown div { padding: .25rem 0 .2rem; border-radius: .7rem; }
+    .countdown b { font-size: 1.35rem; line-height: 1.15; }
+    .countdown span { font-size: .55rem; }
+    .cancion { padding-top: .3rem; padding-bottom: .3rem; margin: 0; min-height: 0; }
+    .cancion .aro { width: 2.5rem; height: 2.5rem; flex: none; }
+    .cancion .cdd-play { width: 2.3rem; height: 2.3rem; flex: none; }
+    .botones { flex-direction: row; flex-wrap: nowrap; gap: .5rem; }
+    .botones .btn.registro, .botones #link-portal, .botones #link-alumnos { flex: 1 1 0; min-width: 0; flex-direction: row; justify-content: center; align-items: center; gap: .5rem; padding: .7rem .55rem; border-radius: 1rem; }
+    .botones .btn.registro .icono { font-size: 1.7rem; }
+    .botones .btn.registro strong { font-size: .95rem; line-height: 1.15; }
+    .botones .btn small, .botones .btn .flecha, .botones #link-portal .flecha, .botones #link-alumnos .flecha { display: none; }
+    .ausp { margin: 0; }
+    .ausp-tit { font-size: .55rem; }
+    .ausp-cinta { padding: .3rem 0 .2rem; }
+    .ausp .med { width: 3.7rem; height: 3.7rem; }
+    .staff { margin: 0; font-size: .75rem; padding-top: 0; padding-bottom: 0; }
+    #footer:empty { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="en-vivo" id="en-vivo" role="status" hidden><i></i><span id="en-vivo-txt"></span></div>
+<div class="estrellas" aria-hidden="true"></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<div class="escena">
+  <div class="flyer-cell">
+    <div class="flyer">
+      <img src="flyer.jpg" alt="Flyer Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
+      <span class="foco" aria-hidden="true"><i></i><i></i></span>
+      <div class="ya" id="ya" hidden><i class="ya-pto"></i><span class="ya-txt" id="ya-txt">Ya casi llega</span></div>
+    </div>
+  </div>
+
+  <main class="panel">
+    <span class="chip">Inicio de la Generación 2030</span>
+    <h1 class="sr-only" id="titulo"></h1>
+    <p class="sr-only" id="colegio"></p>
+
+    <div class="datos"><span>📅 16 de diciembre</span><span>🕗 20:00 hrs</span><span>📍 Patio 511, Reñaca</span></div>
+    <p class="etiqueta" id="etiqueta">Faltan para la fiesta</p>
+    <div class="countdown" id="countdown" hidden>
+      <div><b id="d">0</b><span>días</span></div>
+      <div><b id="h">0</b><span>horas</span></div>
+      <div><b id="m">0</b><span>min</span></div>
+      <div><b id="s">0</b><span>seg</span></div>
+    </div>
+    <p class="mensaje-post" id="mensaje-post" hidden></p>
+    <a class="vivo" id="link-vivo" href="asistencia.html" hidden><span class="punto"></span><span><span id="vivo-txt">Ver asistencia en tiempo real</span><small id="vivo-sub"></small></span></a>
+
+    <button class="cancion nodisp" id="cancion" type="button" disabled aria-haspopup="dialog">
+      <span class="aro"><img id="cdd-img" src="flyer.jpg" alt=""></span>
+      <span class="cdd-txt"><small>🎵 Canción del día</small><b id="cdd-t">Buscando la canción de hoy…</b><span id="cdd-a"></span></span>
+      <span class="cdd-play" id="cdd-play" aria-hidden="true">♪</span>
+    </button>
+
+    <div class="botones">
+      <a class="btn registro" id="link-portal" target="_blank" rel="noopener">
+        <span class="icono">👨‍👩‍👧</span>
+        <span><strong>Portal de apoderados</strong><small>Retiro autorizado, foto y recuerdos</small></span>
+        <span class="flecha">→</span>
+      </a>
+      <a class="btn registro" id="link-alumnos" href="alumnos.html" hidden>
+        <span class="icono">📸</span>
+        <span><strong>Panel de alumnos</strong><small>Sube fotos y etiqueta a tus amigos</small></span>
+        <span class="flecha">→</span>
+      </a>
+      <!-- Ocultos por ahora (solo funciona el registro). Para mostrarlos: quitar "hidden" y poner los links en PROMO. -->
+      <a class="btn principal" id="link-subir" target="_blank" rel="noopener" hidden>
+        <span class="icono">📸</span>
+        <span><strong>Subir fotos y videos</strong><small>Comparte lo que grabaste</small></span>
+        <span class="flecha">→</span>
+      </a>
+      <a class="btn" id="link-ver" target="_blank" rel="noopener" hidden>
+        <span class="icono">🖼️</span>
+        <span><strong>Ver el álbum</strong><small>Todas las fotos de la promo</small></span>
+        <span class="flecha">→</span>
+      </a>
+    </div>
+
+    <section class="ausp" aria-label="Auspiciadores">
+      <p class="ausp-tit">Auspiciadores</p>
+      <div class="ausp-cinta"><div class="ausp-tren"><div class="ausp-grupo"><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="Pure Spa · Head Spa Japonés"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span></span><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></span></div><div class="ausp-grupo copia" aria-hidden="true"><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="" aria-hidden="true"></span></span></div></div></div>
+    </section>
+
+    <a class="staff" id="link-staff" target="_blank" rel="noopener">🎟️ Acceso de staff</a>
+    <footer id="footer"></footer>
+  </main>
+</div>
+
+<div class="musica" id="musica" role="dialog" aria-modal="true" aria-labelledby="mus-tit" hidden>
+  <div class="musica-caja">
+    <button class="mus-x" id="mus-cerrar" type="button" aria-label="Cerrar">×</button>
+    <p class="mus-eti">La banda sonora de la G'30</p>
+    <h2 id="mus-tit">Canción del día</h2>
+    <div id="mus-track"></div>
+    <h3 id="mus-lista-tit">La playlist del grupo</h3>
+    <div id="mus-lista"></div>
+    <div class="mus-botones">
+      <a class="mus-spotify" id="mus-abrir" target="_blank" rel="noopener">Abrir la playlist en Spotify</a>
+      <a class="mus-portal" href="apoderados.html">🙋 Pide o dedica una canción en el Portal de apoderados →</a>
+    </div>
+    <p class="mus-nota">Sin sesión de Spotify se escuchan 30 segundos de cada canción. Cada día hay una canción nueva hasta la fiesta.</p>
+  </div>
+</div>
+
+<div class="historia" id="historia" role="dialog" aria-modal="true" aria-label="Historia de la playlist del grupo" hidden>
+  <div class="h-marco" id="h-marco">
+    <div class="h-fondo" id="h-fondo"></div>
+    <div class="h-barras" id="h-barras" aria-hidden="true"></div>
+    <div class="h-cab">
+      <img id="h-avatar" src="flyer.jpg" alt="">
+      <div><b>Prom Party G'30</b><small id="h-sub">La banda sonora</small></div>
+      <button type="button" id="h-sonido" aria-label="Silenciar">🔊</button>
+      <button type="button" id="h-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="h-tocar" id="h-tocar" aria-hidden="true"></div>
+    <div class="h-escena" id="h-escena" aria-live="polite"></div>
+    <div class="h-pausa" aria-hidden="true">❚❚</div>
+    <div class="h-pie" id="h-pie"></div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
+  <div class="aviso-caja">
+    <span class="ico">🚧</span>
+    <h2 id="aviso-titulo">Sección en construcción</h2>
+    <p>Estamos preparando esto para ti. Muy pronto estará disponible aquí.</p>
+    <button type="button" id="aviso-cerrar">Entendido</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* ============================================================
+   EDITA AQUÍ LOS DATOS DE LA PROMO
+   ============================================================ */
+const PROMO = {
+  colegio:    "The Mackay School & St Margaret's",
+  titulo:     "Prom Party G'30",
+  lema:       "La primera fiesta de la Generación 2030",
+  fechaFiesta: "2026-12-16T20:00:00-03:00",   // 16 de diciembre 2026, 20:00 hrs (hora Chile)
+  linkPortal: "apoderados.html",                        // portal de apoderados (el registro quedó en el panel de staff → Más)
+  linkSubir:  "https://photos.app.goo.gl/REEMPLAZAR",  // álbum compartido de Google Fotos (con colaboración)
+  linkVer:    "https://photos.app.goo.gl/REEMPLAZAR",  // puede ser el mismo link del álbum
+  linkStaff:  "escaner.html",                          // escáner de puerta (staff, con PIN)
+};
+/* ============================================================ */
+
+/* Al escanear una pulsera se llega con "#token": se quita de la barra para que no quede visible. */
+if (location.hash.length > 1) history.replaceState(null, "", location.pathname + location.search);
+
+document.getElementById("colegio").textContent = PROMO.colegio;
+document.getElementById("titulo").textContent = PROMO.titulo;
+document.getElementById("link-portal").href = PROMO.linkPortal;
+document.getElementById("link-subir").href = PROMO.linkSubir;
+document.getElementById("link-ver").href = PROMO.linkVer;
+document.getElementById("link-staff").href = PROMO.linkStaff;
+document.querySelectorAll("a.btn, a.staff").forEach(a => { if (!/^https?:/.test(a.getAttribute("href"))) a.removeAttribute("target"); });
+document.getElementById("footer").textContent = PROMO.colegio + " · " + PROMO.titulo;
+
+/* Mientras un link siga siendo REEMPLAZAR, el botón muestra el aviso "en construcción".
+   Al poner el link real en PROMO, el botón funciona solo. */
+const aviso = document.getElementById("aviso");
+const cerrarAviso = () => aviso.classList.remove("abierto");
+document.querySelectorAll("a.btn, a.staff").forEach(a => {
+  a.addEventListener("click", e => {
+    if (a.href.includes("REEMPLAZAR")) {
+      e.preventDefault();
+      aviso.classList.add("abierto");
+      document.getElementById("aviso-cerrar").focus();
+    }
+  });
+});
+document.getElementById("aviso-cerrar").addEventListener("click", cerrarAviso);
+aviso.addEventListener("click", e => { if (e.target === aviso) cerrarAviso(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAviso(); });
+
+const FIESTA_FIJA = new Date(PROMO.fechaFiesta).getTime();
+let fiesta = FIESTA_FIJA;   // si el servidor (v17+) manda "inicio", se usa ese
+let desfase = 0, mejorRtt = Infinity;   // ms: hora del servidor − hora de este teléfono (de la consulta más rápida)
+const ahora = () => Date.now() + desfase;
+const cd = document.getElementById("countdown");
+const post = document.getElementById("mensaje-post");
+
+let modoEvento = "";   // "" | "fiesta" | "simulacro": lo activa el staff y lo informa el servidor
+let ultimoDiff = null, activando = false;   // al llegar a cero se consulta el evento UNA vez más (con retraso al azar)
+
+/* ---------- Confeti: cae despacio por toda la pantalla mientras falta para la fiesta ---------- */
+const confeti = { cv: document.getElementById("confeti"), piezas: [], raf: 0, antes: 0, w: 0, h: 0, dpr: 1 };
+const SIN_MOVIMIENTO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COLORES_CONFETI = ["#f5a623", "#ffd36b", "#fff3c8", "#19d3e6", "#8a4dff", "#ff5fa2", "#ffffff"];
+function medirConfeti() {
+  const c = confeti; c.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.w = window.innerWidth; c.h = window.innerHeight;
+  c.cv.width = Math.round(c.w * c.dpr); c.cv.height = Math.round(c.h * c.dpr);
+  const n = Math.max(28, Math.min(100, Math.round(c.w / 9)));
+  while (c.piezas.length < n) c.piezas.push(piezaConfeti(true));
+  c.piezas.length = n;
+}
+function piezaConfeti(inicial) {
+  const c = confeti, forma = Math.random();
+  return { x: Math.random() * c.w, y: inicial ? Math.random() * c.h : -20 - Math.random() * 60, w: 5 + Math.random() * 7, h: 3 + Math.random() * 4,
+    vy: 38 + Math.random() * 55, bal: 8 + Math.random() * 22, fase: Math.random() * 6.28, velBal: .6 + Math.random() * 1.2, rot: Math.random() * 6.28, velRot: (Math.random() - .5) * 5,
+    col: COLORES_CONFETI[Math.floor(Math.random() * COLORES_CONFETI.length)], redondo: forma < .18, alfa: .55 + Math.random() * .4 };
+}
+function cuadroConfeti(ms) {
+  const c = confeti; c.raf = requestAnimationFrame(cuadroConfeti);
+  const dt = Math.min(Math.max(0, ms - (c.antes || ms)) / 1000, .05); c.antes = ms;
+  const g = c.cv.getContext("2d"); g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.clearRect(0, 0, c.w, c.h);
+  c.piezas.forEach((p, i) => {
+    p.y += p.vy * dt; p.fase += p.velBal * dt; p.rot += p.velRot * dt;
+    const x = p.x + Math.sin(p.fase) * p.bal;
+    if (p.y > c.h + 20) c.piezas[i] = Object.assign(piezaConfeti(false), { y: -12 });
+    g.save(); g.globalAlpha = p.alfa; g.translate(x, p.y); g.rotate(p.rot); g.fillStyle = p.col;
+    if (p.redondo) { g.beginPath(); g.arc(0, 0, p.h * .8, 0, 6.2832); g.fill(); }
+    else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.fase * 1.7)) + .6);   // el ancho "gira" como papel real
+    g.restore();
+  });
+}
+function confetiOn(on) {
+  const c = confeti;
+  if (on && !c.raf && !SIN_MOVIMIENTO) { medirConfeti(); c.antes = 0; c.raf = requestAnimationFrame(cuadroConfeti); }
+  else if (!on && c.raf) { cancelAnimationFrame(c.raf); c.raf = 0; c.cv.getContext("2d").clearRect(0, 0, c.cv.width, c.cv.height); }
+}
+window.addEventListener("resize", () => { if (confeti.raf) medirConfeti(); });
+
+/* Cartel "ya casi llega" sobre la palabra PROM del flyer: el texto cambia según los días que faltan (calendario de Chile). Se oculta cuando la fiesta empieza. */
+const ya = document.getElementById("ya"), flyerEl = document.querySelector(".flyer");
+let yaTxt = "";
+function medirFlyer() { document.documentElement.style.setProperty("--fw", flyerEl.clientWidth + "px"); }
+if (window.ResizeObserver) new ResizeObserver(medirFlyer).observe(flyerEl); else window.addEventListener("resize", medirFlyer);
+medirFlyer();
+function pintarGala(diff) {
+  if (modoEvento === "fiesta" || diff <= 0) { ya.hidden = true; confetiOn(false); return; }
+  confetiOn(true);
+  const fechaChile = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date(ms));
+  const [a, b] = [fechaChile(fiesta), fechaChile(ahora())].map(s => Date.UTC(...s.split("-").map((n, i) => i === 1 ? n - 1 : +n)));
+  const dias = Math.round((a - b) / 864e5);
+  const txt = dias <= 0 ? "Hoy es" : dias === 1 ? "Mañana es" : dias <= 10 ? "Ya casi llega" : "Se acerca";
+  if (txt !== yaTxt) { yaTxt = txt; document.getElementById("ya-txt").textContent = txt; }
+  ya.hidden = false;
+}
+function tick() {
+  if (isNaN(fiesta)) return;
+  const diff = fiesta - ahora();
+  const antes = ultimoDiff; ultimoDiff = diff;
+  pintarGala(diff);
+  document.getElementById("etiqueta").hidden = modoEvento === "fiesta" || diff <= 0;
+  if (modoEvento === "fiesta") { cd.hidden = true; post.hidden = true; return; }   // en la fiesta real el contador da paso a la asistencia
+  if (diff <= 0) {
+    cd.hidden = true;
+    post.hidden = false;
+    const horasDesde = -diff / 36e5;
+    if (horasDesde >= 10) { post.textContent = "💜 Gracias por esa noche. Sube tus fotos y revívela."; return; }
+    post.textContent = "⏳ Activando la fiesta…";   // el servidor la inicia solo a las 20:00; se espera a que lo confirme
+    if (!activando && antes !== null && antes > 0) {   // el contador llegó a cero con la página abierta
+      activando = true;
+      setTimeout(consultarEvento, Math.random() * 5000);   // 0-5 s al azar: que no consulten todos los teléfonos al mismo segundo
+    }
+    return;
+  }
+  cd.hidden = false;
+  post.hidden = true;
+  document.getElementById("d").textContent = Math.floor(diff / 864e5);
+  document.getElementById("h").textContent = Math.floor(diff / 36e5) % 24;
+  document.getElementById("m").textContent = Math.floor(diff / 6e4) % 60;
+  document.getElementById("s").textContent = Math.floor(diff / 1e3) % 60;
+}
+tick();
+setInterval(tick, 1000);
+
+/* Fiesta o simulacro en curso: aviso en la esquina y botón para ver la asistencia en vivo. Todo lo demás queda igual. */
+function pintarEvento(m) {
+  modoEvento = m === "fiesta" || m === "simulacro" ? m : "";
+  if (modoEvento === "fiesta" && ahora() < fiesta) modoEvento = "";   // pre-apertura del Staff: el público no la ve hasta las 20:00
+  const sim = modoEvento === "simulacro", on = !!modoEvento;
+  const badge = document.getElementById("en-vivo"), link = document.getElementById("link-vivo");
+  badge.hidden = link.hidden = !on;
+  badge.classList.toggle("sim", sim); link.classList.toggle("sim", sim);
+  document.getElementById("en-vivo-txt").textContent = sim ? "Simulacro" : "¡La fiesta comenzó!";
+  document.getElementById("vivo-txt").textContent = sim ? "Ver registro del simulacro en tiempo real" : "Ver asistencia en tiempo real";
+  document.getElementById("vivo-sub").textContent = sim ? "Prueba del sistema · no son datos reales" : "Quién está en la fiesta y quién ya se fue";
+  tick();
+}
+const VID = Math.random().toString(36).slice(2, 10);
+let esperaEvento = 8, relojEvento = null, consultando = false;   // el servidor ajusta la espera según cuántos miran
+async function consultarEvento() {
+  clearTimeout(relojEvento);
+  if (!window.API_URL || consultando) return;
+  consultando = true;
+  if (!document.hidden) {
+    try {
+      const t0 = Date.now();
+      const r = await (await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ accion: "evento", vid: VID }) })).json();
+      const t1 = Date.now();
+      if (r && r.ok) {   // v17+: "ahora" (hora del servidor) e "inicio"; si no vienen, se usa la hora del teléfono y la fecha fija
+        if (typeof r.ahora === "number" && isFinite(r.ahora) && t1 - t0 <= mejorRtt) { mejorRtt = t1 - t0; desfase = r.ahora - (t0 + t1) / 2; }
+        if (typeof r.inicio === "number" && isFinite(r.inicio) && r.inicio > 0) fiesta = r.inicio;
+      }
+      if (r && r.ok) { pintarEvento(r.modo); document.getElementById("link-alumnos").hidden = r.alumnos !== true; if (r.cada) esperaEvento = r.cada; }
+    } catch (_) {}
+  }
+  consultando = false;
+  relojEvento = setTimeout(consultarEvento, esperaEvento * 1000 * (.9 + Math.random() * .2));
+}
+consultarEvento();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) consultarEvento(); });
+
+/* ---------- Canción del día (sale de la playlist del grupo; cambia cada día, la misma para todos) ---------- */
+const hoyChile = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
+let cdd = null;
+function pintarCancion(r) {
+  cdd = r && r.disponible ? r : null;
+  const b = document.getElementById("cancion"), img = document.getElementById("cdd-img"), play = document.getElementById("cdd-play");
+  b.hidden = false;
+  if (!cdd) {   // la playlist del grupo todavía es privada (o el servidor no responde): se muestra como no disponible
+    b.classList.add("nodisp"); b.disabled = true;
+    document.getElementById("cdd-t").textContent = "No disponible por ahora";
+    document.getElementById("cdd-a").textContent = "Pronto podrás escuchar la playlist del grupo";
+    img.onerror = null; img.src = "flyer.jpg"; play.textContent = "🔒";
+    b.setAttribute("aria-label", "Canción del día: no disponible por ahora");
+    return;
+  }
+  b.classList.remove("nodisp"); b.disabled = false; play.textContent = "▶";
+  document.getElementById("cdd-t").textContent = r.hoy.t;
+  document.getElementById("cdd-a").textContent = r.hoy.a;
+  img.src = r.hoy.img || r.playlist.portada || "flyer.jpg"; img.onerror = () => { img.onerror = null; img.src = "flyer.jpg"; };
+  b.setAttribute("aria-label", "Canción del día: " + r.hoy.t + " de " + r.hoy.a + ". Escuchar");
+}
+/* La playlist se lee de musica.json (lo actualiza un lector automático desde Spotify).
+   Orden del día: el mismo para todos ese día; solo canciones sin letra explícita; la primera es la canción del día. */
+const N_HISTORIA = 10;
+function numero(texto) {   // número fijo a partir de un texto (para mezclar igual en todos los teléfonos)
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < texto.length; i++) { const c = texto.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function ordenDelDia(lista, fecha) {
+  const o = lista.slice();
+  for (let k = o.length - 1; k > 0; k--) { const r = numero("g30-" + fecha + "-" + k) % (k + 1); [o[k], o[r]] = [o[r], o[k]]; }
+  return o;
+}
+function delDia(m) {
+  let aptas = m.canciones.filter(c => !c.e);
+  if (!aptas.length) aptas = m.canciones;
+  const hoy = hoyChile(), ayer = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date(Date.now() - 864e5));
+  const orden = ordenDelDia(aptas, hoy);
+  if (orden.length > 1 && orden[0].id === ordenDelDia(aptas, ayer)[0].id) orden.push(orden.shift());   // no repetir la de ayer
+  const historia = orden.slice(0, N_HISTORIA).map(c => ({ id: c.id, t: c.t, a: c.a, p: c.p, img: c.img || m.portada }));
+  return { ok: true, disponible: true, fecha: hoy, hoy: historia[0], historia, playlist: { id: m.id, nombre: m.nombre, portada: m.portada, total: m.canciones.length } };
+}
+async function cargarCancion() {
+  try {
+    const m = await (await fetch("musica.json?d=" + hoyChile() + "-" + new Date().getHours(), { cache: "no-cache" })).json();
+    pintarCancion(m && m.ok && m.canciones && m.canciones.length ? delDia(m) : null);
+  } catch (_) { pintarCancion(null); }
+}
+function reproductor(tipo, id, alto) {
+  const f = document.createElement("iframe");
+  f.src = `https://open.spotify.com/embed/${tipo}/${id}?utm_source=generator&theme=0`;
+  f.height = alto; f.title = tipo === "track" ? "Canción del día en Spotify" : "Playlist del grupo en Spotify";
+  f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  return f;
+}
+const musica = document.getElementById("musica");
+let antesMusica = null;
+function abrirMusica() {
+  if (!cdd || !cdd.disponible) return;
+  antesMusica = document.activeElement;
+  document.getElementById("mus-track").replaceChildren(reproductor("track", cdd.hoy.id, 152));
+  document.getElementById("mus-lista").replaceChildren(reproductor("playlist", cdd.playlist.id, 352));
+  document.getElementById("mus-lista-tit").textContent = `La playlist del grupo · ${cdd.playlist.total} canciones`;
+  document.getElementById("mus-abrir").href = "https://open.spotify.com/playlist/" + cdd.playlist.id;
+  musica.hidden = false;
+  document.getElementById("mus-cerrar").focus();
+}
+function cerrarMusica() {
+  if (musica.hidden) return;
+  musica.hidden = true;
+  document.getElementById("mus-track").textContent = ""; document.getElementById("mus-lista").textContent = "";   // al cerrar se detiene la música
+  if (antesMusica) antesMusica.focus();
+}
+document.getElementById("cancion").addEventListener("click", () => cdd && cdd.historia && cdd.historia.length ? abrirHistoria() : abrirMusica());
+
+/* ---------- Historia: 10 canciones de la playlist, como una historia de Instagram ----------
+   Portada de cada canción, su nombre y 30 s de música. Toca a la derecha para avanzar, a la izquierda para volver,
+   mantén apretado para pausar y desliza hacia abajo para cerrar. */
+const hist = { el: document.getElementById("historia"), escena: document.getElementById("h-escena"), pie: document.getElementById("h-pie"),
+  barras: document.getElementById("h-barras"), fondo: document.getElementById("h-fondo"), audio: new Audio(),
+  i: 0, lam: [], t: 0, dur: 0, pausa: false, reloj: 0, antes: 0, foco: null };
+hist.audio.preload = "auto";
+const DUR_INTRO = 6000, DUR_CANCION = 15000;   // 15 s por canción (el trozo de Spotify dura 30 s)
+const sp = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function laminas() {
+  const l = [{ tipo: "intro", dur: DUR_INTRO }];
+  cdd.historia.forEach((c, k) => l.push({ tipo: "cancion", c, k, dur: DUR_CANCION }));
+  l.push({ tipo: "fin", dur: 0 });
+  return l;
+}
+function abrirHistoria() {
+  hist.lam = laminas(); hist.foco = document.activeElement;
+  hist.barras.innerHTML = hist.lam.map(() => "<i><b></b></i>").join("");
+  document.getElementById("h-avatar").src = cdd.playlist.portada || "flyer.jpg";
+  document.getElementById("h-sub").textContent = `La banda sonora · ${cdd.playlist.total} canciones`;
+  hist.el.hidden = false; document.body.style.overflow = "hidden";
+  document.getElementById("h-cerrar").focus({ preventScroll: true });
+  ir(0);
+  cancelAnimationFrame(hist.reloj); hist.antes = performance.now(); hist.reloj = requestAnimationFrame(avanzar);
+}
+function cerrarHistoria() {
+  if (hist.el.hidden) return;
+  cancelAnimationFrame(hist.reloj);
+  hist.audio.pause(); hist.audio.removeAttribute("src"); hist.audio.load();
+  hist.el.hidden = true; hist.el.classList.remove("quieto"); hist.pausa = false; document.body.style.overflow = "";
+  hist.fondo.textContent = "";
+  if (hist.foco) hist.foco.focus({ preventScroll: true });
+}
+function sonar(c) {
+  if (!c || !c.p) { hist.audio.pause(); return; }
+  if (hist.audio.dataset.id !== c.id) { hist.audio.src = c.p; hist.audio.dataset.id = c.id; }
+  if (!hist.pausa) hist.audio.play().catch(() => {});
+}
+function fondo(url) {
+  const d = document.createElement("div"); d.className = "capa"; d.style.backgroundImage = `url("${String(url).replace(/"/g, "")}")`;
+  hist.fondo.append(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+  while (hist.fondo.children.length > 2) hist.fondo.firstChild.remove();
+}
+function ir(n) {
+  n = Math.max(0, Math.min(n, hist.lam.length - 1));
+  hist.i = n; hist.t = 0;
+  const L = hist.lam[n], total = cdd.historia.length;
+  [...hist.barras.children].forEach((b, k) => b.firstChild.style.width = k < n ? "100%" : "0%");
+  if (L.tipo === "intro") {
+    fondo(cdd.playlist.portada || cdd.historia[0].img);
+    hist.escena.innerHTML = `<p class="h-eti">La banda sonora de la</p>
+      <div class="h-vinilo"><img src="${sp(cdd.playlist.portada || cdd.historia[0].img)}" alt=""></div>
+      <p class="h-grande">G'30</p>
+      <p class="h-texto">${sp(cdd.playlist.total)} canciones elegidas por el grupo.<br>Hoy suenan estas ${total} 🎶</p>`;
+    hist.pie.innerHTML = `<small>Toca para avanzar ›</small>`;
+    sonar(cdd.historia[0]);
+  } else if (L.tipo === "cancion") {
+    const c = L.c;
+    fondo(c.img);
+    hist.escena.innerHTML = `<p class="h-eti">${L.k === 0 ? "★ Canción del día" : "#" + (L.k + 1) + " de " + total}</p>
+      <img class="h-tapa" src="${sp(c.img)}" alt="Portada de ${sp(c.t)}">
+      <p class="h-titulo">${sp(c.t)}</p><p class="h-artista">${sp(c.a)}</p>
+      <div class="h-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
+    hist.pie.innerHTML = `<a class="vidrio" href="https://open.spotify.com/track/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">▶ Escuchar completa en Spotify</a>`;
+    sonar(c);
+    const sig = hist.lam[n + 1];
+    if (sig && sig.c) new Image().src = sig.c.img;   // la portada siguiente ya queda cargada
+  } else {
+    fondo(cdd.playlist.portada || cdd.historia[0].img);
+    hist.escena.innerHTML = `<p class="h-eti">Prom Party G'30 · 16 de diciembre</p>
+      <div class="h-vinilo"><img src="${sp(cdd.playlist.portada || cdd.historia[0].img)}" alt=""></div>
+      <p class="h-grande" style="font-size:clamp(1.9rem,5.5dvh,2.8rem)">¿Falta tu canción?</p>
+      <p class="h-texto">Pídela o dedícasela a tu hijo/a en el Portal de apoderados. Mañana suenan otras 10.</p>`;
+    hist.pie.innerHTML = `<a class="oro" href="apoderados.html">🙋 Pide tu canción</a>
+      <button class="verde" type="button" id="h-completa">🎧 Escuchar la playlist completa</button>
+      <button class="vidrio" type="button" id="h-otra">↺ Ver de nuevo</button>`;
+    document.getElementById("h-completa").onclick = () => { cerrarHistoria(); abrirMusica(); };
+    document.getElementById("h-otra").onclick = () => ir(1);
+    [...hist.barras.children].forEach(b => b.firstChild.style.width = "100%");
+  }
+  hist.pie.querySelectorAll("a[target]").forEach(a => a.addEventListener("click", () => pausar(true)));
+}
+function avanzar(ahora) {
+  const dt = Math.min(250, ahora - hist.antes);   // un teléfono lento no frena la historia hist.antes = ahora;
+  const L = hist.lam[hist.i];
+  if (!hist.pausa && L && L.dur) {
+    hist.t += dt;
+    hist.barras.children[hist.i].firstChild.style.width = Math.min(100, hist.t / L.dur * 100) + "%";
+    if (hist.t >= L.dur) ir(hist.i + 1);
+  }
+  hist.reloj = requestAnimationFrame(avanzar);
+}
+function pausar(si) {
+  hist.pausa = si; hist.el.classList.toggle("quieto", si);
+  if (si) hist.audio.pause();
+  else { const L = hist.lam[hist.i]; if (L && L.tipo !== "fin") hist.audio.play().catch(() => {}); }
+}
+/* Gestos: toque (izquierda / derecha), mantener (pausa), deslizar hacia abajo (cerrar) */
+(() => {
+  const capa = document.getElementById("h-tocar");
+  let x0 = 0, y0 = 0, mantener = 0, mantenido = false, abajo = false;
+  capa.addEventListener("pointerdown", e => {
+    x0 = e.clientX; y0 = e.clientY; mantenido = false; abajo = true;
+    clearTimeout(mantener); mantener = setTimeout(() => { mantenido = true; pausar(true); }, 230);
+  });
+  const soltar = e => {
+    if (!abajo) return; abajo = false; clearTimeout(mantener);
+    const dy = e.clientY - y0, dx = e.clientX - x0;
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return cerrarHistoria();
+    if (mantenido) return pausar(false);
+    if (Math.abs(dx) > 60) return ir(hist.i + (dx < 0 ? 1 : -1));
+    const r = capa.getBoundingClientRect();
+    ir(hist.i + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  };
+  capa.addEventListener("pointerup", soltar);
+  capa.addEventListener("pointercancel", () => { abajo = false; clearTimeout(mantener); if (mantenido) pausar(false); });
+})();
+document.getElementById("h-cerrar").addEventListener("click", cerrarHistoria);
+document.getElementById("h-sonido").addEventListener("click", e => {
+  hist.audio.muted = !hist.audio.muted;
+  e.currentTarget.textContent = hist.audio.muted ? "🔇" : "🔊";
+  e.currentTarget.setAttribute("aria-label", hist.audio.muted ? "Activar sonido" : "Silenciar");
+});
+document.addEventListener("keydown", e => {
+  if (hist.el.hidden) return;
+  if (e.key === "Escape") cerrarHistoria();
+  else if (e.key === "ArrowRight") ir(hist.i + 1);
+  else if (e.key === "ArrowLeft") ir(hist.i - 1);
+  else if (e.key === " " && e.target === document.body) { e.preventDefault(); pausar(!hist.pausa); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && !hist.el.hidden) pausar(true); });
+document.getElementById("mus-cerrar").addEventListener("click", cerrarMusica);
+musica.addEventListener("click", e => { if (e.target === musica) cerrarMusica(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMusica(); });
+cargarCancion();
+</script>
+</body>
+</html>

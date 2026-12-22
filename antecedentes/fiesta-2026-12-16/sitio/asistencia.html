@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistencia en vivo · Prom Party G'30</title>
+<meta name="description" content="Asistencia en tiempo real de la Prom Party G'30. Acceso solo para familias con el código de acceso.">
+<meta name="theme-color" content="#070a1c">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="flyer.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  :root { --mackay:#3d8bff; --margaret:#ff4d6d; --staff:#2ee59d; }
+  .contenedor { width:min(100%,46rem); }
+  #secGrafo { margin-top:.4rem; }
+  /* transmisión en vivo (YouTube, solo si el servidor manda un ID) */
+  #secVivo { margin-top:.4rem; }
+  .video { position:relative; padding-top:56.25%; margin:0 -.6rem; border-radius:1rem; overflow:hidden; background:#000; }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .vivo-chip { display:inline-flex; align-items:center; gap:.5rem; font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; padding:.45rem .9rem; border-radius:99px; color:#fff; background:linear-gradient(110deg,#ff3d7f,var(--viol)); margin-bottom:.6rem; }
+  .vivo-chip.sim { background:rgba(138,77,255,.25); border:1px dashed rgba(200,170,255,.8); color:#e4d6ff; }
+  .vivo-chip i { width:.55rem; height:.55rem; border-radius:50%; background:#fff; animation:punto 1.4s ease-out infinite; }
+  @keyframes punto { 0% { box-shadow:0 0 0 0 rgba(255,255,255,.7); } 70%,100% { box-shadow:0 0 0 .5rem rgba(255,255,255,0); } }
+  .sonando-vivo { color:#9ff5cf; font-size:.88rem; font-weight:600; margin:-.1rem 0 .8rem; overflow-wrap:anywhere; }   /* v18: lo que pone el DJ */
+  .aviso-sim { border:1px dashed rgba(200,170,255,.8); background:rgba(138,77,255,.14); color:#e4d6ff; border-radius:1rem; padding:.7rem .9rem; font-size:.88rem; margin-bottom:1rem; text-align:center; }
+
+  /* acceso */
+  .codigo { letter-spacing:.14em; text-align:center; font-size:1.2rem !important; }
+
+  /* números */
+  .cifras { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-bottom:1rem; }
+  .cifras div { text-align:center; background:var(--vidrio); border:1px solid var(--borde); border-radius:1rem; padding:.7rem .3rem .55rem; }
+  .cifras b { display:block; font-size:2rem; font-weight:800; line-height:1.1; background:linear-gradient(180deg,#fff,var(--oro-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cifras span { font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--suave); }
+
+  /* gráfico de figuras */
+  .leyenda { display:flex; justify-content:center; gap:1.2rem; font-size:.8rem; color:var(--suave); margin:-.2rem 0 .8rem; flex-wrap:wrap; }
+  .leyenda span { display:inline-flex; align-items:center; gap:.35rem; }
+  .leyenda svg { width:.9rem; height:1.3rem; }
+  .grafo { position:relative; margin:0 -.6rem; border-radius:1rem; overflow:hidden; background:radial-gradient(70% 55% at 50% 50%,rgba(138,77,255,.16),transparent 75%),rgba(0,0,0,.32); }
+  .pausa { position:absolute; top:.5rem; right:.5rem; z-index:2; font:inherit; font-size:.72rem; font-weight:700; color:var(--suave); cursor:pointer; padding:.35rem .7rem; border-radius:99px; border:1px solid var(--borde); background:rgba(7,10,28,.75); }
+  .grafo canvas { display:block; width:100%; touch-action:manipulation; cursor:pointer; }
+  /* playlist de Spotify (solo suena si la persona toca la bocina) */
+  .musica { margin-top:.8rem; text-align:center; }
+  .bocina { display:inline-flex; align-items:center; gap:.55rem; font:inherit; font-size:.88rem; font-weight:700; color:var(--oro-2); cursor:pointer; padding:.55rem 1.1rem; border-radius:99px; border:1px solid var(--oro-2); background:rgba(245,166,35,.1); }
+  .bocina.on { color:#1a1204; background:linear-gradient(110deg,var(--oro),var(--oro-2)); border-color:transparent; }
+  .bocina .ic { font-size:1.15rem; line-height:1; }
+  #musicaMarco { margin-top:.7rem; border-radius:12px; overflow:hidden; }
+  #musicaMarco iframe { display:block; width:100%; border:0; }
+  .movs { display:grid; gap:.35rem; margin-top:.7rem; }
+  .movs div { display:flex; align-items:center; gap:.5rem; font-size:.85rem; padding:.45rem .7rem; border-radius:.7rem; background:rgba(255,255,255,.05); border:1px solid var(--borde); animation:llega .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  .movs div i { width:.55rem; height:.55rem; border-radius:50%; flex:none; background:var(--ok); box-shadow:0 0 .6rem var(--ok); }
+  .movs div.R i { background:var(--oro); box-shadow:0 0 .6rem var(--oro); }
+  .movs div span { margin-left:auto; color:var(--suave); font-variant-numeric:tabular-nums; flex:none; }
+  @keyframes llega { from { opacity:0; transform:translateY(-.5rem); } }
+
+  /* ficha del alumno (la misma credencial del escáner) */
+  .ficha-fondo { position:fixed; inset:0; z-index:40; overflow:auto; display:grid; place-items:center; padding:1.2rem; background:rgba(4,6,18,.88); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .ficha-caja { width:min(100%,26rem); text-align:center; padding:3px; border-radius:1.6rem; background:linear-gradient(150deg,#ffe9ae,var(--oro) 30%,#7a5310 50%,var(--cian) 78%,#ffe9ae); box-shadow:0 0 4rem rgba(245,166,35,.3); animation:sube .35s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes sube { from { opacity:0; transform:translateY(1.2rem) scale(.94); } }
+  .cred { border-radius:1.45rem; padding:1.2rem 1rem 1.1rem; background:radial-gradient(120% 55% at 50% 0%,#202c66,transparent 70%),#0a0f28; }
+  .cred .marca { font-size:.68rem; letter-spacing:.28em; text-transform:uppercase; color:var(--oro-2); font-weight:700; }
+  .cred .rot { display:block; font-size:.64rem; letter-spacing:.3em; text-transform:uppercase; color:var(--suave); }
+  .cred .adorno { display:flex; align-items:center; gap:.7rem; justify-content:center; color:var(--oro); margin:.5rem 0; font-size:.8rem; }
+  .cred .adorno::before, .cred .adorno::after { content:""; height:1px; width:4.5rem; background:linear-gradient(90deg,transparent,var(--oro)); }
+  .cred .adorno::after { transform:scaleX(-1); }
+  .cred .silueta { width:2.4rem; height:3.8rem; margin:0 auto .5rem; display:block; filter:drop-shadow(0 0 .6rem currentColor); }
+  .cred .nombre { font-size:clamp(1.9rem,9vw,2.6rem); font-weight:800; line-height:1.08; margin:.25rem 0 .9rem; overflow-wrap:break-word; background:linear-gradient(180deg,#fff,#ffe3a1); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cred .grado { display:grid; grid-template-columns:auto 1fr; gap:.7rem; align-items:stretch; margin-bottom:.7rem; }
+  .cred .curso { display:grid; place-items:center; align-content:center; min-width:6.2rem; padding:.6rem .7rem; border-radius:1.1rem; color:#1a1204; background:linear-gradient(160deg,#fff0c4,var(--oro-2) 40%,var(--oro)); }
+  .cred .curso b { font-size:2.5rem; line-height:1; font-weight:800; }
+  .cred .curso span { font-size:.56rem; letter-spacing:.25em; text-transform:uppercase; font-weight:800; opacity:.65; }
+  .cred .caja-d { border-radius:1.1rem; border:1px solid var(--borde); background:rgba(255,255,255,.06); padding:.7rem .8rem; }
+  .cred .colegio { display:grid; align-content:center; text-align:left; border-left:4px solid var(--mackay); }
+  .cred .colegio.s { border-left-color:var(--margaret); }
+  .cred .colegio b { font-size:1.1rem; line-height:1.25; margin-top:.2rem; }
+  .cred .apod { margin-bottom:.7rem; }
+  .cred .apod b { display:block; font-size:1.2rem; margin-top:.2rem; }
+  .cred .horas { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.7rem; }
+  .cred .horas b { display:block; font-size:1.6rem; color:var(--oro-2); font-variant-numeric:tabular-nums; margin-top:.1rem; }
+  .cred .pieta { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin:.8rem 0 .9rem; font-size:.85rem; color:var(--suave); }
+  .cred .pieta b { color:var(--texto); }
+  .estado { margin-left:auto; padding:.3rem .7rem; border-radius:99px; font-weight:800; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ok); color:var(--ok); background:rgba(46,229,157,.12); }
+  .estado.R { border-color:var(--oro); color:var(--oro-2); background:rgba(245,166,35,.12); }
+  .fila-a { cursor:pointer; }
+  .leyenda b { color:var(--texto); font-size:.95rem; }
+
+  /* listas */
+  .busca { position:relative; margin-bottom:.6rem; }
+  .busca input { padding-left:2.4rem; }
+  .busca::before { content:"🔎"; position:absolute; left:.85rem; top:50%; transform:translateY(-50%); font-size:.95rem; opacity:.7; pointer-events:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.4rem; }
+  .chips button { font:inherit; font-size:.78rem; font-weight:700; color:var(--suave); cursor:pointer; padding:.42rem .8rem; border-radius:99px; border:1px solid var(--borde); background:var(--vidrio); }
+  .chips button.on { color:#1a1204; background:linear-gradient(110deg,var(--oro),var(--oro-2)); border-color:transparent; }
+  .chips button.cero:not(.on) { opacity:.4; }
+  .chips button b { margin-left:.35rem; opacity:.75; font-weight:800; }
+  .quitar { display:block; margin:.6rem auto 0; font:inherit; font-size:.82rem; font-weight:700; color:var(--oro-2); background:none; border:1px dashed var(--oro-2); border-radius:99px; padding:.45rem 1rem; cursor:pointer; }
+  .chips button.on.m { color:#fff; background:var(--mackay); } .chips button.on.s { color:#fff; background:var(--margaret); }
+  .cuenta { font-size:.78rem; color:var(--suave); margin:.4rem 0 .3rem; }
+  .fila-a { display:flex; align-items:center; gap:.7rem; padding:.6rem .2rem; border-bottom:1px solid rgba(255,255,255,.07); }
+  .fila-a svg { width:1rem; height:1.5rem; flex:none; }
+  .fila-a.m svg { color:var(--mackay); } .fila-a.s svg { color:var(--margaret); } .fila-a.t svg { color:var(--staff); }
+  .fila-a div { flex:1; min-width:0; }
+  .fila-a b { display:block; font-size:.98rem; overflow-wrap:anywhere; }
+  .fila-a small { color:var(--suave); font-size:.78rem; }
+  .fila-a .hora { flex:none; font-variant-numeric:tabular-nums; font-weight:700; font-size:.9rem; color:var(--oro-2); text-align:right; }
+  .fila-a .hora span { display:block; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--suave); font-weight:600; }
+  .nada { color:var(--suave); font-size:.88rem; padding:.8rem 0; text-align:center; }
+  .pie-vivo { text-align:center; color:var(--suave); font-size:.75rem; margin:.4rem 0 1rem; }
+  @media (max-width:26rem) { .cifras b { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="hombre" viewBox="0 0 20 32"><circle cx="10" cy="4.6" r="4.2" fill="currentColor"/><path fill="currentColor" d="M5.2 10.4h9.6a2.6 2.6 0 0 1 2.6 2.6v7.6h-2.7v11h-3.4v-9H8.7v9H5.3v-11H2.6V13a2.6 2.6 0 0 1 2.6-2.6z"/></symbol>
+  <symbol id="mujer" viewBox="0 0 20 32"><circle cx="10" cy="4.6" r="4.2" fill="currentColor"/><path fill="currentColor" d="M7.4 10.4h5.2a2.4 2.4 0 0 1 2.3 1.8l3.4 11.6h-4.1v7.8h-3V23.8H8.8v7.8h-3v-7.8H1.7l3.4-11.6a2.4 2.4 0 0 1 2.3-1.8z"/></symbol>
+  <symbol id="estrella" viewBox="0 0 20 32"><path fill="currentColor" d="M10 6l2.9 6.3 6.9.8-5.1 4.700 1.400 6.800L10 21.2l-6.100 3.400 1.400-6.800L.2 13.100l6.900-.8z"/></symbol>
+</svg>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="contenedor">
+  <a class="volver" href="./">← Inicio</a>
+
+  <!-- Acceso con el código de las familias -->
+  <section id="acceso">
+    <h1>Asistencia en vivo</h1>
+    <p class="sub">Para las familias de la Prom Party G'30. Escribe el <b>código de acceso</b> que usaste para registrarte (lo compartió la organización por WhatsApp). El staff puede entrar con su PIN.</p>
+    <form class="tarjeta" id="fAcceso" autocomplete="off">
+      <label for="codigo">Código de acceso</label>
+      <input type="text" id="codigo" class="codigo" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="msg mal oculto" id="errAcceso" role="alert"></div>
+      <div style="height:.8rem"></div>
+      <button class="btn" id="entrar" type="submit">Ver asistencia</button>
+    </form>
+  </section>
+
+  <!-- Vista en vivo -->
+  <section id="vista" class="oculto">
+    <section class="tarjeta oculto" id="secVivo">
+      <h2>📺 Transmisión en vivo</h2>
+      <div class="video" id="video"></div>
+      <p class="nota" style="margin:.6rem 0 0;text-align:center">Plano general de momentos de la fiesta. Por respeto a los alumnos, no grabes ni compartas esta transmisión.</p>
+    </section>
+    <section class="tarjeta" id="secGrafo">
+      <h2>En la fiesta ahora</h2>
+      <div class="leyenda">
+        <span><svg style="color:var(--mackay)"><use href="#hombre"/></svg>The Mackay School <b id="gM">0</b></span>
+        <span><svg style="color:var(--margaret)"><use href="#mujer"/></svg>St Margaret's <b id="gS">0</b></span>
+        <span id="leyStaff" class="oculto"><svg style="color:var(--staff)"><use href="#estrella"/></svg>Staff <b id="gT">0</b></span>
+      </div>
+      <div class="grafo" id="grafo"><canvas id="lienzo" role="img" aria-label="Grafo de alumnos dentro de la fiesta"></canvas><button type="button" class="pausa" id="bPausa">⏸ Pausar</button></div>
+      <p class="nota" style="margin:.6rem 0 0;text-align:center">Toca una figura o un nombre para ver la ficha.<br>Las figuras se mueven al azar: su posición no muestra dónde ni con quién está cada alumno.</p>
+      <div class="musica" id="musica">
+        <button type="button" class="bocina" id="bMusica" aria-expanded="false"><span class="ic" aria-hidden="true">🔈</span><span id="bMusicaTxt">Escuchar la playlist de la fiesta</span></button>
+        <div id="musicaMarco" class="oculto"></div>
+      </div>
+      <div class="movs" id="movs" aria-live="polite"></div>
+    </section>
+    <span class="vivo-chip" id="chip"><i></i><span id="chipTxt">En vivo</span></span>
+    <h1 id="tituloVivo">Asistencia en vivo</h1>
+    <p class="sonando-vivo oculto" id="sonandoVivo"></p>
+    <div class="aviso-sim oculto" id="avisoSim">🧪 <b>Simulacro:</b> prueba del sistema. Estos movimientos no son reales.</div>
+    <div id="sinEvento" class="tarjeta oculto"><p class="sub" style="margin:0">La fiesta aún no comienza o ya terminó. Esta página se actualiza sola.</p></div>
+
+    <div id="datos">
+      <div class="cifras">
+        <div><b id="nDentro">0</b><span>En la fiesta</span></div>
+        <div><b id="nFuera">0</b><span>Se fueron</span></div>
+        <div><b id="nFaltan">0</b><span>Por llegar</span></div>
+      </div>
+
+      <section class="tarjeta" id="lista-D">
+        <h2>Dentro de la fiesta</h2>
+        <div class="busca"><input type="text" data-q placeholder="Buscar por nombre" aria-label="Buscar alumno dentro de la fiesta" autocomplete="off" spellcheck="false"></div>
+        <div class="chips" data-col></div>
+        <div class="chips" data-cur></div>
+        <p class="cuenta" data-cuenta></p>
+        <div data-filas></div>
+      </section>
+
+      <section class="tarjeta" id="lista-T">
+        <h2>Staff en el salón <span id="nStaffLista" style="color:var(--suave);font-weight:600;letter-spacing:0"></span></h2>
+        <div data-filas></div>
+      </section>
+
+      <section class="tarjeta" id="lista-R">
+        <h2>Se fueron de la fiesta</h2>
+        <div class="busca"><input type="text" data-q placeholder="Buscar por nombre" aria-label="Buscar alumno que se fue" autocomplete="off" spellcheck="false"></div>
+        <div class="chips" data-col></div>
+        <div class="chips" data-cur></div>
+        <p class="cuenta" data-cuenta></p>
+        <div data-filas></div>
+      </section>
+    </div>
+    <p class="pie-vivo" id="pie">Actualizando…</p>
+  </section>
+</main>
+<div class="ficha-fondo oculto" id="ficha" role="dialog" aria-modal="true" aria-label="Ficha del alumno"></div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const API = window.API_URL;
+const VID = Math.random().toString(36).slice(2, 10);   // identifica esta pantalla para que el servidor calcule cuántas están mirando
+let cada = 15000;                                      // lo ajusta el servidor: pocos mirando = casi al instante
+const RE_TILDES = new RegExp("[\\u0300-\\u036f]", "g");
+const norm = s => String(s || "").normalize("NFD").replace(RE_TILDES, "").toLowerCase();
+const COLEGIO = { M: "The Mackay School", S: "St Margaret's" };
+const CURSOS_FIJOS = ["8A", "8B", "8C"];
+let codigo = "", datos = null, reloj = null;
+const filtros = { D: { q: "", col: "", cur: "" }, R: { q: "", col: "", cur: "" } };
+const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
+try { codigo = sessionStorage.getItem("codigo_vivo") || ""; } catch (_) {}
+/* Vista previa del Admin (asistencia.html?admin): antes de las 20:00 solo se ve con el PIN de Admin */
+const MODO_ADMIN = new URLSearchParams(location.search).has("admin");
+let esAdmin = false;
+async function revisarAdmin(c) {
+  if (!MODO_ADMIN) return false;
+  try { return !!(await api({ accion: "presentes", pin: c, como: "admin" })).ok; } catch (_) { return false; }
+}
+
+async function api(body) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });   // sin cabecera JSON: evita preflight CORS
+  return r.json();
+}
+
+/* ---------- playlist de Spotify: solo suena cuando la persona toca la bocina (el navegador no permite que suene sola) ---------- */
+let spotify = null, spotifyCargando = false;
+const PLAYLIST_ID = "7JvFh7KkQOaUfRyV11qppF";   // la misma playlist "Prom"; si musica.json trae otra, se usa esa
+async function idPlaylist() {
+  try { const j = await (await fetch("musica.json", { cache: "no-store" })).json(); if (j && /^[A-Za-z0-9]{10,30}$/.test(j.id || "")) return j.id; } catch (_) {}
+  return PLAYLIST_ID;
+}
+function bocina(sonando) { $("bMusica").classList.toggle("on", sonando); $("bMusicaTxt").textContent = sonando ? "Pausar la playlist" : "Escuchar la playlist de la fiesta"; $("bMusica").querySelector(".ic").textContent = sonando ? "🔊" : "🔈"; $("bMusica").setAttribute("aria-expanded", String(sonando)); }
+$("bMusica").addEventListener("click", async () => {
+  if (spotify) { spotify.togglePlay(); return; }          // ya cargada: pausa o reanuda
+  if (spotifyCargando) return;
+  spotifyCargando = true; $("bMusicaTxt").textContent = "Cargando…";
+  const id = await idPlaylist();
+  $("musicaMarco").classList.remove("oculto");
+  const montar = IFrameAPI => {
+    const sitio = document.createElement("div"); $("musicaMarco").append(sitio);
+    IFrameAPI.createController(sitio, { uri: "spotify:playlist:" + id, width: "100%", height: 152, theme: 0 }, c => {
+      spotify = c;
+      c.addListener("ready", () => { try { c.play(); } catch (_) {} });
+      c.addListener("playback_update", e => { const d = e && e.data; if (d) bocina(!d.isPaused); });
+      bocina(true);
+    });
+  };
+  if (window.__spotifyApi) return montar(window.__spotifyApi);
+  window.onSpotifyIframeApiReady = api => { window.__spotifyApi = api; montar(api); };
+  const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true;
+  s.onerror = () => { spotifyCargando = false; bocina(false); $("bMusicaTxt").textContent = "No se pudo cargar Spotify"; };
+  document.head.append(s);
+});
+
+/* ---------- acceso ---------- */
+$("fAcceso").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = $("codigo").value.trim(); if (!c) return;
+  const b = $("entrar"); b.disabled = true; b.textContent = "Verificando…"; $("errAcceso").classList.add("oculto");
+  try {
+    const r = await api({ accion: "asistencia", codigo: c, vid: VID });
+    if (!r.ok) throw new Error(r.msg === "Acción desconocida" ? "La asistencia en vivo aún no está habilitada." : r.msg);
+    esAdmin = await revisarAdmin(c);
+    codigo = c; guardar("codigo_vivo", c); mostrarVista(r);
+  } catch (err) {
+    const m = $("errAcceso"); m.textContent = err.message === "Failed to fetch" ? "Sin conexión. Inténtalo de nuevo." : err.message; m.classList.remove("oculto");
+  } finally { b.disabled = false; b.textContent = "Ver asistencia"; }
+});
+
+function mostrarVista(r) {
+  $("acceso").classList.add("oculto"); $("vista").classList.remove("oculto");
+  pintar(r);
+  programar();
+}
+function programar() {
+  clearTimeout(reloj);
+  reloj = setTimeout(async () => { await actualizar(); if (codigo) programar(); }, cada * (.9 + Math.random() * .2));
+}
+async function actualizar() {
+  if (document.hidden || !codigo) return;
+  try {
+    const r = await api({ accion: "asistencia", codigo, vid: VID });
+    if (r.auth === false) { codigo = ""; guardar("codigo_vivo", null); clearTimeout(reloj); pintarStream(""); $("vista").classList.add("oculto"); $("acceso").classList.remove("oculto"); return; }
+    if (r.ok) pintar(r);
+  } catch (_) { $("pie").textContent = "Sin conexión · reintentando…"; }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
+
+/* ---------- pintar ---------- */
+function pintar(r) {
+  if (r.cada) cada = r.cada * 1000;
+  if (!esAdmin && r.modo === "fiesta" && Date.now() < Date.parse("2026-12-16T20:00:00-03:00")) r = { modo: "", cada: r.cada };   // pre-apertura del Staff: visible desde las 20:00
+  pintarStream(r.stream);
+  const sim = r.modo === "simulacro";
+  $("chip").classList.toggle("sim", sim);
+  $("chipTxt").textContent = sim ? "Simulacro · en vivo" : "En vivo";
+  $("tituloVivo").textContent = sim ? "Registro del simulacro" : "Asistencia en vivo";
+  $("avisoSim").classList.toggle("oculto", !sim);
+  const son = r.sonando && r.sonando.t ? r.sonando : null;   // v18: canción que marcó el DJ (con v17 no viene)
+  $("sonandoVivo").textContent = son ? "🎶 Sonando: " + son.t + (son.a ? " — " + son.a : "") : "";
+  $("sonandoVivo").classList.toggle("oculto", !son);
+  $("sinEvento").classList.toggle("oculto", !!r.modo);
+  $("datos").classList.toggle("oculto", !r.modo);
+  $("secGrafo").classList.toggle("oculto", !r.modo);
+  $("pie").textContent = r.modo ? `En vivo · actualizado ${r.hora} · se refresca solo cada ${Math.round(cada / 1000)} s` : "";
+  if (!r.modo) { datos = null; reiniciarGrafo(); return; }
+  if (datos && datos.modo !== r.modo) reiniciarGrafo();
+  datos = r;
+  const dentro = r.alumnos.filter(a => a.e === "D"), fuera = r.alumnos.filter(a => a.e === "R");
+  const totalReg = (r.registrados.M || 0) + (r.registrados.S || 0);
+  $("nDentro").textContent = dentro.length; $("nFuera").textContent = fuera.length;
+  $("nFaltan").textContent = Math.max(0, totalReg - dentro.length - fuera.length);
+  movimientos(r.alumnos);
+  grafico(dentro.concat((r.equipo || []).filter(a => a.e === "D")));   // el staff solo en el mapa: no entra en las cifras ni en las listas
+  ["D", "R"].forEach(lista);
+  listaStaff((r.equipo || []).filter(a => a.e === "D"));
+}
+
+/* Transmisión en vivo: el servidor (v17+) puede mandar "stream" (ID de video de YouTube). Si no viene, no se muestra nada. */
+let streamActual = "";
+function pintarStream(id) {
+  id = typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : "";
+  if (id === streamActual) return;   // mismo video: no se recrea el reproductor en cada refresco
+  streamActual = id;
+  const caja = $("video");
+  caja.textContent = "";
+  $("secVivo").classList.toggle("oculto", !id);
+  if (!id) return;
+  const f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0";
+  f.title = "Transmisión en vivo de la fiesta";
+  f.allow = "autoplay; encrypted-media; picture-in-picture";
+  f.allowFullscreen = true;
+  f.setAttribute("allowfullscreen", "");
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  caja.append(f);
+}
+
+const orden = (a, b) => a.a.localeCompare(b.a, "es", { sensitivity: "base" });
+function figura(a, cls) {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+  use.setAttribute("href", SIMBOLO[a.c] || "#hombre"); svg.append(use);
+  if (cls) svg.setAttribute("class", cls);
+  return svg;
+}
+/* ===== Grafo en movimiento: cada alumno dentro es una figura que gira alrededor de su colegio ===== */
+const CUERPO = {
+  M: "M5.2 10.4h9.6a2.6 2.6 0 0 1 2.6 2.6v7.6h-2.7v11h-3.4v-9H8.7v9H5.3v-11H2.6V13a2.6 2.6 0 0 1 2.6-2.6z",
+  S: "M7.4 10.4h5.2a2.4 2.4 0 0 1 2.3 1.8l3.4 11.6h-4.1v7.8h-3V23.8H8.8v7.8h-3v-7.8H1.7l3.4-11.6a2.4 2.4 0 0 1 2.3-1.8z"
+};
+const COLOR = { M: "#3d8bff", S: "#ff4d6d", T: "#2ee59d" };
+const SIMBOLO = { M: "#hombre", S: "#mujer", T: "#estrella" };
+const ESTRELLA = "M10 6l2.9 6.3 6.9.8-5.1 4.700 1.400 6.800L10 21.2l-6.100 3.400 1.400-6.800L.2 13.100l6.900-.8z";   // el staff de la fiesta
+const SUAVE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;   // equipo con "reducir movimiento": caminan más lento y sin saltos
+let pausa = false;
+try { pausa = localStorage.getItem("grafo_pausa") === "1"; } catch (_) {}
+const G = { w: 0, h: 0, dpr: 1, alto: 22, nodos: new Map(), ondas: [], total: { M: 0, S: 0, T: 0 }, sprites: {}, antes: 0, raf: 0, primera: true, elegido: null };
+const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
+const azar = (a, b) => a + Math.random() * (b - a);
+/* Plano real del salón (plano-salon.jpg, 1067 × 774). x0..y1 = el piso donde se puede caminar (fracción del plano); puerta = la entrada de abajo.
+   En celulares angostos el plano se gira 90° para aprovechar el alto de la pantalla. */
+const PLANO = { w: 1067, h: 774, x0: .093, x1: .881, y0: .12, y1: .902, puerta: [.48, .93] };
+/* Obstáculos del plano (rectángulos en píxeles del plano 1067 × 774): mesa y equipos del DJ, estantes, barra, banca y refrigerador, escalera y caja, pilares. Ahí no camina nadie. */
+const OBST = [[288, 15, 733, 247], [93, 50, 288, 125], [838, 135, 973, 347], [66, 380, 190, 557], [98, 553, 196, 680], [26, 120, 123, 190], [26, 317, 123, 363]];
+const IMG_PLANO = new Image(); IMG_PLANO.src = "plano-salon.jpg";
+const aCanvas = (u, v) => G.vert ? [(1 - v) * G.w, u * G.h] : [u * G.w, v * G.h];   // punto del plano (0..1) → píxeles del lienzo
+
+function medir() {
+  const ancho = $("grafo").clientWidth;
+  if (!ancho) return false;
+  const w0 = G.w, h0 = G.h;
+  G.vert = ancho < 520;
+  G.w = ancho; G.h = Math.round(G.vert ? ancho * PLANO.w / PLANO.h : ancho * PLANO.h / PLANO.w);
+  const [a0, b0] = aCanvas(PLANO.x0, PLANO.y0), [a1, b1] = aCanvas(PLANO.x1, PLANO.y1);
+  G.piso = { x0: Math.min(a0, a1), x1: Math.max(a0, a1), y0: Math.min(b0, b1), y1: Math.max(b0, b1) };
+  G.obst = OBST.map(([x0, y0, x1, y1]) => { const p = aCanvas(x0 / PLANO.w, y0 / PLANO.h), q = aCanvas(x1 / PLANO.w, y1 / PLANO.h); return { x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), y0: Math.min(p[1], q[1]), y1: Math.max(p[1], q[1]) }; });
+  G.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  lienzo.width = Math.round(G.w * G.dpr); lienzo.height = Math.round(G.h * G.dpr); lienzo.style.height = G.h + "px";
+  if (w0) G.nodos.forEach(n => { n.x *= G.w / w0; n.y *= G.h / h0; });
+  G.sprites = {}; tamano();
+  return true;
+}
+/* mientras más alumnos, figuras más chicas para que todos quepan en la pista */
+function tamano() {
+  const n = Math.max(1, G.total.M + G.total.S + G.total.T), alto = Math.max(15, Math.min(32, Math.floor(Math.sqrt(G.w * G.h / (n * 5.5)))));
+  if (alto !== G.alto) { G.alto = alto; G.sprites = {}; }
+}
+function sprite(col) {
+  if (G.sprites[col]) return G.sprites[col];
+  const alto = G.alto, ancho = alto * 20 / 32, m = 8, c = document.createElement("canvas");
+  c.width = Math.ceil((ancho + m * 2) * G.dpr); c.height = Math.ceil((alto + m * 2) * G.dpr);
+  const g = c.getContext("2d");
+  g.scale(G.dpr, G.dpr); g.translate(m, m); g.scale(alto / 32, alto / 32);
+  g.fillStyle = COLOR[col]; g.shadowColor = COLOR[col]; g.shadowBlur = 8 * G.dpr;
+  if (col === "T") g.fill(new Path2D(ESTRELLA));
+  else { g.beginPath(); g.arc(10, 4.6, 4.2, 0, Math.PI * 2); g.fill(); g.fill(new Path2D(CUERPO[col])); }
+  return (G.sprites[col] = { img: c, w: ancho + m * 2, h: alto + m * 2 });
+}
+const conId = lista => { const veces = {}; return lista.map(a => { const k = a.a + "|" + a.c + "|" + a.k; veces[k] = (veces[k] || 0) + 1; return Object.assign({ id: k + "|" + veces[k] }, a); }); };
+const enObst = (x, y, pad) => (G.obst || []).find(o => x > o.x0 - pad && x < o.x1 + pad && y > o.y0 - pad && y < o.y1 + pad) || null;
+/* próxima meta: un punto libre CERCA de donde está (paseo corto). Así recorren todo el piso por parejo; con metas lejanas todos terminarían en el centro. */
+const puntoLibre = (n) => {
+  const P = G.piso, R = G.alto * 6; let x, y, k = 0;
+  do {
+    x = n ? n.x + azar(-R, R) : azar(P.x0 + G.alto, P.x1 - G.alto); y = n ? n.y + azar(-R, R) : azar(P.y0 + G.alto, P.y1 - G.alto);
+  } while ((x < P.x0 + G.alto || x > P.x1 - G.alto || y < P.y0 + G.alto || y > P.y1 - G.alto || Math.hypot(x - G.w / 2, y - G.h / 2) < 46 || enObst(x, y, G.alto * .6)) && ++k < 60);
+  return k >= 60 ? { x: n ? n.x : G.w / 2, y: n ? n.y + G.alto * 2 : G.h / 2 } : { x, y };
+};
+const ponerEnPista = () => { const P = G.piso; let x, y; do { x = azar(P.x0 + G.alto * .6, P.x1 - G.alto * .6); y = azar(P.y0 + G.alto, P.y1 - G.alto); } while (Math.hypot(x - G.w / 2, y - G.h / 2) < 46 || enObst(x, y, G.alto * .5)); return { x, y }; };
+
+function grafico(dentro) {
+  const lista = conId(dentro.slice().sort(orden));
+  G.total = { M: lista.filter(a => a.c === "M").length, S: lista.filter(a => a.c === "S").length, T: lista.filter(a => a.c === "T").length };
+  $("gM").textContent = G.total.M; $("gS").textContent = G.total.S; $("gT").textContent = G.total.T;
+  $("leyStaff").classList.toggle("oculto", !G.total.T);
+  if (!G.w && !medir()) return;
+  tamano();
+  const ahora = performance.now(), vistos = new Set();
+  lista.forEach((a, i) => {
+    vistos.add(a.id);
+    let n = G.nodos.get(a.id);
+    if (!n || n.sale) {          // quien acaba de entrar sale desde el centro hacia la pista
+      const nuevo = !G.primera, pd = aCanvas(PLANO.puerta[0], PLANO.puerta[1]), ang = nuevo ? Math.atan2(G.h / 2 - pd[1], G.w / 2 - pd[0]) + azar(-.5, .5) : azar(0, Math.PI * 2);
+      n = Object.assign(nuevo ? { x: pd[0] + azar(-8, 8), y: pd[1] + azar(-8, 8) } : ponerEnPista(), {
+        vx: nuevo ? Math.cos(ang) * 70 : 0, vy: nuevo ? Math.sin(ang) * 70 : 0, rumbo: ang, vel: azar(14, 30), fase: azar(0, 6.28),
+        alfa: 0, espera: nuevo ? 0 : ahora + Math.min(i * 20, 1200), brilla: nuevo ? ahora + 6000 : 0 });
+      G.nodos.set(a.id, n);
+      if (nuevo) G.ondas.push({ x: pd[0], y: pd[1], t: ahora, color: "#2ee59d" });
+    }
+    n.a = a; n.sale = false;
+  });
+  G.nodos.forEach((n, id) => {
+    if (vistos.has(id) || n.sale) return;
+    const dx = n.x - G.w / 2, dy = n.y - G.h / 2, d = Math.hypot(dx, dy) || 1;
+    n.sale = true; n.vx = dx / d * 55; n.vy = dy / d * 55; n.brilla = ahora + 3000; n.vence = ahora + 3000;
+    G.ondas.push({ x: n.x, y: n.y, t: ahora, color: "#f5a623" });
+  });
+  G.primera = false;
+  if (!G.raf) G.raf = requestAnimationFrame(cuadro);
+}
+function reiniciarGrafo() { G.nodos.clear(); G.ondas = []; G.total = { M: 0, S: 0, T: 0 }; G.primera = true; previos = null; $("movs").textContent = ""; $("gM").textContent = $("gS").textContent = $("gT").textContent = "0"; $("leyStaff").classList.add("oculto"); }
+
+function texto(t, x, y, px, color, peso) { ctx.font = `${peso || 800} ${px}px Inter, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(t, x, y); }
+
+/* cada figura camina a su ritmo, cambia de rumbo, esquiva a las demás y así los dos colegios se mezclan */
+function mover(lista, dt, ms) {
+  const m = G.alto * .7, P = G.piso, cx = G.w / 2, cy = G.h / 2, aparte = G.alto * .95, central = 30 + G.alto * .55;
+  lista.forEach(n => {
+    if (n.sale || n === G.elegido) return;
+    /* cada figura camina hacia un punto al azar del piso; al llegar (o si se atora más de unos segundos) elige otro: nadie se queda quieto ni se junta en un rincón */
+    if (!n.vf) n.vf = azar(.9, 1.6);
+    const vel = n.vf * G.alto;                     // píxeles por segundo: proporcional al tamaño de la figura
+    n.tMeta = (n.tMeta === undefined ? 0 : n.tMeta) - dt;
+    if (!n.meta || n.tMeta <= 0 || Math.hypot(n.meta.x - n.x, n.meta.y - n.y) < G.alto * .8) {
+      n.meta = puntoLibre(n);
+      n.tMeta = Math.hypot(n.meta.x - n.x, n.meta.y - n.y) / vel * 1.8 + 2;   // tiempo de sobra para llegar; si se atora, elige otra meta
+    }
+    const mx = n.meta.x - n.x, my = n.meta.y - n.y, md = Math.hypot(mx, my) || 1;
+    n.vx += (mx / md * vel - n.vx) * 1.6 * dt;
+    n.vy += (my / md * vel - n.vy) * 1.6 * dt;
+    const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (d < central) { n.vx += dx / d * (central - d) * 9 * dt; n.vy += dy / d * (central - d) * 9 * dt; }
+  });
+  for (let i = 0; i < lista.length; i++) {
+    const a = lista[i];
+    for (let j = i + 1; j < lista.length; j++) {
+      const b = lista[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 >= aparte * aparte || !d2) continue;
+      const d = Math.sqrt(d2), f = (aparte - d) / aparte * 140 * dt, g = f * .8, lado = (i + j) % 2 ? 1 : -1;
+      a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f;
+      // al tocarse se esquivan hacia un lado (arriba/abajo/al costado), cada uno por su lado, para no quedar trabados de frente
+      a.vx += -dy / d * g * lado; a.vy += dx / d * g * lado; b.vx -= -dy / d * g * lado; b.vy -= dx / d * g * lado;
+    }
+  }
+  lista.forEach(n => {
+    if (n === G.elegido) return;
+    const v = Math.hypot(n.vx, n.vy);
+    if (v > 80) { n.vx *= 80 / v; n.vy *= 80 / v; }
+    n.x += n.vx * dt; n.y += n.vy * dt;
+    if (!n.sale) {
+      const pad = G.alto * .4, o = enObst(n.x, n.y, pad);
+      if (o) {   // quedó sobre un mueble: sale por el borde libre más cercano
+        const c = [[n.x - (o.x0 - pad), o.x0 - pad, n.y, Math.PI], [(o.x1 + pad) - n.x, o.x1 + pad, n.y, 0], [n.y - (o.y0 - pad), n.x, o.y0 - pad, -Math.PI / 2], [(o.y1 + pad) - n.y, n.x, o.y1 + pad, Math.PI / 2]]
+          .filter(k => k[1] > P.x0 && k[1] < P.x1 && k[2] > P.y0 && k[2] < P.y1).sort((a, b) => a[0] - b[0])[0];
+        if (c) { n.x = c[1]; n.y = c[2]; n.rumbo = c[3]; n.vx = Math.cos(c[3]) * n.vel; n.vy = Math.sin(c[3]) * n.vel; }
+      }
+      n.x = Math.max(P.x0 + m * .6, Math.min(P.x1 - m * .6, n.x)); n.y = Math.max(P.y0 + m, Math.min(P.y1 - m, n.y));
+    }
+  });
+}
+
+function cuadro(ms) {
+  G.raf = requestAnimationFrame(cuadro);
+  const dt = Math.min(Math.max(0, ms - (G.antes || ms)) / 1000, .05); G.antes = ms;
+  const t = pausa || SUAVE ? 0 : ms / 1000, cx = G.w / 2, cy = G.h / 2;
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
+  if (IMG_PLANO.complete && IMG_PLANO.naturalWidth) {
+    ctx.save();
+    if (G.vert) { ctx.translate(G.w, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(IMG_PLANO, 0, 0, G.h, G.w); }
+    else ctx.drawImage(IMG_PLANO, 0, 0, G.w, G.h);
+    ctx.restore();
+    ctx.fillStyle = "rgba(7,10,28,.5)"; ctx.fillRect(0, 0, G.w, G.h);   // oscurece el plano para que las figuras se vean
+  }
+
+  const lista = [];
+  G.nodos.forEach((n, id) => {
+    if (n.espera > ms) return;
+    if (n.sale) { n.alfa = Math.max(0, n.alfa - dt * .45); if (n.alfa <= 0 || ms > n.vence) { G.nodos.delete(id); return; } }
+    else n.alfa = Math.min(1, n.alfa + dt * 2.5);
+    lista.push(n);
+  });
+  if (!pausa) mover(lista, dt * (SUAVE ? .6 : 1), ms);
+
+  // ondas de la pista alrededor del centro
+  for (let k = 0; k < 3; k++) { const f = (t * .22 + k / 3) % 1; ctx.beginPath(); ctx.arc(cx, cy, 26 + f * Math.max(G.w, G.h) * .45, 0, Math.PI * 2); ctx.strokeStyle = "#8a4dff"; ctx.globalAlpha = .22 * (1 - f); ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+
+  // enlaces del grafo entre quienes están cerca (violeta cuando se juntan los dos colegios)
+  const cerca = G.alto * 2.3;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < lista.length; i++) {
+    const a = lista[i];
+    for (let j = i + 1; j < lista.length; j++) {
+      const b = lista[j], dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > cerca || Math.abs(dy) > cerca) continue;
+      const d = Math.hypot(dx, dy);
+      if (d > cerca) continue;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = a.a.c === b.a.c ? COLOR[a.a.c] : "#c9a2ff"; ctx.globalAlpha = (1 - d / cerca) * .55 * Math.min(a.alfa, b.alfa); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // figuras bailando
+  lista.forEach(n => {
+    const sp = sprite(n.a.c), grande = n === G.elegido ? 1.8 : n.brilla > ms ? 1.5 + Math.sin(ms / 140) * .15 : 1;
+    const quieta = pausa || SUAVE, giro = quieta ? 0 : Math.sin(t * 3.2 + n.fase) * .16, salto = quieta ? 0 : Math.abs(Math.sin(t * 4 + n.fase)) * -2.2;
+    ctx.save(); ctx.globalAlpha = n.alfa; ctx.translate(n.x, n.y + salto); ctx.rotate(giro);
+    ctx.drawImage(sp.img, -sp.w * grande / 2, -sp.h * grande / 2, sp.w * grande, sp.h * grande);
+    ctx.restore();
+  });
+
+  // centro de la fiesta
+  const late = pausa || SUAVE ? 0 : Math.sin(t * 2.4) * 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 26 + late, 0, Math.PI * 2); ctx.shadowColor = "#f5a623"; ctx.shadowBlur = 24; ctx.fillStyle = "#f5a623"; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = "#ffe9ae"; ctx.stroke();
+  texto("PROM", cx, cy - 7, 10, "#1a1204"); texto("G'30", cx, cy + 6, 13, "#1a1204");
+
+  // ondas de entrada y salida
+  G.ondas = G.ondas.filter(o => ms - o.t < 1400);
+  G.ondas.forEach(o => { const f = Math.max(0, ms - o.t) / 1400; ctx.beginPath(); ctx.arc(o.x, o.y, 10 + f * 60, 0, Math.PI * 2); ctx.strokeStyle = o.color; ctx.globalAlpha = 1 - f; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1; });
+
+  // nombre de quien acaba de entrar o salir
+  lista.filter(n => n.brilla > ms).slice(-4).forEach(n => {
+    const t2 = (n.sale ? "Salió " : "Entró ") + n.a.a;
+    ctx.font = "700 11px Inter, Arial, sans-serif";
+    const w = ctx.measureText(t2).width + 14, x = Math.max(w / 2 + 3, Math.min(G.w - w / 2 - 3, n.x)), y = Math.max(12, n.y - G.alto - 8);
+    ctx.globalAlpha = Math.max(.25, n.alfa); ctx.fillStyle = "#0c1230"; ctx.strokeStyle = n.sale ? "#f5a623" : "#2ee59d"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - 10, w, 20, 10); else ctx.rect(x - w / 2, y - 10, w, 20); ctx.fill(); ctx.stroke();
+    texto(t2, x, y + .5, 11, "#fff", 700); ctx.globalAlpha = 1;
+  });
+  if (!G.total.M && !G.total.S && !G.total.T) texto("Nadie dentro todavía", cx, cy + 48, 12, "#b9c3de", 600);
+}
+const pintarPausa = () => { $("bPausa").textContent = pausa ? "▶ Mover" : "⏸ Pausar"; };
+$("bPausa").onclick = () => { pausa = !pausa; try { localStorage.setItem("grafo_pausa", pausa ? "1" : "0"); } catch (_) {} pintarPausa(); };
+pintarPausa();
+lienzo.addEventListener("click", e => {
+  const r = lienzo.getBoundingClientRect(), x = (e.clientX - r.left) * G.w / r.width, y = (e.clientY - r.top) * G.h / r.height;
+  let mejor = null, d = Math.max(26, G.alto);
+  G.nodos.forEach(n => { const k = Math.hypot(n.x - x, n.y - y); if (!n.sale && k < d) { d = k; mejor = n; } });
+  if (mejor) { G.elegido = mejor; abrirFicha(mejor.a); }
+});
+
+/* ===== Ficha del alumno (como al escanear la pulsera; apoderado y pulsera solo para el staff) ===== */
+const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function abrirFicha(a) {
+  const f = $("ficha"), dentro = a.e === "D";
+  f.innerHTML = `<div class="ficha-caja"><div class="cred">
+    <div class="marca">Prom Party G'30</div>
+    <div class="adorno">★</div>
+    <svg class="silueta" style="color:${COLOR[a.c]}"><use href="${SIMBOLO[a.c]}"/></svg>
+    <span class="rot">${a.c === "T" ? "Staff de la fiesta" : "Alumno"}</span>
+    <div class="nombre">${esc(a.a)}</div>
+    <div class="grado${a.c === "T" ? " oculto" : ""}">
+      <div class="curso"><b>${esc(a.k)}</b><span>Curso</span></div>
+      <div class="caja-d colegio ${a.c === "S" ? "s" : ""}"><span class="rot">Colegio</span><b>${COLEGIO[a.c]}</b></div>
+    </div>
+    ${a.ap && a.c !== "T" ? `<div class="caja-d apod"><span class="rot">Apoderado</span><b>${esc(a.ap)}</b></div>` : ""}
+    <div class="horas"><div class="caja-d"><span class="rot">Entró</span><b>${esc(a.he || "—")}</b></div>${dentro ? "" : `<div class="caja-d"><span class="rot">Salió</span><b>${esc(a.hs || "—")}</b></div>`}</div>
+    <div class="pieta">${a.f ? `<span>Pulsera N.º <b>${esc(a.f)}</b></span>` : ""}<span class="estado ${a.e}">${dentro ? "En la fiesta" : "Se fue"}</span></div>
+    <button class="btn" type="button" id="fCerrar">Cerrar</button>
+  </div></div>`;
+  f.classList.remove("oculto");
+  $("fCerrar").onclick = cerrarFicha; $("fCerrar").focus({ preventScroll: true });
+}
+function cerrarFicha() { $("ficha").classList.add("oculto"); G.elegido = null; }
+$("ficha").addEventListener("click", e => { if (e.target === $("ficha")) cerrarFicha(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarFicha(); });
+
+let anchoPrevio = 0;
+function reajustar() {
+  const a = $("grafo").clientWidth;
+  if (!a || a === anchoPrevio) return;
+  anchoPrevio = a;
+  if (medir() && datos && !G.raf) G.raf = requestAnimationFrame(cuadro);
+}
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(reajustar)).observe($("grafo")); else window.addEventListener("resize", reajustar);
+
+/* últimos movimientos vistos desde que se abrió la página */
+let previos = null;
+function movimientos(alumnos) {
+  const ahora = new Map(conId(alumnos.slice().sort(orden)).map(a => [a.id, a]));
+  if (previos) {
+    const caja = $("movs");
+    ahora.forEach((a, id) => {
+      const antes = previos.get(id);
+      if (antes && antes.e === a.e) return;
+      const d = document.createElement("div"), n = document.createElement("b"), h = document.createElement("span");
+      d.className = a.e; n.textContent = a.a;
+      h.textContent = (a.e === "D" ? "entró " : "salió ") + ((a.e === "D" ? a.he : a.hs) || "");
+      d.append(document.createElement("i"), n, h); caja.prepend(d);
+    });
+    while (caja.children.length > 4) caja.lastChild.remove();
+  }
+  previos = ahora;
+}
+
+/* ---------- listas con búsqueda y filtros ---------- */
+/* Los botones solo se vuelven a crear si cambian: así un toque no se pierde cuando la lista se actualiza sola */
+function chips(cont, opciones, valor, alElegir) {
+  const firma = JSON.stringify([opciones, valor]);
+  if (cont.dataset.firma === firma) return;
+  cont.dataset.firma = firma; cont.textContent = "";
+  opciones.forEach(([v, t, cls, n]) => {
+    const b = document.createElement("button"), c = document.createElement("b");
+    b.type = "button"; b.className = (valor === v ? "on " : "") + (cls || "") + (n ? "" : " cero");
+    b.setAttribute("aria-pressed", valor === v);
+    c.textContent = n; b.append(t, c);
+    b.onclick = () => alElegir(v);
+    cont.append(b);
+  });
+}
+function lista(tipo) {
+  const sec = $("lista-" + tipo), f = filtros[tipo];
+  const todos = datos.alumnos.filter(a => a.e === tipo);
+  // 8A, 8B y 8C siempre en el mismo lugar (aunque estén en cero); otro curso solo aparece si hay alguien de él
+  const cursos = [...CURSOS_FIJOS, ...[...new Set(todos.map(a => a.k).filter(k => k && !CURSOS_FIJOS.includes(k)))].sort()];
+  if (f.cur && !cursos.includes(f.cur)) f.cur = "";
+  const q = norm(f.q).trim();
+  const porNombre = todos.filter(a => !q || norm(a.a).includes(q));
+  // cada botón muestra cuántos aparecerían al tocarlo
+  const delCurso = porNombre.filter(a => !f.cur || a.k === f.cur), delColegio = porNombre.filter(a => !f.col || a.c === f.col);
+  const cuantos = (l, campo, v) => l.filter(a => !v || a[campo] === v).length;
+  chips(sec.querySelector("[data-col]"), [["", "Todos", "", delCurso.length], ["M", "The Mackay School", "m", cuantos(delCurso, "c", "M")], ["S", "St Margaret's", "s", cuantos(delCurso, "c", "S")]], f.col, v => {
+    f.col = v;
+    if (f.cur && v && !datos.alumnos.some(a => a.e === tipo && a.c === v && a.k === f.cur)) f.cur = "";   // ese curso no existe en el otro colegio: se quita
+    lista(tipo);
+  });
+  chips(sec.querySelector("[data-cur]"), [["", "Todos los cursos", "", delColegio.length]].concat(cursos.map(c => [c, c, "", cuantos(delColegio, "k", c)])), f.cur, v => { f.cur = v; lista(tipo); });
+  const vis = porNombre.filter(a => (!f.col || a.c === f.col) && (!f.cur || a.k === f.cur)).sort(orden);
+  sec.querySelector("[data-cuenta]").textContent = vis.length === todos.length ? `${todos.length} alumnos` : `${vis.length} de ${todos.length} alumnos`;
+  const filas = sec.querySelector("[data-filas]"); filas.textContent = "";
+  if (!vis.length) {
+    const p = document.createElement("p"); p.className = "nada";
+    p.textContent = todos.length ? "Nadie coincide con la búsqueda o el filtro." : tipo === "D" ? "Todavía no entra nadie." : "Todavía no se ha ido nadie.";
+    filas.append(p);
+    if (todos.length) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "quitar"; b.textContent = "Quitar filtros";
+      b.onclick = () => { f.q = f.col = f.cur = ""; sec.querySelector("[data-q]").value = ""; lista(tipo); };
+      filas.append(b);
+    }
+    return;
+  }
+  vis.forEach(a => {
+    const fila = document.createElement("div"); fila.className = "fila-a " + a.c.toLowerCase();
+    const d = document.createElement("div"), n = document.createElement("b"), s = document.createElement("small");
+    n.textContent = a.a; s.textContent = COLEGIO[a.c] + " · " + a.k; d.append(n, s);
+    const h = document.createElement("div"); h.className = "hora";
+    const et = document.createElement("span"); et.textContent = tipo === "D" ? "entró" : "salió";
+    h.append(et, document.createTextNode((tipo === "D" ? a.he : a.hs) || "—"));
+    fila.append(figura(a), d, h);
+    fila.tabIndex = 0; fila.setAttribute("role", "button");
+    fila.onclick = () => abrirFicha(a); fila.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirFicha(a); } };
+    filas.append(fila);
+  });
+}
+/* Staff que está dentro del salón: solo el listado (sin contadores de llegada ni de salida) */
+function listaStaff(dentro) {
+  const filas = $("lista-T").querySelector("[data-filas]"); filas.textContent = "";
+  $("nStaffLista").textContent = dentro.length ? "· " + dentro.length : "";
+  if (!dentro.length) { const p = document.createElement("p"); p.className = "nada"; p.textContent = "Nadie del staff dentro ahora."; filas.append(p); return; }
+  dentro.slice().sort(orden).forEach(a => {
+    const fila = document.createElement("div"); fila.className = "fila-a t";
+    const d = document.createElement("div"), n = document.createElement("b"), s = document.createElement("small");
+    n.textContent = a.a; s.textContent = "Staff de la fiesta"; d.append(n, s);
+    const h = document.createElement("div"); h.className = "hora";
+    const et = document.createElement("span"); et.textContent = "entró"; h.append(et, document.createTextNode(a.he || "—"));
+    fila.append(figura(a), d, h);
+    fila.tabIndex = 0; fila.setAttribute("role", "button");
+    fila.onclick = () => abrirFicha(a); fila.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirFicha(a); } };
+    filas.append(fila);
+  });
+}
+["D", "R"].forEach(tipo => {
+  $("lista-" + tipo).querySelector("[data-q]").addEventListener("input", e => { filtros[tipo].q = e.target.value; if (datos) lista(tipo); });
+});
+
+if (!API) { $("errAcceso").textContent = "El sistema todavía no está habilitado."; $("errAcceso").classList.remove("oculto"); }
+else if (codigo) { $("codigo").value = codigo; $("fAcceso").requestSubmit(); }
+</script>
+</body>
+</html>

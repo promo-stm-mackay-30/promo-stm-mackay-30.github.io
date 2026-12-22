@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acceso de staff · Prom Party G'30</title>
+<meta name="theme-color" content="#070a1c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .modos { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:.4rem; }
+  .modos button { font:inherit; font-weight:800; font-size:1rem; color:var(--texto); cursor:pointer; padding:.9rem; border-radius:1rem; border:2px solid var(--borde); background:var(--vidrio); transition:.15s; }
+  .modos button.activo.e { background:rgba(46,229,157,.18); border-color:var(--ok); }
+  .modos button.activo.s { background:rgba(245,166,35,.18); border-color:var(--oro); }
+  /* Escáner: botón de gatillo + visor */
+  .gatillo { display:grid; place-items:center; align-content:center; gap:.5rem; width:min(76%,17rem,26dvh); aspect-ratio:1; margin:.35rem auto; gap:.25rem; border-radius:50%; cursor:pointer; font:inherit; color:#1a1204;
+    border:.55rem solid rgba(255,211,107,.18); background:radial-gradient(circle at 35% 28%,#fff0c4,var(--oro-2) 35%,var(--oro) 72%,#b9740c) padding-box;
+    box-shadow:0 0 0 1px rgba(255,211,107,.55), 0 1.2rem 3rem rgba(245,166,35,.35); transition:transform .12s; animation:latido 2.4s ease-in-out infinite; }
+  .gatillo:active { transform:scale(.95); }
+  .gatillo:disabled { filter:grayscale(1) brightness(.55); animation:none; cursor:default; transform:none; }
+  .gatillo svg { width:min(5rem,8dvh); height:min(5rem,8dvh); }
+  .gatillo b { font-size:min(1.6rem,2.9dvh); letter-spacing:.06em; font-weight:800; }
+  .gatillo small { font-size:min(.72rem,1.7dvh); font-weight:700; opacity:.7; max-width:80%; text-align:center; line-height:1.2; }
+  @keyframes latido { 50% { box-shadow:0 0 0 .8rem rgba(255,211,107,.1), 0 1.2rem 3.5rem rgba(245,166,35,.5); } }
+  .pantalla-cam { position:fixed; inset:0; z-index:15; display:flex; flex-direction:column; gap:.6rem; background:radial-gradient(90% 40% at 50% 0%,#1b2460,transparent 70%),var(--fondo);
+    padding:max(.7rem,env(safe-area-inset-top)) .8rem max(.7rem,env(safe-area-inset-bottom)); }
+  .titulo-cam { text-align:center; font-weight:800; letter-spacing:.14em; font-size:1.05rem; padding:.55rem; border-radius:.9rem; border:2px solid var(--cian); color:var(--cian); }
+  .titulo-cam.e { border-color:var(--ok); color:var(--ok); background:rgba(46,229,157,.12); }
+  .titulo-cam.s { border-color:var(--oro); color:var(--oro-2); background:rgba(245,166,35,.12); }
+  /* el video se centra y se recorta parejo arriba y abajo para que el recuadro de lectura quede al medio */
+  .visor { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; border-radius:1.3rem; overflow:hidden; background:#000; border:1px solid rgba(255,211,107,.5); box-shadow:0 0 2.5rem rgba(25,211,230,.18); }
+  #lector { width:100%; flex:none; }
+  .pantalla-cam .estado-esc { margin:0; }
+  .volver-cam { padding:.85rem; }
+  .laser { position:absolute; left:8%; right:8%; height:2px; background:linear-gradient(90deg,transparent,var(--cian),transparent); box-shadow:0 0 .9rem var(--cian); animation:barrido 1.8s ease-in-out infinite alternate; pointer-events:none; z-index:2; }
+  @keyframes barrido { from { top:18%; } to { top:82%; } }
+  .controles { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+  .controles button { font:inherit; font-weight:700; font-size:.8rem; color:var(--texto); cursor:pointer; padding:.7rem .2rem; min-height:3.8rem; border-radius:1rem; border:1px solid var(--borde); background:var(--vidrio); }
+  .controles button span { display:block; font-size:1.3rem; line-height:1.2; }
+  .controles button.on { background:rgba(255,211,107,.22); border-color:var(--oro-2); color:var(--oro-2); }
+  .controles button:disabled { opacity:.35; cursor:default; }
+  #bLuz { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .estado-esc { text-align:center; color:var(--suave); font-size:.85rem; margin:.6rem 0 0; min-height:1.2rem; }
+
+  /* Modo de la puerta */
+  .modos button:disabled { opacity:.35; cursor:default; border-color:var(--borde); background:var(--vidrio); }
+  .estado-puerta { text-align:center; font-weight:800; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; padding:.4rem; border-radius:.7rem; margin-bottom:.6rem; border:1px dashed var(--borde); color:var(--suave); }
+  .estado-puerta.fiesta { border:1px solid var(--ok); color:var(--ok); background:rgba(46,229,157,.12); }
+  .estado-puerta.simulacro { border:1px solid var(--viol); color:#d9c4ff; background:rgba(138,77,255,.2); }
+  .eventos { display:grid; grid-template-columns:7fr 3fr; gap:.5rem; margin-top:.4rem; }
+  .eventos button { font:inherit; font-weight:800; cursor:pointer; min-height:3.5rem; border-radius:1rem; padding:.5rem .3rem; line-height:1.15; border:1px solid rgba(255,255,255,.3); }
+  .eventos button:active { transform:scale(.97); }
+  .eventos button:disabled { opacity:.3; cursor:default; transform:none; }
+  #bFiesta { font-size:1.05rem; letter-spacing:.06em; color:#fff; background:linear-gradient(115deg,#8a4dff,#d9468f 45%,#f5a623); box-shadow:0 .6rem 1.6rem rgba(217,70,143,.35), inset 0 1px 0 rgba(255,255,255,.35); text-shadow:0 1px 3px rgba(0,0,0,.45); }
+  #bSim { font-size:.8rem; color:var(--texto); background:rgba(138,77,255,.16); border-color:rgba(138,77,255,.6); }
+  #bFiesta.fin, #bSim.fin { background:rgba(255,90,110,.16); border-color:var(--mal); color:#ffd0d6; box-shadow:none; }
+  .titulo-cam.sim { border-color:var(--viol); color:#d9c4ff; background:rgba(138,77,255,.22); }
+  .pin-fiesta { text-align:center; font-size:2rem !important; letter-spacing:.5em; margin:.6rem 0; }
+
+  /* Entrada con huella o Face ID */
+  .bio { display:flex; align-items:center; justify-content:center; gap:.7rem; font-size:1.1rem; margin-bottom:.4rem; }
+  .bio svg { width:1.9rem; height:1.9rem; flex:none; }
+  .o-pin { text-align:center; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--suave); margin:.7rem 0 .2rem; }
+
+  .al-toque { font-size:1.5rem !important; font-weight:800; line-height:1.2; margin:.2rem 0; }
+  /* avisos de lectura rápida: no tapan la cámara ni la detienen */
+  #avisos { position:fixed; z-index:25; left:.8rem; right:.8rem; top:max(.7rem,env(safe-area-inset-top)); display:flex; flex-direction:column; gap:.4rem; pointer-events:none; width:min(100% - 1.6rem,28rem); margin:0 auto; }
+  .aviso { display:flex; align-items:center; gap:.8rem; padding:.7rem .9rem; border-radius:1rem; border:2px solid var(--oro); background:rgba(12,18,48,.97); box-shadow:0 .6rem 2rem rgba(0,0,0,.55); animation:avisoEntra .22s ease-out both; }
+  .aviso.ok { border-color:var(--ok); box-shadow:0 .6rem 2rem rgba(46,229,157,.25); }
+  .aviso.grande { padding:1.15rem 1rem; border-width:3px; border-color:var(--oro); background:rgba(74,50,6,.98); box-shadow:0 .8rem 2.6rem rgba(245,166,35,.45); }
+  .aviso.grande .ic { font-size:2.6rem; } .aviso.grande b { font-size:1.55rem; } .aviso.grande small { font-size:1rem; color:#ffe9ae; }
+  .aviso.mal { border-color:var(--mal); background:rgba(58,10,22,.98); pointer-events:auto; }
+  .aviso .gira { width:1.6rem; height:1.6rem; flex:none; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:var(--oro-2); animation:giro .7s linear infinite; }
+  .aviso .ic { font-size:1.6rem; flex:none; line-height:1; }
+  .aviso b { display:block; font-size:1.1rem; line-height:1.2; overflow-wrap:anywhere; }
+  .aviso small { color:var(--suave); font-size:.82rem; }
+  @keyframes avisoEntra { from { opacity:0; transform:translateY(-.6rem); } }
+  .girando { width:2.6rem; height:2.6rem; margin:.4rem auto .8rem; border-radius:50%; border:4px solid rgba(255,255,255,.15); border-top-color:var(--oro-2); animation:giro .7s linear infinite; }
+  @keyframes giro { to { transform:rotate(360deg); } }
+
+  /* Verificación con el carnet */
+  .carnet-btn { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:.2rem 0 .5rem; font-size:1.1rem; }
+  .carnet-btn span { font-size:1.6rem; line-height:1; }
+  .foto-carnet { display:block; width:100%; font:inherit; font-weight:700; font-size:.9rem; color:var(--oro-2); cursor:pointer; padding:.7rem; border-radius:1rem; border:1px dashed rgba(255,211,107,.6); background:rgba(255,211,107,.08); }
+  .o-manual { font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--suave); margin:.5rem 0 .4rem; }
+  .persona.match { border:2px solid var(--ok); background:rgba(46,229,157,.14); }
+  .coincide { border:2px solid var(--ok); border-radius:1rem; padding:.9rem; margin:.4rem 0 1rem; background:rgba(46,229,157,.1); }
+  .coincide b { display:block; font-size:1.45rem; line-height:1.2; }
+  .coincide small { display:block; color:var(--suave); margin-top:.2rem; }
+
+  /* Credencial al consultar una pulsera */
+  .resultado.pase { overflow:auto; }
+  .resultado.pase .caja { padding:3px; border:0; background:linear-gradient(150deg,#ffe9ae,var(--oro) 30%,#7a5310 50%,var(--cian) 78%,#ffe9ae); box-shadow:0 0 4rem rgba(245,166,35,.3); }
+  .cred { border-radius:1.45rem; padding:1.2rem 1rem 1.1rem; background:radial-gradient(120% 55% at 50% 0%,#202c66,transparent 70%),#0a0f28; }
+  .cred .marca { font-size:.68rem; letter-spacing:.28em; text-transform:uppercase; color:var(--oro-2); font-weight:700; }
+  .cred .rot { display:block; font-size:.64rem; letter-spacing:.3em; text-transform:uppercase; color:var(--suave); }
+  .cred .adorno { display:flex; align-items:center; gap:.7rem; justify-content:center; color:var(--oro); margin:.5rem 0; font-size:.8rem; }
+  .cred .adorno::before, .cred .adorno::after { content:""; height:1px; width:4.5rem; background:linear-gradient(90deg,transparent,var(--oro)); }
+  .cred .adorno::after { transform:scaleX(-1); }
+  .cred .nombre { font-size:clamp(1.9rem,9vw,2.7rem); font-weight:800; line-height:1.08; margin:.25rem 0 .9rem; overflow-wrap:break-word;
+    background:linear-gradient(180deg,#fff,#ffe3a1); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cred .grado { display:grid; grid-template-columns:auto 1fr; gap:.7rem; align-items:stretch; margin-bottom:.7rem; }
+  .cred .curso { display:grid; place-items:center; align-content:center; min-width:6.2rem; padding:.6rem .7rem; border-radius:1.1rem; color:#1a1204; background:linear-gradient(160deg,#fff0c4,var(--oro-2) 40%,var(--oro)); }
+  .cred .curso b { font-size:2.5rem; line-height:1; font-weight:800; }
+  .cred .curso span { font-size:.56rem; letter-spacing:.25em; text-transform:uppercase; font-weight:800; opacity:.65; }
+  .cred .colegio, .cred .apod { border-radius:1.1rem; border:1px solid var(--borde); background:rgba(255,255,255,.06); padding:.7rem .8rem; }
+  .cred .colegio { display:grid; align-content:center; text-align:left; }
+  .cred .colegio b { font-size:1.12rem; line-height:1.25; margin-top:.2rem; }
+  .cred .apod b { display:block; font-size:1.25rem; margin-top:.2rem; }
+  .cred .pieta { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin:.8rem 0 .9rem; font-size:.85rem; color:var(--suave); }
+  .cred .pieta b { color:var(--texto); }
+  .chip { padding:.3rem .7rem; border-radius:99px; font-weight:800; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--borde); }
+  .chip.dentro { border-color:var(--ok); color:var(--ok); background:rgba(46,229,157,.12); }
+  .chip.retirado { border-color:var(--oro); color:var(--oro-2); background:rgba(245,166,35,.12); }
+  .resultado .btn + .btn { margin-top:.6rem; }
+  .contadores { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-bottom:.7rem; text-align:center; }
+  .contadores div { background:var(--vidrio); border:1px solid var(--borde); border-radius:.9rem; padding:.45rem 0; }
+  .contadores b { display:block; font-size:1.45rem; line-height:1.25; }
+  .contadores span { font-size:.65rem; text-transform:uppercase; letter-spacing:.12em; color:var(--suave); }
+  .resultado { position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:1.2rem; background:rgba(4,6,18,.9); backdrop-filter:blur(8px); }
+  .resultado .caja { width:min(100%,28rem); text-align:center; border-radius:1.6rem; padding:1.6rem 1.2rem; border:3px solid; background:#0c1230; }
+  .resultado.ok .caja { border-color:var(--ok); box-shadow:0 0 4rem rgba(46,229,157,.4); }
+  .resultado.mal .caja { border-color:var(--mal); box-shadow:0 0 4rem rgba(255,90,110,.4); }
+  .resultado.conf .caja { border-color:var(--oro); box-shadow:0 0 4rem rgba(245,166,35,.35); }
+  .resultado .ico { font-size:3.6rem; }
+  .resultado h2 { font-size:1.5rem; margin:.3rem 0; }
+  .resultado .alu { font-size:1.2rem; font-weight:700; }
+  .resultado .sub { margin:.2rem 0 1rem; }
+  .persona { display:block; width:100%; text-align:left; font:inherit; color:var(--texto); cursor:pointer; padding:.8rem 1rem; margin-bottom:.55rem; border-radius:.9rem; border:1px solid var(--borde); background:rgba(255,255,255,.07); }
+  .persona:active { background:rgba(46,229,157,.25); }
+  .persona small { display:block; color:var(--suave); }
+  .persona.no { border-color:var(--mal); color:#ffd0d6; text-align:center; font-weight:700; }
+
+  /* Pestañas del panel */
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-bottom:1rem; position:sticky; top:0; z-index:5; padding:.4rem 0 .5rem; background:linear-gradient(var(--fondo) 75%, transparent); }
+  .tabs button { font:inherit; font-weight:700; font-size:.76rem; white-space:nowrap; color:var(--suave); cursor:pointer; padding:.7rem .2rem; border-radius:.9rem; border:1px solid var(--borde); background:var(--vidrio); transition:.15s; }
+  .tabs button.on { color:#1a1204; background:linear-gradient(110deg,var(--oro),var(--oro-2)); border-color:transparent; }
+  textarea, select { width:100%; font:inherit; color:var(--texto); background:rgba(0,0,0,.3); border:1px solid var(--borde); border-radius:.8rem; padding:.8rem .9rem; outline:none; }
+  textarea { resize:vertical; min-height:8rem; line-height:1.45; }
+  select option { color:#000; }
+  textarea:focus, select:focus { border-color:var(--cian); box-shadow:0 0 0 3px rgba(25,211,230,.2); }
+  .nota { font-size:.8rem; color:var(--suave); margin:.4rem 0 .8rem; line-height:1.4; }
+  .busca { display:flex; gap:.5rem; margin-bottom:.8rem; }
+  .busca input { flex:1; min-width:0; }
+  .busca button { flex:none; width:auto; padding:.8rem 1rem; }
+  .reg { border:1px solid var(--borde); border-radius:.9rem; padding:.8rem; margin-bottom:.6rem; background:rgba(255,255,255,.05); }
+  .reg b { display:block; }
+  .reg small { display:block; color:var(--suave); margin-bottom:.5rem; }
+  .res { font-size:.85rem; margin-top:.5rem; line-height:1.4; }
+  .res.ok { color:var(--ok); }
+  .res.mal { color:#ff8a98; }
+  .confirma { border:2px solid var(--oro); border-radius:1rem; padding:.9rem; margin:.8rem 0; background:rgba(245,166,35,.08); }
+  .fila-btn { display:flex; gap:.5rem; margin-top:.6rem; }
+  .fila-btn .btn { padding:.8rem; }
+  .barra { height:.5rem; border-radius:9px; background:rgba(255,255,255,.12); overflow:hidden; margin:.25rem 0 .7rem; }
+  .barra i { display:block; height:100%; background:linear-gradient(90deg,var(--oro),var(--cian)); }
+  .avance b { font-weight:700; }
+  .avance small { color:var(--suave); float:right; }
+  .camp { border:1px solid var(--borde); border-radius:.9rem; padding:.7rem .8rem; margin-bottom:.5rem; background:rgba(255,255,255,.05); font-size:.9rem; }
+  .camp small { display:block; color:var(--suave); }
+  .avance.clic { cursor:pointer; border-radius:.7rem; padding:.35rem .5rem; margin:0 -.5rem; transition:background .15s; }
+  .avance.clic:hover, .avance.clic:focus-visible { background:rgba(255,255,255,.08); outline:none; }
+  .avance.clic b::after { content:" ›"; color:var(--oro); }
+
+  /* Ventana con el detalle de una sala */
+  .modal { position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:.8rem; background:rgba(4,6,18,.9); backdrop-filter:blur(8px); }
+  .modal .hoja { width:min(100%,34rem); max-height:94dvh; overflow:auto; border-radius:1.4rem; border:1px solid var(--borde); background:#0c1230; padding:1.1rem; }
+  .modal .cab { display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem; }
+  .modal .cab h3 { font-size:1.2rem; line-height:1.2; }
+  .modal .cab button { flex:none; font:inherit; font-size:1.3rem; line-height:1; color:var(--texto); background:rgba(255,255,255,.1); border:1px solid var(--borde); border-radius:.7rem; padding:.3rem .65rem; cursor:pointer; }
+  .modal .resumen-sala { color:var(--suave); font-size:.9rem; margin:.3rem 0 .8rem; }
+  .descargas { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:1rem; }
+  .descargas .btn { padding:.75rem .5rem; font-size:.9rem; }
+  .modal h4 { font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; margin:.9rem 0 .4rem; }
+  .modal h4.ok { color:var(--ok); } .modal h4.falta { color:var(--oro-2); }
+  .fila-alu { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.55rem .1rem; border-bottom:1px solid rgba(255,255,255,.08); font-size:.92rem; }
+  .fila-alu small { display:block; color:var(--suave); }
+  .fila-alu a { flex:none; color:var(--cian); font-size:.8rem; text-decoration:none; border:1px solid var(--borde); border-radius:.6rem; padding:.3rem .55rem; }
+  .mus-k { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-bottom:.7rem; text-align:center; }
+  .mus-k div { background:var(--vidrio); border:1px solid var(--borde); border-radius:.9rem; padding:.45rem 0; }
+  .mus-k b { display:block; font-size:1.35rem; }
+  .mus-k span { font-size:.62rem; text-transform:uppercase; letter-spacing:.1em; color:var(--suave); }
+  .filtros-al { display:flex; gap:.4rem; margin-bottom:.8rem; }
+  .filtros-al button { flex:1; font:inherit; font-weight:700; font-size:.85rem; color:var(--texto); background:var(--vidrio); border:1px solid var(--borde); border-radius:99px; padding:.55rem; cursor:pointer; }
+  .filtros-al button.on { background:linear-gradient(110deg,var(--oro),var(--oro-2)); color:#1a1204; border-color:transparent; }
+  .al-fila { display:flex; gap:.6rem; align-items:center; padding:.65rem 0; border-bottom:1px solid rgba(255,255,255,.1); }
+  .al-fila > div { flex:1; min-width:0; }
+  .al-fila b { display:block; overflow-wrap:anywhere; }
+  .al-fila small { display:block; color:var(--suave); font-size:.78rem; overflow-wrap:anywhere; }
+  .al-fila button { flex:none; font:inherit; font-size:.76rem; font-weight:700; color:var(--texto); background:rgba(255,255,255,.1); border:1px solid var(--borde); border-radius:99px; padding:.45rem .7rem; cursor:pointer; }
+  .dj { display:flex; align-items:center; gap:.6rem; padding:.6rem .1rem; border-bottom:1px solid rgba(255,255,255,.08); }
+  .dj .n { width:1.5rem; flex:none; text-align:center; font-weight:800; color:var(--suave); font-size:.85rem; }
+  .dj img, .dj .sin { width:2.6rem; height:2.6rem; flex:none; border-radius:.5rem; object-fit:cover; background:rgba(138,77,255,.35); display:grid; place-items:center; }
+  .dj .tx { flex:1; min-width:0; }
+  .dj .tx b, .dj .tx small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dj .tx small { color:var(--suave); }
+  .dj .tx i { display:block; font-size:.82rem; color:#f6d9ff; white-space:normal; overflow-wrap:anywhere; }
+  .dj .vt { flex:none; font-weight:800; font-size:.85rem; }
+  .dj .acc { flex:none; display:flex; flex-direction:column; gap:.25rem; }
+  .dj .acc a, .dj .acc button { font:inherit; font-size:.72rem; font-weight:700; text-align:center; text-decoration:none; color:var(--cian); background:none; border:1px solid var(--borde); border-radius:.5rem; padding:.25rem .45rem; cursor:pointer; }
+  .dj .acc button { color:#ff9aa6; }
+  .exp { font-size:.6rem; font-weight:800; color:#1a1204; background:var(--suave); border-radius:.25rem; padding:0 .3rem; margin-left:.3rem; vertical-align:middle; }
+
+  /* ---------- Elección de acceso ---------- */
+  .accesos { display:grid; gap:.9rem; }
+  .acceso-rol { display:flex; align-items:center; gap:1rem; width:100%; text-align:left; font:inherit; color:var(--texto); cursor:pointer; padding:1.15rem 1.1rem; border-radius:1.3rem; border:1px solid rgba(255,255,255,.22); background:var(--vidrio);
+    box-shadow:0 .35rem 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); transition:transform .15s, filter .15s; -webkit-tap-highlight-color:transparent; }
+  .acceso-rol:hover { filter:brightness(1.12); transform:translateY(-.15rem); }
+  .acceso-rol:active { transform:translateY(.25rem); box-shadow:0 .05rem 0 rgba(0,0,0,.45); }
+  .acceso-rol:focus-visible { outline:3px solid var(--cian); outline-offset:3px; }
+  .acceso-rol .ico { flex:none; font-size:2.1rem; width:2.8rem; text-align:center; }
+  .acceso-rol strong { display:block; font-size:1.15rem; }
+  .acceso-rol small { display:block; color:var(--suave); font-size:.84rem; line-height:1.4; margin-top:.15rem; }
+  .acceso-rol.puerta { background:linear-gradient(120deg, rgba(46,229,157,.22), var(--vidrio) 70%); border-color:rgba(46,229,157,.55); }
+  .acceso-rol.staff { background:linear-gradient(120deg, rgba(138,77,255,.32), var(--vidrio) 70%); border-color:rgba(170,130,255,.6); }
+  .acceso-rol.admin { background:linear-gradient(120deg, rgba(245,166,35,.26), var(--vidrio) 70%); border-color:rgba(245,166,35,.6); }
+  .cambiar-acceso { background:none; border:none; color:var(--cian); font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; padding:.2rem 0 .8rem; }
+  .espera { text-align:center; padding:2rem 1.2rem; }
+  .espera .ico { font-size:3.4rem; }
+  .espera h2 { margin:.6rem 0 .4rem; }
+
+  /* Lo que cada acceso no puede usar (además, el servidor lo rechaza) */
+  body.rol-puerta .tabs, body.rol-puerta .eventos { display:none !important; }
+  body.rol-staff .tabs { grid-template-columns:repeat(3,1fr); }
+  body.rol-staff .tabs [data-tab=correos], body.rol-staff .solo-admin, body.rol-staff .descargas, body.rol-staff .dj .acc button { display:none !important; }
+
+  /* ¿A quién van los correos del simulacro? */
+  .destinos { display:grid; gap:.5rem; margin:0 0 .8rem; text-align:left; }
+  .destinos label { display:flex; gap:.7rem; align-items:flex-start; margin:0; padding:.7rem .8rem; border-radius:.9rem; border:1px solid var(--borde); background:rgba(255,255,255,.05); cursor:pointer; color:var(--texto); font-weight:700; font-size:.92rem; }
+  .destinos input { margin-top:.2rem; width:1.15rem; height:1.15rem; accent-color:var(--oro); flex:none; }
+  .destinos small { display:block; font-weight:400; color:var(--suave); font-size:.78rem; margin-top:.1rem; }
+  .destinos label:has(input:checked) { border-color:var(--oro); background:rgba(245,166,35,.12); }
+
+  /* ---------- Claves y PIN (solo Admin) ---------- */
+  .clave { margin-bottom:.8rem; }
+  .clave label { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; margin:0 0 .3rem; }
+  .clave label small { font-weight:700; font-size:.68rem; white-space:nowrap; color:var(--suave); }
+  .clave label small.ok { color:var(--ok); }
+  .clave input { width:100%; font:inherit; color:var(--texto); background:rgba(0,0,0,.3); border:1px solid var(--borde); border-radius:.8rem; padding:.75rem .9rem; outline:none; }
+  .clave input:focus { border-color:var(--cian); box-shadow:0 0 0 3px rgba(25,211,230,.2); }
+  .clave input.mal { border-color:var(--mal); box-shadow:0 0 0 3px rgba(255,90,110,.2); }
+  #claves h4 { margin:1.1rem 0 .6rem; }
+  .ver-claves { display:flex; gap:.6rem; align-items:center; margin:.2rem 0 1rem; font-size:.85rem; color:var(--texto); font-weight:400; }
+  .ver-claves input { width:1.15rem; height:1.15rem; accent-color:var(--oro); }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="contenedor">
+  <a class="volver" href="./">← Inicio</a>
+  <h1 id="tituloAcceso">Acceso de staff</h1>
+
+  <section id="elegir" class="accesos oculto">
+    <p class="sub" style="margin:0">¿Qué vas a hacer?</p>
+    <button type="button" class="acceso-rol puerta" data-como="puerta"><span class="ico">🚪</span><span><strong>Control de Acceso</strong><small>Solo escanear entradas y salidas en la puerta</small></span></button>
+    <button type="button" class="acceso-rol staff" data-como="staff"><span class="ico">🎫</span><span><strong>Acceso Staff</strong><small>Puerta, iniciar o finalizar fiesta y simulacro, y ver las listas</small></span></button>
+    <button type="button" class="acceso-rol admin" data-como="admin"><span class="ico">🔑</span><span><strong>Acceso Admin</strong><small>Control total: correos, alumnos, música y cambios</small></span></button>
+  </section>
+
+  <section id="login" class="tarjeta oculto">
+    <button type="button" class="cambiar-acceso" id="volverElegir">← Cambiar de acceso</button>
+    <h2 id="loginTit">Ingreso</h2>
+    <p class="msg mal oculto" id="loginError"></p>
+    <button class="btn bio oculto" id="bBio" type="button"></button>
+    <p class="o-pin oculto" id="oPin">o entra con el PIN</p>
+    <label for="pin" id="pinEti">PIN</label>
+    <input type="password" id="pin" autocomplete="off" inputmode="text">
+    <div style="height:1rem"></div>
+    <button class="btn" id="entrar" type="button">Entrar</button>
+  </section>
+
+  <section id="panel" class="oculto">
+    <nav class="tabs" id="tabs" aria-label="Secciones del panel">
+      <button type="button" data-tab="puerta" class="on">🚪 Puerta</button>
+      <button type="button" data-tab="consultar">🔎 Pulsera</button>
+      <button type="button" data-tab="correos">✉️ Correos</button>
+      <button type="button" data-tab="mas">⚙️ Más</button>
+    </nav>
+
+    <!-- ===== Puerta ===== -->
+    <section id="tab-puerta">
+      <div class="tarjeta espera oculto" id="espera">
+        <div class="ico">⏳</div>
+        <h2>Esperando el inicio</h2>
+        <p class="sub" style="margin:0">El escáner se activa cuando el staff inicia la <b>fiesta</b> o un <b>simulacro</b>. La fiesta también se inicia sola el 16-dic a las 20:00.</p>
+      </div>
+      <div class="contadores">
+        <div><b id="cDentro">–</b><span>Dentro</span></div>
+        <div><b id="cRetirados">–</b><span>Retirados</span></div>
+        <div><b id="cRegistrados">–</b><span>Registrados</span></div>
+      </div>
+      <div class="estado-puerta" id="estadoPuerta" role="status">Fiesta sin iniciar</div>
+      <div class="modos">
+        <button type="button" id="mE" class="activo e" disabled>⬇ ENTRADA</button>
+        <button type="button" id="mS" class="s" disabled>⬆ SALIDA</button>
+      </div>
+      <div id="slot-puerta">
+        <div id="escaner">
+          <button type="button" class="gatillo" id="gatillo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8" stroke-width="1.4"/><path d="M3 12h18"/></svg>
+            <b>ESCANEAR</b><small id="gatilloSub">Pulsa para leer la pulsera</small>
+          </button>
+          <div id="camara" class="pantalla-cam oculto">
+            <div class="titulo-cam" id="tituloCam"></div>
+            <div class="visor"><div id="lector"></div><i class="laser" aria-hidden="true"></i></div>
+            <p class="estado-esc" id="estadoCam" role="status"></p>
+            <div class="controles">
+              <button type="button" id="bCambiar" disabled><span>🔄</span>Cambiar cámara</button>
+              <button type="button" id="bLuz" disabled><span>🔦</span>Linterna / Escáner</button>
+            </div>
+            <button type="button" class="foto-carnet" id="bFoto">📷 ¿No lo detecta? Toma una foto</button>
+            <input type="file" id="fotoCarnet" accept="image/*" capture="environment" hidden>
+            <button type="button" class="btn sec volver-cam" id="bVolver">← Volver</button>
+          </div>
+          <p class="estado-esc" id="estadoEsc" role="status"></p>
+        </div>
+      </div>
+      <div class="eventos">
+        <button type="button" id="bFiesta">✨ INICIAR FIESTA</button>
+        <button type="button" id="bSim">🧪 Simulacro</button>
+      </div>
+      <a class="btn sec solo-admin" href="asistencia.html?admin" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:.6rem">🗺️ Ver plano en vivo (solo Admin)</a>
+    </section>
+
+    <!-- ===== Consultar pulsera (no registra entrada ni salida) ===== -->
+    <section id="tab-consultar" class="oculto">
+      <p class="sub" style="text-align:center">Lee una pulsera para ver de quién es. <b>No registra entrada ni salida.</b></p>
+      <div id="slot-consultar"></div>
+    </section>
+
+    <!-- ===== Correos ===== -->
+    <section id="tab-correos" class="oculto">
+      <div class="tarjeta">
+        <h2>Reenviar confirmación de registro</h2>
+        <p class="nota">Para una familia que ya se registró. Busca por nombre del alumno, apoderado, correo o número de pulsera. Se puede corregir el correo antes de reenviar.</p>
+        <div class="busca">
+          <input type="text" id="rQ" placeholder="Ej.: Ayala o 66" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn" id="rBuscar" type="button">Buscar</button>
+        </div>
+        <div id="rLista"></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Enviar anuncio</h2>
+        <label for="mPara">Para</label>
+        <select id="mPara"><option value="apoderados">Apoderados</option><option value="alumnos">Alumnos (con panel creado)</option><option value="ambos">Apoderados y alumnos</option></select>
+        <div class="fila" style="margin-top:.6rem">
+          <select id="mColegio"><option value="">Todos los colegios</option><option value="The Mackay School">The Mackay School</option><option value="St Margaret's">St Margaret's</option></select>
+          <select id="mCurso"><option value="">Todos los cursos</option><option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option></select>
+        </div>
+        <label for="mAsunto">Asunto</label>
+        <input type="text" id="mAsunto" maxlength="120" placeholder="Ej.: Entrega de pulseras" autocomplete="off">
+        <label for="mMensaje">Mensaje</label>
+        <textarea id="mMensaje" maxlength="3000" placeholder="Escribe aquí el anuncio. Cada persona lo recibirá con «Hola (su nombre),» al inicio."></textarea>
+        <p class="nota" id="mContador">0 / 3000 caracteres · Solo llega a familias ya registradas y alumnos con panel.</p>
+
+        <label for="mPrueba">Enviarte una prueba antes</label>
+        <div class="busca">
+          <input type="email" id="mPrueba" placeholder="tu-correo@gmail.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn sec" id="mProbar" type="button">Probar</button>
+        </div>
+        <p class="res" id="mPruebaRes"></p>
+
+        <button class="btn" id="mEnviar" type="button" style="margin-top:.6rem">Enviar anuncio</button>
+        <div id="mConfirm" class="confirma oculto">
+          <p id="mConfirmTxt" style="margin-bottom:.6rem"></p>
+          <label for="mClave">Escribe ENVIAR para confirmar</label>
+          <input type="text" id="mClave" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <div class="fila-btn">
+            <button class="btn sec" id="mCancelar" type="button">Cancelar</button>
+            <button class="btn" id="mConfirmar" type="button">Confirmar envío</button>
+          </div>
+        </div>
+        <p class="res" id="mRes"></p>
+      </div>
+    </section>
+
+    <!-- ===== Más ===== -->
+    <section id="tab-mas" class="oculto">
+      <div class="tarjeta">
+        <h2>Resumen del registro</h2>
+        <div class="contadores">
+          <div><b id="kReg">–</b><span>Registrados</span></div>
+          <div><b id="kLibres">–</b><span>Cupos libres</span></div>
+          <div><b id="kCuota">–</b><span>Correos hoy</span></div>
+        </div>
+        <div id="kAvance"></div>
+        <p class="nota">Toca un colegio o un curso para ver quién ya se registró y quién falta, y descargar la lista.</p>
+        <p class="nota" id="kNota"></p>
+      </div>
+      <div class="tarjeta solo-admin">
+        <h2>Agregar alumno a la lista</h2>
+        <p class="nota">Para un alumno nuevo que no está en la lista. Al agregarlo, su familia ya puede registrarse con el teléfono del apoderado.</p>
+        <form id="aForm" autocomplete="off" novalidate>
+          <label for="aNombre">Nombre del alumno</label>
+          <input type="text" id="aNombre" maxlength="60" autocomplete="off" placeholder="Ej.: María José">
+          <label for="aApellidos">Apellidos del alumno</label>
+          <input type="text" id="aApellidos" maxlength="80" autocomplete="off" placeholder="Ej.: Pérez Soto">
+          <label for="aApoderado">Apoderado (nombre y apellido)</label>
+          <input type="text" id="aApoderado" maxlength="100" autocomplete="off" placeholder="Ej.: Carolina Soto">
+          <label for="aTel">Teléfono del apoderado</label>
+          <input type="tel" id="aTel" placeholder="+56 9 1234 5678" inputmode="numeric" autocomplete="off">
+          <label for="aColegio">Colegio y curso</label>
+          <div class="fila">
+            <select id="aColegio"><option value="">Colegio…</option><option value="The Mackay School">The Mackay School</option><option value="St Margaret's">St Margaret's</option></select>
+            <select id="aCurso"><option value="">Curso…</option><option value="8A">8A</option><option value="8B">8B</option><option value="8C">8C</option></select>
+          </div>
+          <button class="btn" id="aGuardar" type="submit" style="margin-top:1rem">Agregar a la lista</button>
+          <p class="res" id="aRes"></p>
+        </form>
+        <p class="nota" style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--borde)">Registro de un alumno que ya está en la lista:
+          <a href="registro.html" target="_blank" rel="noopener" style="color:var(--cian);font-weight:700">Abrir registro</a> ·
+          <button type="button" id="copiarReg" style="font:inherit;font-weight:700;color:var(--cian);background:none;border:none;padding:.3rem 0;cursor:pointer;text-decoration:underline">Copiar enlace para la familia</button></p>
+      </div>
+      <div class="tarjeta">
+        <h2>🎶 Música para el DJ</h2>
+        <div class="mus-k"><div><b id="kPed">–</b><span>Canciones</span></div><div><b id="kVot">–</b><span>Votos</span></div><div><b id="kDed">–</b><span>Dedicatorias</span></div></div>
+        <p class="nota" id="kPlaylist"></p>
+        <button class="btn sec" id="bDj" type="button">Ver pedidos y dedicatorias</button>
+        <a class="btn sec" href="dj.html" target="_blank" rel="noopener" style="margin-top:.7rem">🎧 Abrir pantalla del DJ</a>
+      </div>
+      <div class="tarjeta solo-admin">
+        <h2>📱 Panel de alumnos</h2>
+        <p class="nota" id="alEstado">Revisando…</p>
+        <div class="mus-k"><div><b id="alActivos">–</b><span>Alumnos</span></div><div><b id="alFotos">–</b><span>Fotos</span></div><div><b id="alRep">–</b><span>Reportadas</span></div></div>
+        <p class="nota" id="alEspacio"></p>
+        <button class="btn" id="bAlAbrir" type="button" disabled>Abrir el panel</button>
+        <button class="btn sec" id="bAlFotos" type="button" style="margin-top:.7rem">Ver y moderar fotos</button>
+        <button class="btn sec" id="bAlLista" type="button" style="margin-top:.7rem">Ver alumnos</button>
+        <button class="btn sec" id="bAlAvisos" type="button" style="margin-top:.7rem">Enviar avisos pendientes</button>
+        <p class="res" id="alRes"></p>
+      </div>
+      <div class="tarjeta solo-admin">
+        <h2>🔐 Claves y PIN</h2>
+        <p class="nota">Cambia las claves de Admin, Staff y Control de Acceso, y los PIN para iniciar la fiesta o el simulacro.</p>
+        <button class="btn sec" id="bClaves" type="button">Cambiar claves</button>
+        <p class="res" id="clavesAviso"></p>
+      </div>
+      <div class="tarjeta solo-admin">
+        <h2>Envíos de anuncios</h2>
+        <div id="kCamp"><p class="nota">Aún no hay envíos.</p></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Entrada con huella o Face ID</h2>
+        <p class="nota" id="bioEstado">Revisando este teléfono…</p>
+        <button class="btn sec oculto" id="bBioAct" type="button"></button>
+        <p class="res" id="bioRes"></p>
+      </div>
+    </section>
+
+    <button class="btn sec" id="salir" type="button" style="margin-top:.5rem;padding:.8rem">Cerrar sesión</button>
+  </section>
+</main>
+
+<div id="lectorFoto" hidden></div>
+<div id="resultado" class="resultado oculto"><div class="caja" id="caja"></div></div>
+<div id="avisos" aria-live="polite"></div>
+
+<div id="sala" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="salaTit">
+  <div class="hoja">
+    <div class="cab"><h3 id="salaTit"></h3><button type="button" id="salaCerrar" aria-label="Cerrar">×</button></div>
+    <p class="resumen-sala" id="salaResumen"></p>
+    <div class="descargas" id="salaDescargas">
+      <button class="btn" type="button" id="dImg">🖼️ Imagen</button>
+      <button class="btn" type="button" id="dPdf">📄 PDF</button>
+      <button class="btn sec" type="button" id="dCsv">📊 Excel (CSV)</button>
+      <button class="btn sec oculto" type="button" id="dComp">📤 Compartir</button>
+    </div>
+    <p class="res" id="salaRes"></p>
+    <div id="salaListas"></div>
+  </div>
+</div>
+
+<div id="dj" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="djTit">
+  <div class="hoja">
+    <div class="cab"><h3 id="djTit">🎶 Música para el DJ</h3><button type="button" id="djCerrar" aria-label="Cerrar">×</button></div>
+    <p class="resumen-sala" id="djResumen">Cargando…</p>
+    <div class="descargas">
+      <button class="btn" type="button" id="djCopiar">📋 Copiar lista</button>
+      <button class="btn sec" type="button" id="djCsv">📊 Excel (CSV)</button>
+    </div>
+    <p class="res" id="djRes"></p>
+    <div id="djListas"></div>
+  </div>
+</div>
+
+<div id="alModal" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="alTit">
+  <div class="hoja">
+    <div class="cab"><h3 id="alTit"></h3><button type="button" id="alCerrar" aria-label="Cerrar">×</button></div>
+    <div class="filtros-al" id="alFiltros"><button type="button" data-f="reportadas">Reportadas</button><button type="button" data-f="todas">Todas</button><button type="button" data-f="ocultas">Ocultas</button></div>
+    <p class="res" id="alModalRes"></p>
+    <div id="alCuerpo"></div>
+    <button class="btn sec oculto" id="alMas" type="button">Ver más</button>
+  </div>
+</div>
+
+<div id="claves" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="clavesTit">
+  <div class="hoja">
+    <div class="cab"><h3 id="clavesTit">🔐 Claves y PIN</h3><button type="button" id="clavesCerrar" aria-label="Cerrar">×</button></div>
+    <p class="resumen-sala">Deja en blanco lo que no quieras cambiar. Por seguridad, las claves actuales no se muestran.</p>
+    <form id="clavesForm" autocomplete="off" novalidate>
+      <div class="clave"><label for="k_actual"><span>Tu PIN de Admin actual</span></label><input type="password" id="k_actual" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <h4>Claves de acceso</h4>
+      <div class="clave"><label for="k_admin"><span>Nuevo PIN de Admin</span><small id="h_admin"></small></label><input type="password" id="k_admin" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 8 caracteres"></div>
+      <div class="clave" id="c_admin2" hidden><label for="k_admin2"><span>Repite el nuevo PIN de Admin</span></label><input type="password" id="k_admin2" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></div>
+      <div class="clave"><label for="k_staff"><span>Nuevo PIN de Staff</span><small id="h_staff"></small></label><input type="password" id="k_staff" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
+      <div class="clave"><label for="k_puerta"><span>Nuevo PIN de Control de Acceso</span><small id="h_puerta"></small></label><input type="password" id="k_puerta" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
+      <div class="clave" id="c_dj" hidden><label for="k_dj"><span>Nuevo PIN del Modo DJ</span><small id="h_dj"></small></label><input type="password" id="k_dj" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Mínimo 6 caracteres"></div>
+      <h4>Para iniciar o finalizar</h4>
+      <div class="clave"><label for="k_fiesta"><span>Nuevo PIN de la fiesta</span><small id="h_fiesta"></small></label><input type="password" id="k_fiesta" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" inputmode="numeric" placeholder="4 a 12 números"></div>
+      <div class="clave"><label for="k_simulacro"><span>Nuevo PIN del simulacro</span><small id="h_simulacro"></small></label><input type="password" id="k_simulacro" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" inputmode="numeric" placeholder="4 a 12 números"></div>
+      <label class="ver-claves"><input type="checkbox" id="k_ver"> Mostrar lo que escribo</label>
+      <p class="res" id="clavesRes"></p>
+      <button class="btn" id="clavesOk" type="submit">Guardar cambios</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="galeria.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const API = window.API_URL;
+let pin = "", modo = "entrada", ocupado = false, tabActual = "puerta", evento = "";   // evento: "" | "fiesta" | "simulacro" (lo define el servidor)
+
+let tk = "";   // pase firmado que entrega el servidor al entrar: se usa en vez del PIN (si el PIN cambia, deja de servir)
+let como = "", correosSim = "", destinoCorreo = "";   // como: "puerta" | "staff" | "admin" (el botón elegido)
+try { pin = sessionStorage.getItem("pin_g30") || ""; tk = sessionStorage.getItem("tk_g30") || ""; como = sessionStorage.getItem("como_g30") || ""; } catch (_) {}
+const ACCESOS = { puerta: "Control de Acceso", staff: "Acceso Staff", admin: "Acceso Admin" };
+if (!ACCESOS[como]) como = "";
+
+async function api(body) {
+  const r = await (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ pin: tk ? "" : pin, tk, como }, body)) })).json();
+  if (r && r.tk) { tk = r.tk; try { sessionStorage.setItem("tk_g30", tk); } catch (_) {} }
+  return r;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* sonido y vibración */
+function pitar(ok) {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.type = "sine"; o.frequency.value = ok ? 880 : 220; g.gain.value = .15;
+    o.start(); o.stop(a.currentTime + (ok ? .15 : .45));
+  } catch (_) {}
+  if (navigator.vibrate) navigator.vibrate(ok ? 80 : [200, 80, 200]);
+}
+
+let finTimer = 0;
+function mostrar(tipo, html) {
+  clearTimeout(finTimer);   // cualquier pantalla nueva cancela el regreso automático
+  $("resultado").className = "resultado " + tipo;
+  $("caja").innerHTML = html;
+}
+function cerrar() { clearTimeout(finTimer); $("resultado").className = "resultado oculto"; ocupado = false; }
+const botonesFin = '<button class="btn" id="sig" type="button">Escanear siguiente</button><button class="btn sec" id="ok" type="button">Cerrar</button>';
+/* seg > 0: el resultado se cierra solo y la cámara queda lista para la siguiente persona (los botones siguen sirviendo para adelantarlo) */
+function activarFin(seg) {
+  $("ok").onclick = cerrar; $("sig").onclick = () => { cerrar(); encender(); };
+  if (seg) finTimer = setTimeout(() => { if ($("resultado").classList.contains("oculto") || !$("sig")) return; cerrar(); encender(); }, seg * 1000);
+}
+
+async function contadores() {
+  try {
+    const r = await api({ accion: "presentes" });
+    if (r.auth === false) return cerrarSesion();
+    if (r.ok) { $("cDentro").textContent = r.dentro; $("cRetirados").textContent = r.retirados; $("cRegistrados").textContent = r.registrados; correosSim = r.correos || ""; pintarEvento(r.evento); }
+  } catch (_) {}
+}
+
+/* ===== Iniciar Fiesta / Simulacro: activan ENTRADA, SALIDA y el escáner de la puerta en todos los teléfonos ===== */
+const INICIO_FIESTA = new Date("2026-12-16T20:00:00-03:00").getTime();   // el servidor (v17+) inicia la fiesta solo a esta hora (hora Chile)
+function pintarEvento(nuevo) {
+  const sinServidor = nuevo === undefined;
+  evento = nuevo || "";
+  const on = !!evento;
+  $("mE").disabled = $("mS").disabled = !on;
+  $("gatillo").disabled = tabActual === "puerta" && !on;
+  $("gatilloSub").textContent = tabActual === "consultar" ? "Ver de quién es" : on ? "Pulsa para leer la pulsera" : "Inicia la fiesta primero";
+  const e = $("estadoPuerta");
+  e.className = "estado-puerta " + evento;
+  e.textContent = sinServidor ? "Falta publicar la nueva versión del servidor" : evento === "fiesta" ? "🎉 Fiesta en curso"
+    : evento === "simulacro" ? (correosSim === "apoderados" ? "🧪 Simulacro · ⚠ los correos van a los APODERADOS" : "🧪 Simulacro · correos solo al organizador")
+    : Date.now() < INICIO_FIESTA ? "Fiesta sin iniciar · inicio automático 16-dic 20:00" : "Fiesta sin iniciar";
+  /* Control de Acceso: sin fiesta ni simulacro no hay escáner */
+  const esperando = como === "puerta" && !on;
+  $("espera").classList.toggle("oculto", !esperando);
+  ["#tab-puerta .contadores", "#estadoPuerta", "#tab-puerta .modos", "#slot-puerta"].forEach(q => document.querySelector(q).classList.toggle("oculto", esperando));
+  if (esperando) apagar();
+  const f = $("bFiesta"), m = $("bSim");
+  f.textContent = evento === "fiesta" ? "■ Finalizar fiesta" : "✨ INICIAR FIESTA";
+  m.textContent = evento === "simulacro" ? "■ Finalizar" : "🧪 Simulacro";
+  f.classList.toggle("fin", evento === "fiesta"); m.classList.toggle("fin", evento === "simulacro");
+  f.disabled = evento === "simulacro"; m.disabled = evento === "fiesta";
+}
+function pedirPin(tipo) {
+  const fin = evento === tipo, nombre = tipo === "fiesta" ? "la fiesta" : "el simulacro";
+  ocupado = true;
+  mostrar("conf", `<div class="ico">${tipo === "fiesta" ? "🎉" : "🧪"}</div><h2>${fin ? "Finalizar" : "Iniciar"} ${nombre}</h2>
+    <p class="sub">${fin ? "Entrada y salida quedarán desactivadas en todos los teléfonos." : tipo === "fiesta" ? "Los movimientos serán reales y los apoderados recibirán correos." : "Prueba: no toca los datos reales. Elige a quién llegan los correos de retiro."}</p>
+    ${!fin && tipo === "simulacro" ? `<div class="destinos" role="radiogroup" aria-label="Correos del simulacro">
+      <label><input type="radio" name="destino" value="admin" checked><span>Solo al organizador<small>Ninguna familia recibe nada</small></span></label>
+      <label><input type="radio" name="destino" value="apoderados"><span>A los apoderados<small>Correos reales marcados «SIMULACRO», a la familia de cada alumno que se retire</small></span></label></div>` : ""}
+    <input type="password" class="pin-fiesta" id="pinFiesta" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="PIN" placeholder="PIN">
+    <p class="res mal" id="pinRes"></p>
+    <button class="btn" id="pinOk" type="button">Confirmar</button><button class="btn sec" id="pinNo" type="button">Cancelar</button>`);
+  $("pinNo").onclick = cerrar;
+  const destino = () => { const r = document.querySelector('input[name="destino"]:checked'); return r ? r.value : ""; };
+  document.querySelectorAll('input[name="destino"]').forEach(r => r.onchange = () => $("pinOk").textContent = destino() === "apoderados" ? "Iniciar y escribir a las familias" : "Confirmar");
+  const enviar = async () => {
+    const b = $("pinOk"), clave = $("pinFiesta").value.trim(); if (!clave) return;
+    b.disabled = true; b.textContent = "Verificando…";
+    try {
+      if (fin) api({ accion: "avisar", evento: tipo }).catch(() => {});   // antes de cerrar: que no quede ningún correo de retiro sin salir
+      const r = await api({ accion: fin ? "finalizar" : "activar", tipo, clave, correos: destino() });
+      if (r.auth === false) return cerrarSesion();
+      if (!r.ok) { $("pinRes").textContent = r.msg === "Acción desconocida" ? "Falta publicar la nueva versión del servidor." : r.msg; $("pinFiesta").value = ""; }
+      else { cerrar(); correosSim = r.correos || ""; pintarEvento(r.evento); contadores(); return; }
+    } catch (_) { $("pinRes").textContent = "Sin conexión con el servidor."; }
+    b.disabled = false; b.textContent = "Confirmar";
+  };
+  $("pinOk").onclick = enviar;
+  $("pinFiesta").addEventListener("keydown", ev => { if (ev.key === "Enter") enviar(); });
+  $("pinFiesta").focus();
+}
+$("bFiesta").onclick = () => pedirPin("fiesta");
+$("bSim").onclick = () => pedirPin("simulacro");
+
+/* El QR de la pulsera trae una dirección (…/#TOKEN). También se acepta el token solo. */
+function extraerToken(txt) {
+  txt = String(txt || "").trim();
+  const i = txt.lastIndexOf("#");
+  return (i >= 0 ? txt.slice(i + 1) : txt).trim();
+}
+
+/* ===== Nómina en el teléfono: permite mostrar el nombre al instante, mientras el servidor confirma ===== */
+let nomina = new Map(), nominaEn = 0;
+const estadoLocal = new Map(), tocadoLocal = new Map();   // hash → presencia según este teléfono ('D' dentro, 'R' retirado, '') y cuándo la tocó
+async function cargarNomina(maxEdad = 120000) {
+  if (Date.now() - nominaEn < maxEdad) return;
+  nominaEn = Date.now();
+  try {
+    const r = await api({ accion: "nomina" });
+    if (r.ok && r.alumnos) {
+      nomina = new Map(r.alumnos.map(a => [a.h, a]));
+      const ahora = Date.now();   // la presencia del servidor manda, salvo lo que este teléfono acaba de registrar (aún puede no estar guardado)
+      nomina.forEach((a, h) => { if (a.p !== undefined && ahora - (tocadoLocal.get(h) || 0) > 10000) estadoLocal.set(h, a.p); });
+    } else nominaEn = 0;
+  } catch (_) { nominaEn = 0; }
+}
+async function deLaNomina(token) {
+  try {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+    return nomina.get(Array.from(d.slice(0, 8), b => b.toString(16).padStart(2, "0")).join("")) || null;
+  } catch (_) { return null; }
+}
+/* cada lectura tiene un número: si llega tarde la respuesta de una anterior, no pisa la pantalla actual */
+let turno = 0;
+
+/* Lectura rápida (entrada, y salida del staff): la cámara NO se apaga y el aviso sale al instante, sin esperar al servidor.
+   El teléfono ya sabe quién está dentro (la nómina trae la presencia y se refresca cada 5 s), así que decide en el acto:
+   · dentro/retirado según su registro → ROJO inmediato.  · no estaba → VERDE inmediato.
+   El servidor guarda y confirma por detrás. Si el servidor no está de acuerdo, el aviso se vuelve una ALARMA ("no dejar pasar"). */
+const recientes = new Map(); let tCont = 0;
+async function leerRapido(token, ya) {
+  const t0 = Date.now();
+  recientes.forEach((t, k) => { if (t0 - t > 8000) recientes.delete(k); });
+  if (recientes.has(token)) return;          // la misma credencial sigue frente a la cámara: no se repite
+  recientes.set(token, t0);
+  if (navigator.vibrate) navigator.vibrate(40);
+  armarTiempoCam();
+  const staff = !!ya && /^staff$/i.test(String(ya.k).trim()), salida = modo === "salida";
+  const h = ya ? ya.h : "", pres = ya && ya.p !== undefined ? (estadoLocal.has(h) ? estadoLocal.get(h) : ya.p) : null;
+  let previo = null;                          // veredicto inmediato: "ok" | "dentro" | "retirado" | "salio" | "noDentro" | null (hay que esperar al servidor)
+  // una credencial de staff se trata igual que la de un alumno: si ya está dentro no vuelve a entrar, y si ya salió no vuelve a salir
+  if (pres !== null) previo = salida ? (pres === "D" ? "ok" : pres === "R" ? "salio" : "noDentro") : pres === "D" ? "dentro" : pres === "R" && !staff ? "retirado" : "ok";
+  const nombre = ya ? ya.a : "Verificando…", datos = ya ? ya.k + " · Pulsera " + ya.f : "";
+  const el = document.createElement("div"); el.className = "aviso"; let reloj = 0;
+  const ver = (clase, icono, titulo, sub, ms) => {
+    clearTimeout(reloj);
+    el.className = "aviso " + clase;
+    el.innerHTML = (icono ? `<span class="ic">${icono}</span>` : '<i class="gira"></i>') + `<div><b>${esc(titulo)}</b><small>${esc(sub)}</small></div>`;
+    if (ms) { el.onclick = () => el.remove(); reloj = setTimeout(() => el.remove(), ms); }
+  };
+  const alarma = () => { pitar(false); if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]); };
+  $("avisos").prepend(el);
+  while ($("avisos").children.length > 4) { const k = [...$("avisos").children].reverse().find(x => !x.classList.contains("mal")) || $("avisos").lastChild; k.remove(); }   // se quitan primero los avisos viejos que no son alarmas
+  const que = salida ? "SALIDA" : "ENTRADA";
+  /* Cuando SALE un staff, el aviso es grande y dura varios segundos: quien está en la puerta debe verificar que sea esa persona */
+  const saleStaff = () => { pitar(true); setTimeout(() => pitar(true), 220); if (navigator.vibrate) navigator.vibrate([120, 80, 120]); ver("ok grande", "🧍", "SALE STAFF: " + nombre, "Verifica que sea esa persona · " + datos, 5000); };
+  const MAL = { dentro: "QR YA USADO: ya está dentro", retirado: "YA FUE RETIRADO", salio: "QR YA USADO: ya salió", noDentro: "NO ESTÁ DENTRO" };
+  if (previo === "ok") { estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, t0); if (salida && staff) saleStaff(); else { pitar(true); ver("ok", "✅", nombre, que + " REGISTRADA · " + datos, 2800); } }
+  else if (previo) { pitar(false); ver("mal", "⛔", nombre, MAL[previo] + " · " + datos, 6500); }
+  else ver("", "", nombre, (datos ? datos + " · " : "") + (salida ? "Registrando salida…" : "Registrando entrada…"));
+  try {
+    const r = await api({ accion: "escanear", token, modo, evento });      // el servidor guarda y confirma (también anota los intentos rechazados)
+    if (r.auth === false) { el.remove(); return cerrarSesion(); }
+    if (r.recargar) contadores();
+    if (r.requiere === "confirmar") { el.remove(); recientes.delete(token); ocupado = true; pitar(true); await apagar(); return mostrarPersonas({ token, r }); }
+    const detalle = [r.msg, r.curso, r.folio ? "Cupo " + r.folio : ""].filter(Boolean).join(" · ");
+    if (r.ok) {
+      if (previo === "ok") { /* el servidor confirmó lo que ya se mostró */ }
+      else if (salida && staff) saleStaff();
+      else { pitar(true); ver("ok", "✅", r.alumno || nombre, previo ? detalle + " (estado actualizado)" : detalle, 2800); }
+      if (h) { estadoLocal.set(h, salida ? "R" : "D"); tocadoLocal.set(h, Date.now()); }
+    } else if (previo === "ok") {            // se mostró VERDE y el servidor la rechaza: alarma
+      alarma(); ver("mal", "🚨", "¡RECHAZADA! NO DEJAR PASAR", (r.alumno || nombre) + " · " + r.msg, 12000);
+      if (h) { estadoLocal.set(h, /retirad/i.test(r.msg) ? "R" : "D"); tocadoLocal.set(h, Date.now()); }
+    } else if (!previo) { pitar(false); ver("mal", "⛔", r.alumno || r.msg, r.alumno ? detalle : (r.curso || ""), 6500); }
+    clearTimeout(tCont); tCont = setTimeout(contadores, 800);
+  } catch (_) {
+    recientes.delete(token);
+    if (previo === "ok") { if (h) { estadoLocal.set(h, pres); tocadoLocal.set(h, 0); } alarma(); ver("mal", "📡", "SIN CONEXIÓN: NO SE GUARDÓ", nombre + " · vuelve a escanear antes de dejar pasar", 12000); }
+    else if (!previo) { pitar(false); ver("mal", "📡", "Sin conexión", "No se registró nada: vuelve a escanear.", 6500); }
+  }
+}
+
+async function alLeer(leido) {
+  const token = extraerToken(leido);
+  if (!carnet && lector && tabActual === "puerta") {
+    const ya0 = await deLaNomina(token);
+    if (modo === "entrada" || (ya0 && /^staff$/i.test(String(ya0.k).trim()))) return leerRapido(token, ya0);
+  }
+  apagar();                               // lee y apaga cámara y luz, sin esperar a que termine
+  if (ocupado) return;
+  ocupado = true;
+  if (navigator.vibrate) navigator.vibrate(40);
+  if (carnet) { const c = carnet; carnet = null; return verificarCarnet(c, leido); }
+  const yo = ++turno, ya = await deLaNomina(token);
+  if (tabActual === "consultar") return consultar(token, ya, yo);
+  mostrar("conf", `<div class="girando"></div>`
+    + (ya ? `<h2 class="al-toque">${esc(ya.a)}</h2><p class="sub">${esc(ya.k)} · Pulsera ${esc(ya.f)}<br>${modo === "salida" ? "Buscando quién puede retirar…" : "Registrando la entrada…"}</p>` : "<h2>Verificando…</h2>"));
+  try {
+    const r = await api({ accion: "escanear", token, modo, evento });
+    if (r.auth === false) return cerrarSesion();
+    if (r.recargar) contadores();
+    if (yo !== turno) return;
+    if (r.requiere === "confirmar") { pitar(true); return mostrarPersonas({ token, r }); }
+    pitar(r.ok);
+    mostrar(r.ok ? "ok" : "mal",
+      `<div class="ico">${r.ok ? "✅" : "⛔"}</div><h2>${esc(r.msg)}</h2>`
+      + (r.alumno ? `<p class="alu">${esc(r.alumno)}</p><p class="sub">${esc(r.curso)} · Cupo ${esc(r.folio)}</p>` : "")
+      + botonesFin);
+    activarFin(r.ok ? 2.5 : 4); contadores();
+  } catch (_) {
+    pitar(false);
+    mostrar("mal", `<div class="ico">📡</div><h2>Sin conexión</h2><p class="sub">No se registró nada. Intenta de nuevo.</p>` + botonesFin);
+    activarFin();
+  }
+}
+
+/* ===== Salida: elegir quién retira, a mano o leyendo el QR del reverso del carnet ===== */
+const ICO_CARNET = '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="vertical-align:-.25em"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.3 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h4"/></svg>';
+let carnet = null;   // { token, r } mientras la cámara está leyendo un carnet
+function mostrarPersonas(c, marcar) {
+  const r = c.r; ocupado = true;
+  mostrar("conf", `<div class="ico">🧑‍🤝‍🧑</div><h2>${esc(r.alumno)}</h2><p class="sub">${esc(r.curso)} · Cupo ${esc(r.folio)}<br>¿Quién retira al alumno? Verifica su identidad.</p>`
+    + `<button class="btn carnet-btn" id="bCarnet" type="button"><span>${ICO_CARNET}</span>Escanear QR del carnet</button>`
+    + `<p class="o-manual">o elige manualmente</p>`
+    + r.personas.map(p => `<button class="persona${marcar === p.i ? " match" : ""}" data-i="${p.i}"><b>${esc(p.nombre)}</b><small>${esc(p.rol)}${p.rut ? " · RUT " + esc(p.rut) : " · sin RUT registrado"} · ${esc(p.tel)}</small></button>`).join("")
+    + `<button class="persona no" data-i="NO">❌ La persona NO coincide</button>`
+    + `<button class="persona" data-cancel="1" style="text-align:center;opacity:.8">Cancelar</button>`);
+  $("bCarnet").onclick = () => leerCarnet(c);
+  document.querySelectorAll("#caja .persona").forEach(b => b.onclick = () => {
+    if (b.dataset.cancel) return cerrar();
+    retirar(c.token, b.dataset.i);
+  });
+}
+function leerCarnet(c) {
+  carnet = c; $("resultado").className = "resultado oculto"; ocupado = false;
+  encender();
+}
+
+/* Respaldo: foto con la cámara normal del teléfono (enfoca mejor) y se lee el QR de la imagen */
+let fotoDe = null, eligiendoFoto = false;
+async function leerFoto(archivo) {
+  const img = await createImageBitmap(archivo), max = 2200, k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  const f = new File([await new Promise(r => c.toBlob(r, "image/jpeg", .92))], "carnet.jpg", { type: "image/jpeg" });
+  return new Html5Qrcode("lectorFoto", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } }).scanFile(f, false);
+}
+$("bFoto").onclick = () => { fotoDe = carnet || { pulsera: true }; eligiendoFoto = true; $("fotoCarnet").value = ""; $("fotoCarnet").click(); };
+async function fotoCancelada() {
+  if (!eligiendoFoto) return;
+  eligiendoFoto = false; const c = fotoDe; carnet = null; await apagar(); if (c && c.r) mostrarPersonas(c);   // fotoDe se conserva: si la foto llega tarde, igual se lee
+}
+$("fotoCarnet").addEventListener("cancel", fotoCancelada);
+$("fotoCarnet").addEventListener("change", async e => {
+  const archivo = e.target.files && e.target.files[0], c = fotoDe;
+  eligiendoFoto = false; fotoDe = null; carnet = null;
+  await apagar();
+  if (!archivo || !c) { if (c && c.r) mostrarPersonas(c); return; }
+  ocupado = true;
+  mostrar("conf", `<div class="ico">⏳</div><h2>Leyendo ${c.r ? "el carnet" : "la pulsera"}…</h2>`);
+  let txt = "";
+  try { txt = await leerFoto(archivo); } catch (_) {}
+  if (c.r) return verificarCarnet(c, txt);
+  if (txt) { ocupado = false; return alLeer(txt); }          // pulsera: sigue el camino normal (entrada, salida o consulta)
+  pitar(false);
+  mostrar("mal", `<div class="ico">📷</div><h2>No se encontró un QR en la foto</h2><p class="sub">Acércate un poco, que el QR se vea nítido y sin reflejo, y vuelve a intentar.</p>` + botonesFin);
+  activarFin();
+});
+
+/* RUT: "12.345.678-5" si el dígito verificador es correcto, si no "" */
+function normRut(x) {
+  const t = String(x == null ? "" : x).toUpperCase().replace(/[^0-9K]/g, "");
+  if (t.length < 8 || t.length > 9) return "";
+  const cuerpo = t.slice(0, -1), dv = t.slice(-1);
+  if (!/^\d{7,8}$/.test(cuerpo)) return "";
+  let suma = 0, m = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--) { suma += Number(cuerpo[i]) * m; m = m === 7 ? 2 : m + 1; }
+  const res = 11 - (suma % 11), esperado = res === 11 ? "0" : res === 10 ? "K" : String(res);
+  return dv === esperado ? cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + dv : "";
+}
+/* El QR del carnet chileno es una dirección del Registro Civil con "RUN=12345678-5"; también se acepta un RUT suelto en el texto */
+function rutDelCarnet(txt) {
+  const t = String(txt || ""), run = t.match(/RUN=([0-9.]{7,10}-?[0-9kK])/i);
+  const candidatos = run ? [run[1]] : (t.match(/\d{1,2}\.?\d{3}\.?\d{3}-?[0-9kK]/g) || []);
+  for (const c of candidatos) { const n = normRut(c); if (n) return n; }
+  return "";
+}
+function verificarCarnet(c, leido) {
+  const r = c.r, rut = rutDelCarnet(leido);
+  const otra = `<button class="btn" id="cOtra" type="button">${ICO_CARNET} Escanear otro carnet</button><button class="btn sec" id="cLista" type="button">Elegir manualmente</button>`;
+  const enlazar = () => { $("cOtra").onclick = () => leerCarnet(c); $("cLista").onclick = () => mostrarPersonas(c); };
+  if (!rut) {
+    pitar(false);
+    mostrar("mal", `<div class="ico">${ICO_CARNET}</div><h2>No se encontró un RUT</h2><p class="sub">Ese código no es el QR del reverso del carnet, o no se leyó bien. Prueba de nuevo o elige manualmente.</p>` + otra);
+    return enlazar();
+  }
+  const p = r.personas.find(x => normRut(x.rut) === rut);   // el primero que coincide (apoderado, luego autorizados)
+  if (!p) {
+    pitar(false);
+    mostrar("mal", `<div class="ico">⛔</div><h2>RUT no autorizado</h2><p class="sub">El carnet ${esc(rut)} no está entre las personas autorizadas para retirar a <b>${esc(r.alumno)}</b>.</p>`
+      + otra + `<button class="btn sec" id="cNo" type="button" style="margin-top:.6rem;border-color:var(--mal);color:#ffd0d6">❌ Bloquear salida</button>`);
+    enlazar(); $("cNo").onclick = () => retirar(c.token, "NO");
+    return;
+  }
+  pitar(true);
+  mostrar("ok", `<div class="ico">✅</div><h2>El carnet coincide</h2><p class="sub">Retira a <b>${esc(r.alumno)}</b> · ${esc(r.curso)} · Cupo ${esc(r.folio)}</p>`
+    + `<div class="coincide"><b>${esc(p.nombre)}</b><small>${esc(p.rol)} · RUT ${esc(rut)}</small></div>`
+    + `<button class="btn" id="cOk" type="button">Confirmar retiro</button><button class="btn sec" id="cLista" type="button">Volver a la lista</button>`);
+  $("cOk").onclick = () => retirar(c.token, String(p.i));
+  $("cLista").onclick = () => mostrarPersonas(c, p.i);
+}
+
+/* Consulta: muestra la credencial de la pulsera, sin registrar movimientos de puerta */
+function credencial(x, estado) {
+  mostrar("pase", `<div class="cred">
+      <div class="marca">Prom Party G'30</div>
+      <div class="adorno">★</div>
+      <span class="rot">Alumno</span>
+      <div class="nombre">${esc(x.alumno)}</div>
+      <div class="grado">
+        <div class="curso"><b>${esc(x.curso)}</b><span>Curso</span></div>
+        <div class="colegio"><span class="rot">Colegio</span><b>${esc(x.colegio)}</b></div>
+      </div>
+      <div class="apod"><span class="rot">Apoderado</span><b>${esc(x.apoderado)}</b></div>
+      <div class="pieta"><span>Pulsera N.º <b>${esc(x.pulsera || x.folio)}</b></span><span class="chip ${estado[0]}">${estado[1]}</span></div>
+      ${botonesFin}
+    </div>`);
+  activarFin();
+}
+async function consultar(token, ya, yo) {
+  const rapido = ya && { alumno: ya.a, curso: ya.k, colegio: ya.col, apoderado: ya.ap, folio: ya.f };
+  if (rapido) { pitar(true); credencial(rapido, ["", "Consultando…"]); }
+  else mostrar("conf", '<div class="girando"></div><h2>Buscando pulsera…</h2>');
+  try {
+    const r = await api({ accion: "consultar", token });
+    if (r.auth === false) return cerrarSesion();
+    if (yo !== turno || (rapido && !ocupado)) return;     // ya se cerró o se escaneó otra
+    if (!r.ok) {
+      pitar(false);
+      const msg = r.msg === "Acción desconocida" ? "Falta publicar la nueva versión del servidor" : r.msg;
+      mostrar("mal", `<div class="ico">⛔</div><h2>${esc(msg)}</h2>` + botonesFin);
+      return activarFin();
+    }
+    if (!rapido) pitar(true);
+    credencial(r, r.presencia === "Dentro" ? ["dentro", "Dentro"] : r.presencia === "Retirado" ? ["retirado", "Retirado"] : ["", "Sin ingresar"]);
+  } catch (_) {
+    if (rapido) return credencial(rapido, ["", "Sin conexión"]);
+    pitar(false);
+    mostrar("mal", `<div class="ico">📡</div><h2>Sin conexión</h2><p class="sub">Intenta de nuevo.</p>` + botonesFin);
+    activarFin();
+  }
+}
+
+const textoCorreo = estado => estado === "Enviado" ? "✉️ Correo enviado" + (evento === "simulacro" ? (destinoCorreo === "apoderado" ? " al apoderado (simulacro)" : " al organizador (simulacro)") : " al apoderado")
+  : estado === "Pendiente" ? "✉️ Enviando el correo…" : "⚠ El correo NO salió (" + estado + ")";
+/* El correo se pide aparte, para no dejar esperando a la puerta */
+async function avisarRetiro(folio, ev) {
+  let estado = "sin conexión; saldrá con el próximo retiro";
+  try {
+    const r = await api({ accion: "avisar", evento: ev });
+    if (r.ok) { const mio = (r.enviados || []).find(x => String(x.folio) === String(folio)); estado = mio ? mio.estado : "Enviado"; }
+  } catch (_) {}
+  const e = $("estadoCorreo"); if (e && e.dataset.folio === String(folio)) e.textContent = textoCorreo(estado);
+}
+
+async function retirar(token, quien) {
+  mostrar("conf", '<div class="girando"></div><h2>Guardando…</h2>');
+  try {
+    const r = await api({ accion: "retirar", token, quien, evento });
+    destinoCorreo = r.para || "";
+    pitar(r.ok);
+    mostrar(r.ok ? "ok" : "mal",
+      `<div class="ico">${r.ok ? "✅" : "⛔"}</div><h2>${esc(r.msg)}</h2>`
+      + (r.ok ? `<p class="alu">${esc(r.alumno)}</p><p class="sub">Retirado por ${esc(r.retiradoPor)}<br><span id="estadoCorreo" data-folio="${esc(r.folio)}">${esc(textoCorreo(r.correo))}</span></p>` : "")
+      + botonesFin);
+    if (r.ok) deLaNomina(token).then(a => { if (a) { estadoLocal.set(a.h, "R"); tocadoLocal.set(a.h, Date.now()); } });   // el teléfono sabe que ya salió
+    activarFin(r.ok ? 3 : 4); contadores();
+    if (r.ok && r.correo === "Pendiente") avisarRetiro(r.folio, evento);
+  } catch (_) {
+    mostrar("mal", `<div class="ico">📡</div><h2>Sin conexión</h2><p class="sub">No se registró la salida. Vuelve a escanear.</p>` + botonesFin);
+    activarFin();
+  }
+}
+
+/* ===== Cámara: solo se enciende al pulsar ESCANEAR. Linterna (si el teléfono lo permite) y cambio de cámara ===== */
+const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+const armarTiempoCam = () => { clearTimeout(tiempoCam); tiempoCam = setTimeout(async () => { await volverCam(); estadoEsc("Cámara apagada para ahorrar batería. Pulsa ESCANEAR."); }, 60000); };   // la cámara se apaga sola tras 60 s sin lecturas
+let lector = null, camEstado = "off", cancelarInicio = false, camId = guardado("camara_g30") || "", luzPedida = false, colaLuz = Promise.resolve(), tiempoCam = null;
+const estadoEsc = t => { $("estadoEsc").textContent = t || ""; };
+const estadoCam = t => { $("estadoCam").textContent = t || ""; };
+function tituloCam() {
+  const e = $("tituloCam"), consulta = tabActual === "consultar";
+  if (carnet) { e.textContent = "CARNET · VERIFICAR RETIRO"; e.className = "titulo-cam s"; return; }
+  const sim = !consulta && evento === "simulacro";
+  e.textContent = consulta ? "CONSULTAR PULSERA" : (sim ? "SIMULACRO · " : "") + (modo === "entrada" ? "⬇ ENTRADA" : "⬆ SALIDA");
+  e.className = "titulo-cam" + (consulta ? "" : sim ? " sim" : modo === "entrada" ? " e" : " s");
+}
+
+/* Pantalla encendida mientras la cámara está activa (si no, el teléfono la apaga porque nadie la toca). Se suelta al apagar la cámara. */
+let pantallaLuz = null;
+async function mantenerPantalla(on) {
+  try {
+    if (on) { if (!pantallaLuz && navigator.wakeLock && !document.hidden) { pantallaLuz = await navigator.wakeLock.request("screen"); pantallaLuz.addEventListener("release", () => { pantallaLuz = null; }); } }
+    else if (pantallaLuz) { const l = pantallaLuz; pantallaLuz = null; await l.release(); }
+  } catch (_) { pantallaLuz = null; }   // sin soporte o sin permiso: queda como antes
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && lector) mantenerPantalla(true); });
+function vistaCamara(on) {
+  mantenerPantalla(on);
+  $("gatillo").classList.toggle("oculto", on); $("camara").classList.toggle("oculto", !on);
+  document.body.style.overflow = on ? "hidden" : "";
+  if (!on) { luzPedida = false; $("bLuz").classList.remove("on"); $("bLuz").disabled = true; $("bCambiar").disabled = true; }
+}
+const tieneLuz = () => { try { return !!lector.getRunningTrackCapabilities().torch; } catch (_) { return false; } };
+/* La luz solo dura mientras se mantiene pulsado el botón. Las órdenes se encolan para que "apagar" nunca llegue antes que "encender". */
+function ponerLuz(on) {
+  luzPedida = on; $("bLuz").classList.toggle("on", on);
+  colaLuz = colaLuz.then(async () => {
+    if (!lector || camEstado !== "on") return;
+    try { await lector.applyVideoConstraints({ advanced: [{ torch: luzPedida }] }); }
+    catch (_) { estadoCam("No se pudo usar la linterna en esta cámara."); }
+  });
+  return colaLuz;
+}
+async function camaras() {
+  try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput"); } catch (_) { return []; }
+}
+const idActual = () => { try { return lector.getRunningTrackSettings().deviceId || ""; } catch (_) { return ""; } };
+
+async function encender() {
+  if (camEstado === "apagando") await cerrandoCam;
+  if (camEstado !== "off" || (tabActual === "puerta" && !evento)) return;
+  camEstado = "iniciando"; cancelarInicio = false; tituloCam(); vistaCamara(true); estadoEsc(""); estadoCam("Encendiendo cámara…");
+  let leido = false;
+  const alAcertar = txt => {
+    if (leido) return; leido = true; alLeer(txt.trim());
+    setTimeout(() => { if (lector) leido = false; }, 1200);   // lectura rápida: la cámara sigue encendida y puede leer a la siguiente persona
+  };
+  /* El QR del carnet es chico y denso: se pide más resolución, se lee casi todo el cuadro y se usa el lector nativo del teléfono si existe */
+  const fino = true;   // pulseras y carnet tienen QR chicos: siempre alta resolución, lector nativo y zoom
+  const nuevoLector = () => new Html5Qrcode("lector", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+  const cfg = (id, alta) => {
+    const c = { fps: fino ? 12 : 15, qrbox: (w, h) => { const l = Math.floor(Math.min(w, h) * (fino ? .92 : .72)); return { width: l, height: l }; } };
+    if (alta) c.videoConstraints = Object.assign(id ? { deviceId: { exact: id } } : { facingMode: { ideal: "environment" } },
+      { width: { ideal: fino ? 1920 : 1280 }, height: { ideal: fino ? 1080 : 720 } });
+    return c;
+  };
+  // si el teléfono no acepta la resolución alta o la cámara guardada ya no existe, se prueba algo más simple
+  const intentos = (camId ? [[camId, true], [camId, false]] : []).concat([["", true], ["", false]]);
+  try {
+    let error = null;
+    for (const [id, alta] of intentos) {
+      try { lector = nuevoLector(); await lector.start(id || { facingMode: "environment" }, cfg(id, alta), alAcertar, () => {}); error = null; if (!id) camId = ""; break; }
+      catch (e) { error = e; try { lector.clear(); } catch (_) {} }
+    }
+    if (error) throw error;
+  } catch (_) {
+    lector = null; camEstado = "off"; vistaCamara(false);
+    estadoEsc("No se pudo abrir la cámara. Da permiso de cámara al navegador y vuelve a pulsar.");
+    return;
+  }
+  camEstado = "on";
+  if (cancelarInicio) return apagar();
+  armarTiempoCam();
+  const mio = lector;
+  const lista = await camaras();
+  if (lector !== mio) return;
+  $("bCambiar").disabled = lista.length < 2;
+  const n = lista.findIndex(c => c.deviceId === idActual());
+  let aviso = (carnet ? "Apunta al QR del reverso del carnet" : "Apunta al QR de la pulsera") + (lista.length > 1 && n >= 0 ? ` · cámara ${n + 1} de ${lista.length}` : "");
+  if (fino) {   // acercar (zoom 2x) y enfoque continuo: el carnet se lee a unos 15-20 cm, donde la cámara sí enfoca
+    try {
+      const cap = lector.getRunningTrackCapabilities(), adv = {};
+      if (cap.zoom && cap.zoom.max > 1) adv.zoom = Math.min(cap.zoom.max, 2);
+      if (Array.isArray(cap.focusMode) && cap.focusMode.indexOf("continuous") >= 0) adv.focusMode = "continuous";
+      if (Object.keys(adv).length) await lector.applyVideoConstraints({ advanced: [adv] });
+      if (adv.zoom) aviso += " · zoom " + adv.zoom + "x: aleja el código unos 20 cm";
+    } catch (_) {}
+  }
+  if (tieneLuz()) { $("bLuz").disabled = false; aviso += " · mantén pulsada la linterna para alumbrar"; }
+  else aviso += " · esta cámara no permite usar la linterna desde la web";
+  estadoCam(aviso);
+}
+let cerrandoCam = null;
+async function apagar() {
+  clearTimeout(tiempoCam);
+  if (camEstado === "iniciando") { cancelarInicio = true; return; }
+  if (camEstado === "apagando") return cerrandoCam;
+  const l = lector; lector = null;
+  if (l) {
+    camEstado = "apagando"; vistaCamara(false);
+    cerrandoCam = (async () => { try { await l.stop(); l.clear(); } catch (_) {} camEstado = "off"; })();
+    await cerrandoCam;
+  } else camEstado = "off";
+  vistaCamara(camEstado !== "off" && camEstado !== "apagando"); estadoEsc("");
+}
+$("gatillo").onclick = encender;
+async function volverCam() { const c = carnet; carnet = null; await apagar(); if (c) mostrarPersonas(c); }
+$("bVolver").onclick = volverCam;
+const luz = $("bLuz");
+luz.addEventListener("pointerdown", e => { if (luz.disabled) return; e.preventDefault(); try { luz.setPointerCapture(e.pointerId); } catch (_) {} ponerLuz(true); });
+["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(ev => luz.addEventListener(ev, () => { if (luzPedida) ponerLuz(false); }));
+luz.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); ponerLuz(true); } });
+luz.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") ponerLuz(false); });
+luz.addEventListener("contextmenu", e => e.preventDefault());
+$("bCambiar").onclick = async () => {
+  const lista = await camaras(); if (lista.length < 2 || camEstado !== "on") return;
+  const n = lista.findIndex(c => c.deviceId === idActual());
+  camId = lista[(n + 1) % lista.length].deviceId; guardado("camara_g30", camId);   // se recuerda en este teléfono
+  await apagar(); await encender();
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (eligiendoFoto) apagar(); else volverCam(); }
+  else if (eligiendoFoto) setTimeout(fotoCancelada, 4000);   // si en 4 s no llegó la foto, se volvió sin tomarla
+});
+
+/* ===== Pestañas: para agregar una sección nueva, suma un botón en #tabs, un <section id="tab-NOMBRE"> y el nombre aquí ===== */
+const TABS = ["puerta", "consultar", "correos", "mas"];
+const PERMITIDAS = { puerta: ["puerta"], staff: ["puerta", "consultar", "mas"], admin: TABS };
+function irTab(n) {
+  if (como && PERMITIDAS[como].indexOf(n) < 0) n = "puerta";
+  TABS.forEach(t => $("tab-" + t).classList.toggle("oculto", t !== n));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === n));
+  tabActual = n; carnet = null; apagar();                        // la cámara nunca queda encendida al cambiar de pestaña
+  if (n === "puerta" || n === "consultar") $("slot-" + n).appendChild($("escaner"));
+  pintarEvento(evento);
+  if (n === "mas") { cargarResumen(); cargarMusicaDj(); cargarPanelAlumnos(); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => irTab(b.dataset.tab));
+
+/* ===== Correos: reenviar la confirmación a una familia ya registrada ===== */
+async function buscarRegistros() {
+  const q = $("rQ").value.trim(), out = $("rLista");
+  if (q.length < 2 && !/^\d+$/.test(q)) { out.innerHTML = '<p class="nota">Escribe al menos 2 letras o el número de pulsera.</p>'; return; }
+  out.innerHTML = '<p class="nota">Buscando…</p>';
+  try {
+    const r = await api({ accion: "buscarRegistros", q });
+    if (r.auth === false) return cerrarSesion();
+    if (!r.ok) { out.innerHTML = `<p class="msg mal">${esc(r.msg)}</p>`; return; }
+    if (!r.resultados.length) { out.innerHTML = '<p class="nota">No se encontró ningún registro con ese dato.</p>'; return; }
+    out.innerHTML = r.resultados.map(x => `<div class="reg" data-f="${esc(x.folio)}">
+        <b>${esc(x.alumno)}</b>
+        <small>${esc(x.colegio)} · ${esc(x.curso)} · Pulsera N.º ${esc(x.pulsera || x.folio)}<br>Apoderado/a: ${esc(x.apoderado)} · Último envío: ${esc(x.enviado || "–")}</small>
+        <input type="email" value="${esc(x.email)}" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="Correo del apoderado">
+        <button class="btn sec" type="button" style="margin-top:.5rem">Reenviar correo</button>
+        <p class="res"></p></div>`).join("");
+    out.querySelectorAll(".reg").forEach(card => {
+      const inp = card.querySelector("input");
+      inp.addEventListener("input", () => { const f = inp.value.replace(/\s+/g, "").toLowerCase(); if (f !== inp.value) inp.value = f; });
+      card.querySelector("button").onclick = () => reenviarCorreo(card);
+    });
+  } catch (_) { out.innerHTML = '<p class="msg mal">Sin conexión con el servidor.</p>'; }
+}
+async function reenviarCorreo(card) {
+  const b = card.querySelector("button"), res = card.querySelector(".res"), inp = card.querySelector("input");
+  b.disabled = true; b.textContent = "Enviando…"; res.className = "res"; res.textContent = "";
+  try {
+    const r = await api({ accion: "reenviarCorreo", folio: card.dataset.f, email: inp.value });
+    if (r.auth === false) return cerrarSesion();
+    res.className = "res " + (r.ok ? "ok" : "mal");
+    res.textContent = (r.ok ? "✅ " : "⛔ ") + r.msg + (r.ok ? ". Si no le llega, que revise spam." : "");
+    if (r.ok && r.email) inp.value = r.email;
+  } catch (_) { res.className = "res mal"; res.textContent = "⛔ Sin conexión: no se envió nada."; }
+  b.disabled = false; b.textContent = "Reenviar correo";
+}
+$("rBuscar").onclick = buscarRegistros;
+$("rQ").addEventListener("keydown", ev => { if (ev.key === "Enter") buscarRegistros(); });
+
+/* ===== Correos: anuncio a las familias registradas ===== */
+const filtros = () => ({ colegio: $("mColegio").value, curso: $("mCurso").value, para: $("mPara").value });
+$("mPara").onchange = () => $("mConfirm").classList.add("oculto");
+const textoPublico = () => ({ asunto: $("mAsunto").value.trim(), mensaje: $("mMensaje").value.trim() });
+const mostrarRes = (id, ok, txt) => { const e = $(id); e.className = "res " + (ok ? "ok" : "mal"); e.textContent = (ok ? "✅ " : "⛔ ") + txt; };
+$("mMensaje").addEventListener("input", () => { $("mContador").textContent = `${$("mMensaje").value.length} / 3000 caracteres · Solo llega a familias ya registradas y alumnos con panel.`; });
+$("mPrueba").addEventListener("input", () => { const f = $("mPrueba").value.replace(/\s+/g, "").toLowerCase(); if (f !== $("mPrueba").value) $("mPrueba").value = f; });
+
+$("mProbar").onclick = async () => {
+  const { asunto, mensaje } = textoPublico(), b = $("mProbar");
+  $("mPruebaRes").className = "res"; $("mPruebaRes").textContent = "";
+  if (asunto.length < 3 || mensaje.length < 5) return mostrarRes("mPruebaRes", false, "Escribe el asunto y el mensaje antes de probar.");
+  b.disabled = true; b.textContent = "Enviando…";
+  try {
+    const r = await api({ accion: "probarMasivo", email: $("mPrueba").value, asunto, mensaje });
+    if (r.auth === false) return cerrarSesion();
+    mostrarRes("mPruebaRes", r.ok, r.msg);
+  } catch (_) { mostrarRes("mPruebaRes", false, "Sin conexión: no se envió nada."); }
+  b.disabled = false; b.textContent = "Probar";
+};
+
+$("mEnviar").onclick = async () => {
+  const { asunto, mensaje } = textoPublico(), b = $("mEnviar");
+  $("mRes").className = "res"; $("mRes").textContent = "";
+  if (asunto.length < 3) return mostrarRes("mRes", false, "Escribe el asunto.");
+  if (mensaje.length < 5) return mostrarRes("mRes", false, "Escribe el mensaje.");
+  b.disabled = true;
+  try {
+    const r = await api(Object.assign({ accion: "vistaMasivo" }, filtros()));
+    if (r.auth === false) return cerrarSesion();
+    if (!r.ok) return mostrarRes("mRes", false, r.msg);
+    if ($("mPara").value !== "apoderados" && r.para !== $("mPara").value) return mostrarRes("mRes", false, "Para escribir a los alumnos falta publicar la nueva versión del servidor.");
+    if (!r.total) return mostrarRes("mRes", false, $("mPara").value === "alumnos" ? "Ningún alumno de ese filtro ha creado su panel todavía." : "No hay destinatarios con correo válido para ese filtro.");
+    const nombrePara = { apoderados: "apoderados", alumnos: "alumnos", ambos: "apoderados y alumnos" }[$("mPara").value];
+    const quien = [$("mColegio").value, $("mCurso").value].filter(Boolean).join(" · ") || "todos";
+    const hoy = Math.min(r.total, r.hoy);
+    $("mConfirmTxt").innerHTML = `Vas a enviar «<b>${esc(asunto)}</b>» a <b>${r.total}</b> correos de ${nombrePara} (${esc(quien)}).`
+      + (hoy < r.total ? `<br><small>Hoy solo se pueden enviar ${hoy} (cuota de Gmail; se reservan ${r.reserva} para confirmaciones). El resto queda pendiente y se envía después con «Continuar».</small>` : "");
+    $("mClave").value = ""; $("mConfirm").classList.remove("oculto"); $("mClave").focus();
+  } catch (_) { mostrarRes("mRes", false, "Sin conexión con el servidor."); }
+  b.disabled = false;
+};
+$("mCancelar").onclick = () => $("mConfirm").classList.add("oculto");
+/* Envío masivo por tandas cortas (~35 s cada una): el servidor manda unos correos y la página sigue pidiendo tandas hasta terminar,
+   o hasta que el tope diario las frene. Así la pantalla del teléfono no se corta aunque sean muchos correos. */
+async function seguirTandas(r, mostrar) {
+  let sinAvance = 0;
+  while (r && r.ok && r.pendientes > 0 && !r.bloqueado) {
+    mostrar(`Enviando… ${Math.max(0, r.total - r.pendientes)} de ${r.total}. No cierres esta pantalla.`);
+    const x = await api({ accion: "continuarMasivo", campana: r.campana });
+    if (x.auth === false || !x.ok) return x;
+    sinAvance = (x.enviados || x.errores) ? 0 : sinAvance + 1;
+    if (sinAvance >= 2) return x;
+    r = Object.assign({}, x, { errores: (r.errores || 0) + (x.errores || 0) });
+  }
+  return r;
+}
+const TEXTO_CORTE = "Se cortó la conexión. El envío quedó guardado en el servidor: abre Más → Envíos de anuncios y toca «Continuar envío». NO uses «Enviar anuncio» otra vez (se repetiría a todos).";
+$("mConfirmar").onclick = async () => {
+  const { asunto, mensaje } = textoPublico(), b = $("mConfirmar");
+  b.disabled = true; b.textContent = "Enviando… no cierres esta pantalla";
+  const mostrar = t => { b.textContent = t; };
+  try {
+    let r = await api(Object.assign({ accion: "enviarMasivo", asunto, mensaje, confirmo: $("mClave").value.trim().toUpperCase() }, filtros()));
+    if (r.auth === false) return cerrarSesion();
+    if (r.ok) { $("mConfirm").classList.add("oculto"); r = await seguirTandas(r, mostrar); if (r.auth === false) return cerrarSesion(); }
+    const total = r.ok && r.total ? ` Enviados: ${r.enviadosTotal} de ${r.total}.` : "";
+    mostrarRes("mRes", r.ok, r.ok && r.pendientes ? (r.bloqueado ? `Quedan ${r.pendientes} pendientes por el tope diario de correos. Se envían solos mañana o con «Continuar envío» en Más.` : r.msg) : r.msg + total);
+    if (r.ok && !r.pendientes) { $("mAsunto").value = ""; $("mMensaje").value = ""; $("mMensaje").dispatchEvent(new Event("input")); }
+  } catch (_) { mostrarRes("mRes", false, TEXTO_CORTE); }
+  b.disabled = false; b.textContent = "Confirmar envío";
+};
+
+/* Un texto que empieza con = + - @ se abriría en Excel como fórmula: se le antepone un apóstrofo (los teléfonos +56… se dejan). */
+const sinFormula = v => { const s = String(v == null ? "" : v); return /^[=@\t\r]|^[+\-](?![\d ]+$)/.test(s) ? "'" + s : s; };
+
+/* ===== Más: música para el DJ (pedidos, votos y dedicatorias del Portal de apoderados) ===== */
+let musDj = null;
+const buscarSpotify = c => "https://open.spotify.com/search/" + encodeURIComponent((c.t + " " + c.a).trim());
+async function cargarMusicaDj() {
+  try {
+    const r = await api({ accion: "musicaStaff" });
+    if (r.auth === false) return cerrarSesion();
+    if (!r.ok) { $("kPlaylist").textContent = r.msg === "Acción desconocida" ? "Disponible cuando se publique la nueva versión del servidor." : ""; return; }
+    musDj = r;
+    $("kPed").textContent = r.pedidos.length; $("kVot").textContent = r.pedidos.reduce((s, c) => s + c.v, 0); $("kDed").textContent = r.dedicatorias.length;
+    $("kPlaylist").innerHTML = r.playlist.publica
+      ? `Playlist del grupo pública ✓ (${r.playlist.total} canciones): sale en la portada y en el correo de retiro.`
+      : `⚠️ La playlist del grupo es <b>privada</b>: la portada y el portal no la muestran. Su dueño debe abrirla en Spotify → ⋯ → <b>Hacer pública</b>.`;
+    if (!$("dj").classList.contains("oculto")) pintarDj();
+  } catch (_) {}
+}
+function filaDj(c, n, extra) {
+  const d = document.createElement("div"); d.className = "dj";
+  d.innerHTML = `<span class="n">${n}</span>${c.img ? `<img src="${esc(c.img)}" alt="">` : '<span class="sin">🎵</span>'}
+    <div class="tx"><b>${esc(c.t)}${c.e ? '<span class="exp" title="Letra explícita">E</span>' : ""}</b><small>${esc(c.a || "Artista sin indicar")}</small>${extra || ""}</div>`;
+  const im = d.querySelector("img");
+  if (im) im.onerror = () => { const x = document.createElement("span"); x.className = "sin"; x.textContent = "🎵"; im.replaceWith(x); };
+  return d;
+}
+/* v22: una dedicatoria puede ser de un alumno (trae de/para) o de un apoderado; con v21 estos campos no vienen y queda como antes */
+const dedOrigen = c => c.origen === "alumno" || c.origen === "apoderado" ? c.origen : c.tipo === "alumno" || c.tipo === "DedAlumno" ? "alumno" : c.tipo === "apoderado" ? "apoderado" : "";   // musicaStaff manda origen; tipo sigue siendo 'Dedicatoria' o 'DedAlumno'
+const dedTipo = c => dedOrigen(c) === "alumno" ? "Dedicatoria de alumno" : dedOrigen(c) === "apoderado" ? "Dedicatoria de apoderado" : "";
+const dedPara = c => String(c.para || c.alumno || "");
+function dedLinea(c) {
+  const b = t => `<b style="display:inline;color:#fff">${esc(t)}</b>`;
+  const tipo = dedTipo(c) ? `<small style="color:var(--oro-2);font-weight:700">${dedTipo(c)}</small>` : "";
+  const curso = c.curso && !/\(/.test(dedPara(c)) ? " · " + esc(c.curso) : "";   // en las de alumno 'para' ya trae el curso entre paréntesis
+  const quien = c.de ? `<small>De ${b(c.de)} → Para ${b(dedPara(c))}${curso}</small>` : `<small>Para ${b(dedPara(c))}${curso}</small>`;
+  return tipo + quien;
+}
+function pintarDj() {
+  const r = musDj, cont = $("djListas"); cont.textContent = "";
+  $("djResumen").textContent = `${r.pedidos.length} canciones pedidas · ${r.dedicatorias.length} dedicatorias. Las más votadas van primero. El DJ decide; "Ocultar" la saca de la lista de las familias.`;
+  const seccion = (titulo, clase) => { const h = document.createElement("h4"); h.className = clase || ""; h.textContent = titulo; cont.append(h); };
+  // v18: lo que marcó el DJ (con v17 estos campos no vienen y no se muestra nada)
+  const lineaDj = (texto, color) => { const p = document.createElement("p"); p.className = "nota"; p.style.cssText = "margin:0 0 .4rem;font-weight:700;color:" + color; p.textContent = texto; cont.append(p); };
+  if (r.sonando && r.sonando.t) lineaDj("🎶 Sonando: " + r.sonando.t + (r.sonando.a ? " — " + r.sonando.a : ""), "var(--ok)");
+  const nSon = typeof r.nSonaron === "number" ? r.nSonaron : Array.isArray(r.sonaron) ? r.sonaron.length : null;
+  if (nSon != null) lineaDj("Ya sonaron: " + nSon, "var(--suave)");
+  const acciones = (c, oculta) => {
+    const acc = document.createElement("div"); acc.className = "acc";
+    const a = document.createElement("a"); a.href = buscarSpotify(c); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Spotify";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = oculta ? "Mostrar" : "Ocultar";
+    b.style.color = oculta ? "var(--ok)" : "";
+    b.onclick = () => ocultarCancion(c, !oculta, b);
+    acc.append(a, b); return acc;
+  };
+  seccion("🔥 Más pedidas", "ok");
+  if (!r.pedidos.length) cont.insertAdjacentHTML("beforeend", '<p class="nota">Todavía no hay pedidos.</p>');
+  r.pedidos.forEach((c, i) => { const f = filaDj(c, i + 1); const v = document.createElement("span"); v.className = "vt"; v.textContent = "💜 " + c.v; f.append(v, acciones(c, false)); cont.append(f); });
+  seccion("💜 Dedicatorias", "falta");
+  if (!r.dedicatorias.length) cont.insertAdjacentHTML("beforeend", '<p class="nota">Todavía no hay dedicatorias.</p>');
+  r.dedicatorias.forEach(c => { const f = filaDj(c, "💜", `${dedLinea(c)}${c.msg ? `<i>“${esc(c.msg)}”</i>` : ""}${c.leida === true ? '<small style="color:var(--ok);font-weight:700">✓ leída</small>' : ""}`); f.append(acciones(c, false)); cont.append(f); });
+  if (r.ocultas.length) {
+    seccion("🙈 Ocultas");
+    r.ocultas.forEach(c => { const f = filaDj(c, "–", c.tipo === "Dedicatoria" || c.tipo === "DedAlumno" || dedOrigen(c) ? `<small>${esc(dedTipo(c) || "Dedicatoria")} · ${c.de ? "De " + esc(c.de) + " → " : ""}para ${esc(dedPara(c))}</small>` : ""); f.append(acciones(c, true)); cont.append(f); });
+  }
+}
+async function ocultarCancion(c, oculta, b) {
+  b.disabled = true;
+  try {
+    const r = await api({ accion: "musicaOcultar", id: c.id, oculta });
+    if (r.auth === false) return cerrarSesion();
+    if (r.ok) { musDj = r; pintarDj(); cargarMusicaDj(); } else { mostrarRes("djRes", false, r.msg || "No se pudo cambiar."); b.disabled = false; }
+  } catch (_) { mostrarRes("djRes", false, "Sin conexión."); b.disabled = false; }
+}
+function textoDj() {
+  const r = musDj, l = ["🎶 PROM PARTY G'30 · PEDIDOS DE LAS FAMILIAS (más votadas primero)", ""];
+  r.pedidos.forEach((c, i) => l.push(`${i + 1}. ${c.t}${c.a ? " — " + c.a : ""} (💜 ${c.v})${c.e ? " [explícita]" : ""}`));
+  l.push("", "💜 DEDICATORIAS", "");
+  r.dedicatorias.forEach(c => l.push(`• ${c.de ? "De " + c.de + " → " : ""}Para ${dedPara(c)}${c.curso && !/\(/.test(dedPara(c)) ? " (" + c.curso + ")" : ""}${dedOrigen(c) === "alumno" ? " [alumno]" : ""}: ${c.t}${c.a ? " — " + c.a : ""}${c.msg ? ` · “${c.msg}”` : ""}${c.leida === true ? " ✓ leída" : ""}`));
+  return l.join("\n");
+}
+$("bDj").onclick = () => { $("dj").classList.remove("oculto"); $("djRes").textContent = ""; if (musDj) pintarDj(); else $("djResumen").textContent = "Cargando…"; cargarMusicaDj(); };
+const cerrarDj = () => $("dj").classList.add("oculto");
+$("djCerrar").onclick = cerrarDj;
+$("dj").addEventListener("click", e => { if (e.target === $("dj")) cerrarDj(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarDj(); });
+$("djCopiar").onclick = async () => {
+  if (!musDj) return;
+  try { await navigator.clipboard.writeText(textoDj()); mostrarRes("djRes", true, "Lista copiada: pégala en WhatsApp o en un correo para el DJ."); }
+  catch (_) { prompt("Copia la lista:", textoDj()); }
+};
+$("djCsv").onclick = () => {
+  if (!musDj) return;
+  const q = v => '"' + sinFormula(v).replace(/"/g, '""') + '"';
+  const filas = [["Tipo", "Canción", "Artista", "Votos", "Explícita", "Para (alumno)", "Curso", "Mensaje", "De"]]
+    .concat(musDj.pedidos.map(c => ["Pedido", c.t, c.a, c.v, c.e ? "Sí" : "", "", "", "", ""]))
+    .concat(musDj.dedicatorias.map(c => ["Dedicatoria" + (dedOrigen(c) ? " (" + dedOrigen(c) + ")" : ""), c.t, c.a, "", c.e ? "Sí" : "", dedPara(c), c.curso, c.msg, c.de || ""]));
+  descargar(new Blob(["﻿" + filas.map(f => f.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }), "Musica_DJ_Prom_G30.csv");
+};
+
+/* ===== Más (solo Admin): cambiar claves y PIN. El servidor exige el PIN de Admin actual. ===== */
+const CAMPOS_CLAVE = ["admin", "staff", "puerta", "dj", "fiesta", "simulacro"];
+function estadoCampos(hay) {
+  $("c_dj").hidden = !(hay && "dj" in hay);   // v18: el PIN del Modo DJ solo aparece si el servidor lo conoce (con v17 no se ofrece)
+  CAMPOS_CLAVE.forEach(k => {
+    const e = $("h_" + k);
+    e.textContent = !hay ? "" : hay[k] ? "definido ✓" : k === "simulacro" ? "usa el de la fiesta" : k === "fiesta" ? "usa 2030" : k === "dj" ? "sin definir: solo Staff y Admin entran al Modo DJ" : "sin definir";
+    e.className = hay && hay[k] ? "ok" : "";
+  });
+}
+function limpiarClaves() { $("clavesForm").reset(); $("c_admin2").hidden = true; $("clavesRes").textContent = ""; $("clavesForm").querySelectorAll("input").forEach(i => { i.classList.remove("mal"); if (i.id !== "k_ver") i.type = "password"; }); }
+async function abrirClaves() {
+  limpiarClaves(); estadoCampos(null); $("clavesAviso").textContent = "";
+  $("claves").classList.remove("oculto");
+  try {
+    const r = await api({ accion: "estadoClaves" });
+    if (r.auth === false) { cerrarClaves(); return cerrarSesion(); }
+    if (r.ok) estadoCampos(r.hay);
+    else mostrarRes("clavesRes", false, r.msg === "Acción desconocida" ? "Falta publicar la nueva versión del servidor." : r.msg);
+  } catch (_) { mostrarRes("clavesRes", false, "Sin conexión con el servidor."); }
+}
+function cerrarClaves() { $("claves").classList.add("oculto"); limpiarClaves(); }
+$("bClaves").onclick = abrirClaves;
+$("clavesCerrar").onclick = cerrarClaves;
+$("k_admin").addEventListener("input", () => $("c_admin2").hidden = !$("k_admin").value);
+$("k_ver").onchange = e => $("clavesForm").querySelectorAll("input:not(#k_ver)").forEach(i => i.type = e.target.checked ? "text" : "password");
+$("clavesForm").addEventListener("input", e => e.target.classList.remove("mal"));
+$("clavesForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const falla = (campo, texto) => { mostrarRes("clavesRes", false, texto); const i = $("k_" + campo); if (i) { i.classList.add("mal"); i.focus(); } };
+  const actual = $("k_actual").value, nuevas = {};
+  CAMPOS_CLAVE.forEach(k => { if ($("k_" + k).value && !$("k_" + k).closest("[hidden]")) nuevas[k] = $("k_" + k).value; });
+  if (!actual) return falla("actual", "Escribe tu PIN de Admin actual.");
+  if (!Object.keys(nuevas).length) return falla("admin", "No escribiste ninguna clave nueva.");
+  if (nuevas.admin && nuevas.admin !== $("k_admin2").value) return falla("admin2", "Los dos PIN de Admin nuevos no coinciden.");
+  const b = $("clavesOk"); b.disabled = true; b.textContent = "Guardando…";
+  try {
+    const r = await api({ accion: "cambiarClaves", actual, nuevas });
+    if (r.auth === false && !r.bloqueado) { cerrarClaves(); return cerrarSesion(); }
+    if (!r.ok) falla(r.campo, r.msg === "Acción desconocida" ? "Falta publicar la nueva versión del servidor." : r.msg);
+    else {
+      const eraAdmin = !!nuevas.admin;
+      if (eraAdmin) { pin = nuevas.admin; try { sessionStorage.setItem("pin_g30", pin); } catch (_) {} if (bioGuardado()) { borrarBio(); pintarBio(); } }
+      cerrarClaves();
+      mostrarRes("clavesAviso", true, "Cambiado: " + r.cambiadas.join(", ") + "." + (nuevas.admin || nuevas.staff || nuevas.puerta || nuevas.dj ? " Los otros teléfonos tendrán que entrar de nuevo." : "") + (eraAdmin ? " Vuelve a activar tu huella en esta pestaña." : ""));
+    }
+  } catch (_) { mostrarRes("clavesRes", false, "Sin conexión. Antes de repetir, prueba cuál clave quedó."); }
+  b.disabled = false; b.textContent = "Guardar cambios";
+});
+
+/* ===== Más (solo Admin): panel de alumnos · abrir/cerrar, moderar fotos y revisar el espacio ===== */
+let alDatos = null, alFiltro = "reportadas", alLista = [], alTotal = 0, alVista = "fotos";
+function pintarPanelAlumnos(r) {
+  alDatos = r;
+  $("alEstado").innerHTML = r.abierto ? "<b style=\"color:var(--ok)\">ABIERTO</b>: aparece el botón en la portada y los alumnos pueden registrarse." : "<b>Cerrado</b>: nadie ve el botón ni puede registrarse.";
+  $("alActivos").textContent = r.alumnos.filter(a => a.estado === "Activo").length;
+  $("alFotos").textContent = r.fotos; $("alRep").textContent = r.reportadas;
+  $("alRep").style.color = r.reportadas ? "var(--mal)" : "";
+  $("alEspacio").textContent = `Las fotos ocupan ${r.fotosMB} MB.` + (r.drive ? ` Cuenta de la promo: ${(r.drive.usadoMB / 1024).toFixed(1)} de ${(r.drive.totalMB / 1024).toFixed(0)} GB usados.` : "") + ` Correos disponibles hoy: ${r.correos}.`;
+  const b = $("bAlAbrir"); b.disabled = false; b.textContent = r.abierto ? "Cerrar el panel" : "Abrir el panel"; b.dataset.seguro = "";
+}
+async function cargarPanelAlumnos() {
+  if (!document.body.classList.contains("rol-admin")) return;
+  try {
+    const r = await api({ accion: "alumnosAdmin" });
+    if (r.auth === false) return cerrarSesion();
+    if (r.ok) pintarPanelAlumnos(r);
+    else $("alEstado").textContent = r.msg === "Acción desconocida" ? "Disponible cuando se publique la nueva versión del servidor." : r.msg;
+  } catch (_) { $("alEstado").textContent = "Sin conexión con el servidor."; }
+}
+$("bAlAbrir").onclick = async () => {
+  const b = $("bAlAbrir"), abrir = !alDatos.abierto;
+  if (b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.textContent = abrir ? "Toca otra vez para ABRIR" : "Toca otra vez para CERRAR"; return; }
+  b.disabled = true; b.textContent = "Guardando…";
+  try {
+    const r = await api({ accion: "panelAlumnos", abierto: abrir });
+    if (r.auth === false) return cerrarSesion();
+    if (r.ok) { pintarPanelAlumnos(r); return mostrarRes("alRes", true, abrir ? "Panel abierto." : "Panel cerrado."); }
+    mostrarRes("alRes", false, r.msg);
+  } catch (_) { mostrarRes("alRes", false, "Sin conexión."); }
+  pintarPanelAlumnos(alDatos);
+};
+$("bAlAvisos").onclick = async () => {
+  const b = $("bAlAvisos"); b.disabled = true;
+  try { const r = await api({ accion: "avisosEnviar" }); if (r.auth === false) return cerrarSesion(); mostrarRes("alRes", r.ok, r.msg); }
+  catch (_) { mostrarRes("alRes", false, "Sin conexión."); }
+  b.disabled = false;
+};
+const cerrarAlModal = () => { $("alModal").classList.add("oculto"); cargarPanelAlumnos(); };
+$("alCerrar").onclick = cerrarAlModal;
+$("alModal").addEventListener("click", e => { if (e.target === $("alModal")) cerrarAlModal(); });
+const traerMinisAdmin = async ids => (await api({ accion: "fotosAdminMinis", ids })).minis;
+function pintarFotosAdmin() {
+  GaleriaG30.rejilla($("alCuerpo"), alLista, {
+    traer: traerMinisAdmin, abrir: moderar,
+    etiqueta: f => f.estado === "Reportada" ? "⚠ Reportada" : f.estado === "Oculta" ? "Oculta" : f.autor.split(" ")[0],
+    vacio: alFiltro === "reportadas" ? "<span>✅</span>No hay fotos reportadas." : "<span>🖼️</span>No hay fotos."
+  });
+  $("alMas").classList.toggle("oculto", alLista.length >= alTotal);
+}
+async function cargarFotosAdmin(mas) {
+  if (!mas) { alLista = []; $("alCuerpo").innerHTML = '<div class="girando"></div>'; $("alMas").classList.add("oculto"); }
+  const filtro = alFiltro;
+  try {
+    const r = await api({ accion: "fotosAdmin", filtro, desde: alLista.length });
+    if (r.auth === false) return cerrarSesion();
+    if (filtro !== alFiltro || alVista !== "fotos") return;
+    if (!r.ok) return mostrarRes("alModalRes", false, r.msg);
+    alLista = alLista.concat(r.fotos); alTotal = r.total; pintarFotosAdmin();
+  } catch (_) { $("alCuerpo").textContent = ""; mostrarRes("alModalRes", false, "Sin conexión."); }
+}
+function moderar(f) {
+  const doble = (texto, clase, hacer) => ({ texto, clase, hacer: async (cerrar, _, b) => {
+    if (hacer === "borrar" && b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.textContent = "Toca otra vez para borrar"; return; }
+    b.disabled = true;
+    try {
+      const r = await api({ accion: "fotosModerar", id: f.id, hacer });
+      if (r.auth === false) { cerrar(); return cerrarSesion(); }
+      if (!r.ok) { b.disabled = false; return mostrarRes("alModalRes", false, r.msg); }
+      cerrar(); GaleriaG30.olvidar(f.id); mostrarRes("alModalRes", true, hacer === "borrar" ? "Foto borrada." : hacer === "ocultar" ? "Foto oculta." : "Foto visible de nuevo."); cargarFotosAdmin();
+    } catch (_) { b.disabled = false; mostrarRes("alModalRes", false, "Sin conexión."); }
+  } });
+  const acciones = [];
+  if (f.estado !== "Visible") acciones.push(doble("✅ Dejar visible", "oro", "visible"));
+  if (f.estado !== "Oculta") acciones.push(doble("🙈 Ocultar", "", "ocultar"));
+  acciones.push(doble("🗑️ Borrar", "mal", "borrar"));
+  const info = f.reporta ? "Reportada por: " + f.reporta + (f.motivo ? " · " + f.motivo : "") : "";
+  GaleriaG30.visor(Object.assign({}, f, { msg: [f.msg, info].filter(Boolean).join(" — ") }), { cargar: async () => (await api({ accion: "fotosAdminVer", id: f.id })).foto, acciones });
+}
+function pintarAlumnosAdmin() {
+  const cont = $("alCuerpo"); cont.textContent = "";
+  if (!alDatos.alumnos.length) { cont.innerHTML = '<p class="nota">Todavía ningún alumno ha pedido su código.</p>'; return; }
+  alDatos.alumnos.forEach(a => {
+    const d = document.createElement("div"); d.className = "al-fila";
+    d.innerHTML = `<div><b>${esc(a.alumno)}</b><small>${esc(a.curso)} · ${esc(a.colegio)} · ${a.estado === "Activo" ? "Activo" : a.estado === "Frenado" ? "Frenado" : "Falta que se registre"} · ${a.fotos} ${a.fotos === 1 ? "foto" : "fotos"}${a.subir ? "" : " · NO puede subir"}</small>${a.correo ? `<small>${esc(a.correo)}</small>` : ""}</div>`;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = a.subir ? "Bloquear fotos" : "Permitir fotos";
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await api({ accion: "alumnosGestionar", folio: a.folio, hacer: a.subir ? "bloquear" : "permitir" });
+        if (r.auth === false) return cerrarSesion();
+        if (r.ok) { alDatos = r; pintarAlumnosAdmin(); } else { mostrarRes("alModalRes", false, r.msg); b.disabled = false; }
+      } catch (_) { mostrarRes("alModalRes", false, "Sin conexión."); b.disabled = false; }
+    };
+    d.append(b); cont.append(d);
+  });
+}
+function abrirAlModal(vista) {
+  alVista = vista; $("alModal").classList.remove("oculto"); $("alModalRes").textContent = ""; $("alMas").classList.add("oculto");
+  $("alTit").textContent = vista === "fotos" ? "📸 Fotos de los alumnos" : "📱 Alumnos con panel";
+  $("alFiltros").classList.toggle("oculto", vista !== "fotos");
+  if (vista === "fotos") {
+    alFiltro = alDatos && alDatos.reportadas ? "reportadas" : "todas";
+    document.querySelectorAll("#alFiltros button").forEach(b => b.classList.toggle("on", b.dataset.f === alFiltro));
+    cargarFotosAdmin();
+  } else if (alDatos) { $("alCuerpo").dataset.tanda = 0; pintarAlumnosAdmin(); }
+}
+document.querySelectorAll("#alFiltros button").forEach(b => b.onclick = () => {
+  alFiltro = b.dataset.f; document.querySelectorAll("#alFiltros button").forEach(x => x.classList.toggle("on", x === b)); $("alModalRes").textContent = ""; cargarFotosAdmin();
+});
+$("alMas").onclick = () => cargarFotosAdmin(true);
+$("bAlFotos").onclick = () => abrirAlModal("fotos");
+$("bAlLista").onclick = () => abrirAlModal("alumnos");
+
+/* ===== Más: resumen y envíos pendientes ===== */
+const barra = (reg, tot) => `<div class="barra"><i style="width:${tot ? Math.round(reg * 100 / tot) : 0}%"></i></div>`;
+async function cargarResumen() {
+  try {
+    const r = await api({ accion: "resumen" });
+    if (r.auth === false) return cerrarSesion();
+    if (!r.ok) return;
+    $("kReg").textContent = r.cupos.registrados; $("kLibres").textContent = r.cupos.libres; $("kCuota").textContent = r.correos.cuota;
+    const fila = (k, v, colegio, curso) => `<div class="avance clic" role="button" tabindex="0" data-col="${esc(colegio)}" data-cur="${esc(curso)}"><b>${esc(k)}</b><small>${v.registrados} / ${v.total}</small>${barra(v.registrados, v.total)}</div>`;
+    $("kAvance").innerHTML = Object.keys(r.colegios).map(k => fila(k, r.colegios[k], k, "")).join("")
+      + '<p class="nota" style="margin-top:.4rem">Por curso</p>' + Object.keys(r.cursos).sort().map(k => { const [c, cu] = k.split(" · "); return fila(k, r.cursos[k], c, cu); }).join("");
+    $("kAvance").querySelectorAll(".avance.clic").forEach(el => {
+      el.onclick = () => abrirSala(el.dataset.col, el.dataset.cur);
+      el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrirSala(el.dataset.col, el.dataset.cur); } };
+    });
+    $("kNota").textContent = (r.correos.limite ? `Correos de hoy: unos ${r.correos.hoyEnviados} enviados de un tope seguro de ${r.correos.limite} (los anuncios dejan libres ~140 para retiros y códigos).` : `Correos de hoy: te quedan ${r.correos.cuota} (se reservan ${r.correos.reserva} para confirmaciones).`) + (r.correos.pendientes ? ` Hay ${r.correos.pendientes} confirmaciones pendientes de envío.` : "");
+    $("kCamp").innerHTML = r.campanas.length ? r.campanas.map(c => `<div class="camp"><b>${esc(c.asunto)}</b><small>${esc(c.fecha)} · ${esc(c.enviados)} de ${esc(c.total)} enviados · ${esc(c.estado)}</small>`
+      + (c.estado === "Pendiente" ? `<button class="btn sec" type="button" data-c="${esc(c.id)}" style="margin-top:.5rem">Continuar envío</button><p class="res"></p>` : "") + "</div>").join("")
+      : '<p class="nota">Aún no hay envíos.</p>';
+    $("kCamp").querySelectorAll("button[data-c]").forEach(b => b.onclick = async () => {
+      const res = b.parentElement.querySelector(".res"); b.disabled = true; b.textContent = "Enviando…";
+      try {
+        let x = await api({ accion: "continuarMasivo", campana: b.dataset.c }); if (x.auth === false) return cerrarSesion();
+        x = await seguirTandas(x, t => { res.className = "res"; res.textContent = t; }); if (x.auth === false) return cerrarSesion();
+        res.className = "res " + (x.ok ? "ok" : "mal"); res.textContent = (x.ok ? "✅ " : "⛔ ") + (x.ok && x.pendientes && x.bloqueado ? `Quedan ${x.pendientes} pendientes por el tope diario de correos. Se envían solos mañana o con «Continuar envío».` : x.msg); if (x.ok) cargarResumen();
+      }
+      catch (_) { res.className = "res mal"; res.textContent = "⛔ Se cortó la conexión. Vuelve a tocar «Continuar envío»: sigue desde donde quedó."; }
+      b.disabled = false; b.textContent = "Continuar envío";
+    });
+  } catch (_) {}
+}
+
+/* ===== Más: enlace del registro (ya no está en la portada) ===== */
+$("copiarReg").onclick = async () => {
+  const url = new URL("registro.html", location.href).href, b = $("copiarReg");
+  try { await navigator.clipboard.writeText(url); b.textContent = "✓ Enlace copiado"; }
+  catch (_) { prompt("Copia este enlace:", url); }
+  setTimeout(() => b.textContent = "Copiar enlace para la familia", 2500);
+};
+
+/* ===== Más: agregar un alumno nuevo a la lista ===== */
+const PREFIJO = "+56 9 ";
+function telFormato(v) {   // igual que en registro.html: el campo trae fijo "+56 9" y se escriben los 8 dígitos restantes
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.startsWith("569")) d = d.slice(3); else if (d.startsWith("56")) d = d.slice(2);
+  if (d.length > 8) { if (d.startsWith("569")) d = d.slice(3); else if (d.length === 9 && d.startsWith("9")) d = d.slice(1); }
+  d = d.slice(0, 8);
+  return PREFIJO + d.slice(0, 4) + (d.length > 4 ? " " + d.slice(4) : "");
+}
+$("aTel").addEventListener("focus", () => { if (!$("aTel").value) $("aTel").value = PREFIJO; });
+$("aTel").addEventListener("input", () => { $("aTel").value = telFormato($("aTel").value); });
+$("aForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.replace(/\s+/g, " ").trim(), b = $("aGuardar"), res = $("aRes");
+  const dato = { nombre: v("aNombre"), apellidos: v("aApellidos"), apoderado: v("aApoderado"), telefono: $("aTel").value, colegio: $("aColegio").value, curso: $("aCurso").value };
+  const falla = t => { res.className = "res mal"; res.textContent = "⛔ " + t; };
+  res.className = "res"; res.textContent = "";
+  if (!dato.nombre || !dato.apellidos) return falla("Escribe el nombre y los apellidos del alumno.");
+  if (!dato.apoderado) return falla("Escribe el nombre del apoderado.");
+  if (dato.telefono.replace(/\D/g, "").length !== 11) return falla("El teléfono debe tener 8 dígitos después de +56 9.");
+  if (!dato.colegio) return falla("Elige el colegio.");
+  if (!dato.curso) return falla("Elige el curso.");
+  b.disabled = true; b.textContent = "Guardando…";
+  try {
+    const r = await api(Object.assign({ accion: "agregarAlumno" }, dato));
+    if (r.auth === false) return cerrarSesion();
+    if (!r.ok) falla(r.msg);
+    else {
+      res.className = "res ok";
+      res.textContent = `✅ Agregado: ${r.alumno} · ${r.colegio} ${r.curso}. Su familia ya puede registrarse con ${r.telefono}.`
+        + (r.mismoTel ? ` (Ese teléfono ya estaba en la lista: la familia verá a ambos alumnos.)` : "") + (r.aviso ? " ⚠ " + r.aviso : "");
+      ["aNombre", "aApellidos", "aApoderado"].forEach(i => $(i).value = ""); $("aTel").value = "";   // colegio y curso quedan para agregar varios seguidos
+      cargarResumen(); $("aNombre").focus();
+    }
+  } catch (_) { falla("Sin conexión: revisa la lista antes de repetir, por si se alcanzó a guardar."); }
+  b.disabled = false; b.textContent = "Agregar a la lista";
+});
+
+/* ===== Más: detalle de una sala (registrados y faltantes) y descargas: imagen, PDF y Excel ===== */
+let sala = null;   // { colegio, curso, registrados[], pendientes[] }
+const RE_TILDES = new RegExp("[\\u0300-\\u036f]", "g");
+const slug = s => String(s).normalize("NFD").replace(RE_TILDES, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+const hoyTexto = () => new Date().toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
+const tituloSala = () => sala.colegio + (sala.curso && sala.curso !== "Todos" ? " · " + sala.curso : "");
+const nombreArchivo = ext => `registro_${slug(sala.colegio)}_${slug(sala.curso || "todos")}_${new Date().toISOString().slice(0, 10)}.${ext}`;
+const linkWhatsapp = tel => { const d = String(tel || "").replace(/\D/g, ""); return /^569\d{8}$/.test(d) ? "https://wa.me/" + d : ""; };
+const estadoSala = (ok, txt) => { const e = $("salaRes"); e.className = "res" + (ok === null ? "" : ok ? " ok" : " mal"); e.textContent = txt; };
+
+async function abrirSala(colegio, curso) {
+  sala = null;
+  $("salaTit").textContent = colegio + (curso ? " · " + curso : "");
+  $("salaResumen").textContent = "Cargando…"; $("salaListas").innerHTML = ""; estadoSala(null, "");
+  $("salaDescargas").classList.add("oculto"); $("sala").classList.remove("oculto");
+  try {
+    const r = await api({ accion: "detalleSala", colegio, curso });
+    if (r.auth === false) { cerrarSala(); return cerrarSesion(); }
+    if (!r.ok) { $("salaResumen").textContent = r.msg; return; }
+    sala = r;
+    const total = r.registrados.length + r.pendientes.length;
+    $("salaResumen").textContent = `${r.registrados.length} de ${total} registrados · faltan ${r.pendientes.length}`;
+    $("salaDescargas").classList.remove("oculto");
+    let puedeCompartir = false;
+    try { puedeCompartir = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.png", { type: "image/png" })] })); } catch (_) {}
+    $("dComp").classList.toggle("oculto", !puedeCompartir);
+    $("salaListas").innerHTML =
+      `<h4 class="falta">Faltan por registrar (${r.pendientes.length})</h4>`
+      + (r.pendientes.length ? r.pendientes.map(a => { const w = linkWhatsapp(a.tel);
+          const verTel = como === "admin" && a.tel;
+          return `<div class="fila-alu"><div>${esc(a.alumno)}<small>${esc(a.apoderado)}${verTel ? " · " + esc(a.tel) : ""}</small></div>${verTel && w ? `<a href="${w}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>`; }).join("")
+        : '<p class="nota">Todos los alumnos de esta sala ya se registraron 🎉</p>')
+      + `<h4 class="ok">Registrados (${r.registrados.length})</h4>`
+      + (r.registrados.length ? r.registrados.map(a => `<div class="fila-alu"><div>${esc(a.alumno)}<small>Pulsera N.º ${esc(a.folio)}</small></div></div>`).join("") : '<p class="nota">Todavía no se registra nadie.</p>');
+  } catch (_) { $("salaResumen").textContent = "Sin conexión con el servidor."; }
+}
+function cerrarSala() { $("sala").classList.add("oculto"); sala = null; }
+$("salaCerrar").onclick = cerrarSala;
+$("sala").addEventListener("click", e => { if (e.target === $("sala")) cerrarSala(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sala").classList.contains("oculto")) cerrarSala(); });
+
+const recortar = (g, t, max) => { let s = String(t); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + "…").width > max) s = s.slice(0, -1); return s.trimEnd() + "…"; };
+function descargar(blob, nombre) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* Imagen PNG: dos columnas (registrados / faltan), con el mismo estilo oscuro de la página. */
+async function generarImagen() {
+  try { await document.fonts.ready; } catch (_) {}
+  const reg = sala.registrados, pen = sala.pendientes, N = Math.max(reg.length, pen.length, 1);
+  const W = 1000, M = 40, colW = (W - M * 3) / 2, FILA = 56, ALTO = 205 + N * FILA + 60, S = 2, fam = "Inter, Arial, sans-serif";
+  const c = document.createElement("canvas"); c.width = W * S; c.height = ALTO * S;
+  const g = c.getContext("2d"); g.scale(S, S);
+  g.fillStyle = "#070a1c"; g.fillRect(0, 0, W, ALTO);
+  const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, "#ffd36b"); grad.addColorStop(1, "#19d3e6"); g.fillStyle = grad; g.fillRect(0, 0, W, 8);
+  g.fillStyle = "#ffd36b"; g.font = `800 40px ${fam}`; g.fillText(recortar(g, tituloSala(), W - 2 * M), M, 70);
+  g.fillStyle = "#b9c3de"; g.font = `400 21px ${fam}`; g.fillText(recortar(g, `Prom Party G'30 · Registro de apoderados · ${hoyTexto()}`, W - 2 * M), M, 105);
+  g.fillStyle = "#ffffff"; g.font = `700 26px ${fam}`; g.fillText(`${reg.length} de ${reg.length + pen.length} registrados · faltan ${pen.length}`, M, 145);
+  const columna = (x, titulo, color, lista, sub) => {
+    g.fillStyle = color; g.beginPath(); g.arc(x + 9, 183, 9, 0, Math.PI * 2); g.fill();
+    g.font = `800 22px ${fam}`; g.fillText(`${titulo} (${lista.length})`, x + 28, 191);
+    g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 207); g.lineTo(x + colW, 207); g.stroke();
+    if (!lista.length) { g.fillStyle = "#b9c3de"; g.font = `400 20px ${fam}`; g.fillText("—", x, 240); }
+    lista.forEach((a, i) => {
+      const y = 207 + i * FILA + 30;
+      g.fillStyle = "#ffffff"; g.font = `700 21px ${fam}`; g.fillText(recortar(g, a.alumno, colW), x, y);
+      g.fillStyle = "#b9c3de"; g.font = `400 17px ${fam}`; g.fillText(recortar(g, sub(a), colW), x, y + 22);
+    });
+  };
+  columna(M, "Faltan por registrar", "#f5a623", pen, a => `${a.apoderado} · ${a.tel}`);
+  columna(M * 2 + colW, "Registrados", "#2ee59d", reg, a => `Pulsera N.º ${a.folio}`);
+  g.fillStyle = "rgba(185,195,222,.7)"; g.font = `400 15px ${fam}`; g.fillText("Uso interno de la organización · contiene datos de familias: no compartir en público", M, ALTO - 20);
+  return new Promise(ok => c.toBlob(ok, "image/png"));
+}
+
+/* PDF (A4): el generador jsPDF se descarga solo al pedir el PDF. */
+function cargarJsPdf() {
+  return window.jspdf ? Promise.resolve() : new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload = ok; s.onerror = () => mal(new Error("jspdf")); document.head.appendChild(s);
+  });
+}
+async function generarPdf() {
+  await cargarJsPdf();
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), reg = sala.registrados, pen = sala.pendientes, L = 16, R = 194;
+  let y = 18;
+  const salto = n => { if (y + n > 281) { doc.addPage(); y = 18; } };
+  const una = (t, ancho) => doc.splitTextToSize(String(t), ancho)[0];
+  doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(0); doc.text(una(tituloSala(), R - L), L, y); y += 7;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90); doc.text(`Prom Party G'30 · Registro de apoderados · ${hoyTexto()}`, L, y); y += 7;
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(0); doc.text(`${reg.length} de ${reg.length + pen.length} registrados · faltan ${pen.length}`, L, y); y += 9;
+  const seccion = (titulo, lista, color, derecha, marcado) => {
+    salto(16); doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...color); doc.text(`${titulo} (${lista.length})`, L, y); y += 2;
+    doc.setDrawColor(190); doc.line(L, y, R, y); y += 6;
+    if (!lista.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90); doc.text("—", L, y); y += 8; return; }
+    lista.forEach((a, i) => {
+      salto(7); doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(0); doc.setDrawColor(120); doc.rect(L, y - 3.1, 3.2, 3.2);
+      if (marcado) { doc.setDrawColor(0, 135, 85); doc.setLineWidth(0.5); doc.line(L + 0.6, y - 1.4, L + 1.4, y - 0.5); doc.line(L + 1.4, y - 0.5, L + 2.7, y - 2.6); doc.setLineWidth(0.2); }
+      doc.text(`${i + 1}. ${una(a.alumno, 84)}`, L + 6, y); doc.setTextColor(80); doc.text(una(derecha(a), 82), 112, y); y += 6.2;
+    });
+    y += 5;
+  };
+  seccion("Faltan por registrar", pen, [190, 105, 0], a => `${a.apoderado} · ${a.tel}`);
+  seccion("Registrados", reg, [0, 135, 85], a => `Pulsera N.º ${a.folio}`, true);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120);
+    doc.text("Uso interno de la organización · contiene datos de familias: no compartir en público", L, 291); doc.text(`${i}/${n}`, R, 291, { align: "right" }); }
+  return doc.output("blob");
+}
+
+/* Excel: CSV con ; como separador y BOM, que Excel en español abre con tildes bien. */
+function generarCsv() {
+  const f = v => '"' + sinFormula(v).replace(/"/g, '""') + '"';
+  const filas = [["Estado", "Alumno", "Curso", "Pulsera N.º", "Apoderado", "Teléfono"]]
+    .concat(sala.pendientes.map(a => ["Falta registrar", a.alumno, a.curso, "", a.apoderado, a.tel]))
+    .concat(sala.registrados.map(a => ["Registrado", a.alumno, a.curso, a.folio, a.apoderado, ""]));
+  return new Blob([String.fromCharCode(0xFEFF) + filas.map(r => r.map(f).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+}
+
+async function accionDescarga(btn, texto, hacer, ext, compartir) {
+  if (!sala) return;
+  const orig = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…"; estadoSala(null, "");
+  try {
+    const blob = await hacer(), nombre = nombreArchivo(ext);
+    if (compartir) await navigator.share({ files: [new File([blob], nombre, { type: blob.type })], title: tituloSala() });
+    else { descargar(blob, nombre); estadoSala(true, texto + " descargado: " + nombre); }
+  } catch (e) {
+    if (e && e.name === "AbortError") estadoSala(null, "");
+    else estadoSala(false, e && e.message === "jspdf" ? "No se pudo cargar el generador de PDF (revisa tu conexión). Usa la imagen o el Excel." : "No se pudo generar el archivo.");
+  }
+  btn.disabled = false; btn.textContent = orig;
+}
+$("dImg").onclick = () => accionDescarga($("dImg"), "Imagen", generarImagen, "png");
+$("dPdf").onclick = () => accionDescarga($("dPdf"), "PDF", generarPdf, "pdf");
+$("dCsv").onclick = () => accionDescarga($("dCsv"), "Excel", async () => generarCsv(), "csv");
+$("dComp").onclick = () => accionDescarga($("dComp"), "Imagen", generarImagen, "png", true);
+
+/* ===== Entrada con huella o Face ID =====
+   Usa una llave de acceso del propio teléfono (la misma tecnología que "passkeys").
+   La primera vez se entra con el PIN y se activa; después la huella o el rostro desbloquean ese PIN,
+   que queda cifrado en el teléfono cuando el navegador lo permite. El servidor sigue validando el mismo PIN. */
+const bioK = () => como && como !== "admin" ? "bio_g30_" + como : "bio_g30";
+const ICO_HUELLA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 11v3.5c0 2.2-.6 4.2-1.7 5.8M8.6 9.3A4 4 0 0 1 16 11v2.5c0 1.8-.3 3.4-.9 4.9M5.5 15.5c.3-1.2.5-2.6.5-4a6 6 0 0 1 9.2-5.1M18 10.2c.1.4.1.9.1 1.3v1.5M3.8 9.4A8.5 8.5 0 0 1 19.6 7.2M8.3 19c.9-1.6 1.3-3.4 1.3-5.3"/></svg>';
+const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const aleatorio = n => crypto.getRandomValues(new Uint8Array(n));
+const bioGuardado = () => { try { return JSON.parse(localStorage.getItem(bioK()) || "null"); } catch (_) { return null; } };
+async function bioDisponible() {
+  try { return !!(window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (_) { return false; }
+}
+const claveAes = bytes => crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+async function pedirHuella(id, sal) {
+  const a = await navigator.credentials.get({ publicKey: { challenge: aleatorio(32), allowCredentials: [{ type: "public-key", id }], userVerification: "required", timeout: 60000,
+    extensions: sal ? { prf: { eval: { first: sal } } } : {} } });
+  const r = a.getClientExtensionResults ? a.getClientExtensionResults() : {};
+  return r.prf && r.prf.results && r.prf.results.first ? new Uint8Array(r.prf.results.first) : null;
+}
+async function activarBio() {
+  const sal = aleatorio(32);
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: aleatorio(32), rp: { name: "Prom Party G'30 · Staff" },
+    user: { id: aleatorio(16), name: "prom-g30-" + (como || "staff"), displayName: (ACCESOS[como] || "Staff") + " · Prom Party G'30" },
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+    timeout: 60000, extensions: { prf: { eval: { first: sal } } } } });
+  const id = new Uint8Array(cred.rawId), r = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
+  let secreto = r.prf && r.prf.results && r.prf.results.first ? new Uint8Array(r.prf.results.first) : null;
+  if (!secreto && r.prf && r.prf.enabled) secreto = await pedirHuella(id, sal);   // en Android la clave llega en una segunda lectura
+  const reg = { id: b64(id), cifrado: !!secreto };
+  if (secreto) {
+    const iv = aleatorio(12);
+    reg.sal = b64(sal); reg.iv = b64(iv);
+    reg.pin = b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await claveAes(secreto), new TextEncoder().encode(pin)));
+  } else reg.pin = pin;   // el teléfono no permite cifrar con la huella: la huella solo controla la entrada
+  localStorage.setItem(bioK(), JSON.stringify(reg));
+  try { localStorage.removeItem("bio_no"); } catch (_) {}
+  return reg.cifrado;
+}
+async function pinConHuella() {
+  const reg = bioGuardado();
+  const secreto = await pedirHuella(deB64(reg.id), reg.cifrado ? deB64(reg.sal) : null);
+  if (!reg.cifrado) return reg.pin;
+  if (!secreto) throw new Error("sin-clave");
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(reg.iv) }, await claveAes(secreto), deB64(reg.pin)));
+}
+function borrarBio() { try { localStorage.removeItem(bioK()); } catch (_) {} }
+async function pintarBio() {
+  const disp = await bioDisponible(), reg = bioGuardado();
+  $("bBio").innerHTML = ICO_HUELLA + "<span>Entrar con huella o Face ID</span>";
+  $("bBio").classList.toggle("oculto", !(disp && reg)); $("oPin").classList.toggle("oculto", !(disp && reg));
+  $("entrar").classList.toggle("sec", !!(disp && reg));   // con huella activa, el PIN queda como opción secundaria
+  const est = $("bioEstado"), act = $("bBioAct");
+  if (!disp) { est.textContent = "Este teléfono o navegador no permite entrar con huella ni Face ID desde la web."; act.classList.add("oculto"); return; }
+  act.classList.remove("oculto");
+  if (reg) {
+    est.textContent = "Activada en este teléfono. " + (reg.cifrado ? "El PIN queda cifrado y solo se abre con tu huella o rostro." : "Este teléfono no permite cifrar con la huella: el PIN queda guardado aquí y la huella controla la entrada.");
+    act.textContent = "Desactivar en este teléfono";
+  } else { est.textContent = "Desactivada. Actívala para entrar al panel sin escribir el PIN en este teléfono."; act.textContent = "Activar en este teléfono"; }
+}
+$("bBioAct").onclick = async () => {
+  const res = $("bioRes"); res.className = "res"; res.textContent = "";
+  if (bioGuardado()) { borrarBio(); res.className = "res ok"; res.textContent = "✅ Desactivada. Aquí se volverá a pedir el PIN."; return pintarBio(); }
+  try { const cif = await activarBio(); res.className = "res ok"; res.textContent = "✅ Activada" + (cif ? " (PIN cifrado)." : "."); }
+  catch (e) { res.className = "res mal"; res.textContent = e && e.name === "NotAllowedError" ? "⛔ Se canceló la lectura." : "⛔ No se pudo activar en este teléfono."; }
+  pintarBio();
+};
+$("bBio").onclick = async () => {
+  const e = $("loginError"), b = $("bBio"); e.classList.add("oculto"); b.disabled = true;
+  const falla = t => { e.textContent = t; e.classList.remove("oculto"); };
+  try {
+    pin = await pinConHuella();
+    tk = "";
+    let r;
+    try { r = await api({ accion: "presentes" }); } catch (_) { pin = ""; return falla("Sin conexión con el servidor."); }
+    if (r.ok) { try { sessionStorage.setItem("pin_g30", pin); } catch (_) {} entrarPanel(); }
+    else if (r.bloqueado) { pin = ""; falla(r.msg); }
+    else { pin = ""; borrarBio(); pintarBio(); falla("El PIN cambió o no sirve para " + ACCESOS[como] + ". Entra con el PIN y vuelve a activar la huella."); }
+  } catch (err) {
+    pin = "";
+    if (err && err.name === "NotAllowedError") falla("Se canceló la lectura. Intenta de nuevo o entra con el PIN.");
+    else { borrarBio(); pintarBio(); falla("La huella ya no sirve en este teléfono. Entra con el PIN y vuelve a activarla."); }
+  } finally { b.disabled = false; }
+};
+async function ofrecerBio() {
+  let no = false; try { no = localStorage.getItem("bio_no") === "1"; } catch (_) {}
+  if (bioGuardado() || no || !(await bioDisponible()) || ocupado) return;
+  ocupado = true;
+  mostrar("conf", `<div class="ico" style="color:var(--oro-2)">${ICO_HUELLA.replace("<svg", '<svg width="64" height="64"')}</div><h2>¿Entrar con huella o Face ID?</h2>
+    <p class="sub">La próxima vez podrás entrar al panel en este teléfono sin escribir el PIN.</p>
+    <button class="btn" id="bioSi" type="button">Activar</button><button class="btn sec" id="bioNo" type="button">Ahora no</button>`);
+  $("bioNo").onclick = () => { try { localStorage.setItem("bio_no", "1"); } catch (_) {} cerrar(); };
+  $("bioSi").onclick = async () => {
+    try {
+      const cif = await activarBio(); pintarBio();
+      mostrar("ok", `<div class="ico">✅</div><h2>Listo</h2><p class="sub">La próxima vez toca <b>Entrar con huella o Face ID</b>.${cif ? "" : "<br><small>Este teléfono no permite cifrar con la huella: el PIN queda guardado aquí.</small>"}</p><button class="btn" id="ok" type="button">Continuar</button>`);
+    } catch (e) {
+      mostrar("mal", `<div class="ico">⛔</div><h2>No se activó</h2><p class="sub">${e && e.name === "NotAllowedError" ? "Se canceló la lectura." : "Este teléfono no lo permitió."} Puedes intentarlo después en la pestaña Más.</p><button class="btn" id="ok" type="button">Continuar</button>`);
+    }
+    $("ok").onclick = cerrar;
+  };
+}
+
+function elegirAcceso() {
+  como = ""; try { sessionStorage.removeItem("como_g30"); } catch (_) {}
+  document.body.classList.remove("rol-puerta", "rol-staff", "rol-admin");
+  $("tituloAcceso").textContent = "Acceso de staff";
+  $("login").classList.add("oculto"); $("panel").classList.add("oculto"); $("elegir").classList.remove("oculto");
+}
+function pedirIngreso(rol) {
+  como = rol;
+  $("tituloAcceso").textContent = ACCESOS[rol];
+  $("loginTit").textContent = "Ingreso"; $("pinEti").textContent = "PIN de " + ACCESOS[rol];
+  $("loginError").classList.add("oculto"); $("pin").value = "";
+  $("elegir").classList.add("oculto"); $("panel").classList.add("oculto"); $("login").classList.remove("oculto");
+  pintarBio();
+}
+document.querySelectorAll(".acceso-rol").forEach(b => b.onclick = () => pedirIngreso(b.dataset.como));
+$("volverElegir").onclick = elegirAcceso;
+function entrarPanel() {
+  try { sessionStorage.setItem("como_g30", como); } catch (_) {}
+  document.body.classList.remove("rol-puerta", "rol-staff", "rol-admin"); document.body.classList.add("rol-" + como);
+  $("tituloAcceso").textContent = ACCESOS[como];
+  $("elegir").classList.add("oculto"); $("login").classList.add("oculto"); $("panel").classList.remove("oculto");
+  irTab("puerta"); contadores(); nominaEn = 0; cargarNomina(); clearInterval(window._c); window._c = setInterval(contadores, 15000);
+  clearInterval(window._n); window._n = setInterval(() => { if (!document.hidden) cargarNomina(4000); }, 5000);   // presencia al día cada 5 s (solo con la pantalla visible)
+}
+function cerrarSesion() {
+  pin = ""; tk = ""; carnet = null; nomina = new Map(); try { sessionStorage.removeItem("pin_g30"); sessionStorage.removeItem("tk_g30"); } catch (_) {}
+  clearInterval(window._c); clearInterval(window._n); apagar(); cerrar(); cerrarSala(); $("dj").classList.add("oculto"); musDj = null; cerrarClaves();
+  $("alModal").classList.add("oculto"); $("alCuerpo").textContent = ""; alDatos = null; GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
+  $("pin").value = "";
+  elegirAcceso();
+}
+
+$("entrar").onclick = async () => {
+  const e = $("loginError"); e.classList.add("oculto");
+  if (!API) { e.textContent = "El sistema todavía no está habilitado (en construcción)."; e.classList.remove("oculto"); return; }
+  pin = $("pin").value.trim(); if (!pin) return;
+  tk = "";   // al entrar con PIN se pide un pase nuevo
+  const b = $("entrar"); b.disabled = true; b.textContent = "Verificando…";
+  try {
+    const r = await api({ accion: "presentes" });
+    if (r.ok) {
+      try { sessionStorage.setItem("pin_g30", pin); } catch (_) {}
+      const reg = bioGuardado(); if (reg && reg.cifrado === false && reg.pin !== pin) { reg.pin = pin; try { localStorage.setItem(bioK(), JSON.stringify(reg)); } catch (_) {} }
+      entrarPanel(); ofrecerBio();
+    }
+    else { e.textContent = r.bloqueado || r.otroRol ? r.msg : "PIN incorrecto."; e.classList.remove("oculto"); pin = ""; }
+  } catch (_) { e.textContent = "Sin conexión con el servidor."; e.classList.remove("oculto"); }
+  b.disabled = false; b.textContent = "Entrar";
+};
+$("pin").addEventListener("keydown", ev => { if (ev.key === "Enter") $("entrar").click(); });
+$("salir").onclick = cerrarSesion;
+$("mE").onclick = () => { modo = "entrada"; $("mE").className = "activo e"; $("mS").className = "s"; };
+$("mS").onclick = () => { modo = "salida"; $("mS").className = "activo s"; $("mE").className = "e"; };
+
+if (pin && como && API) { pintarBio(); entrarPanel(); }
+else { pin = ""; tk = ""; elegirAcceso(); }
+</script>
+</body>
+</html>

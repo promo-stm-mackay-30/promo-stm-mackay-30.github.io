@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es" class="p1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registro de apoderados · Prom Party G'30</title>
+<meta name="description" content="Registra al alumno que asistirá a la Prom Party G'30 e indica las tres personas autorizadas para retirarlo.">
+<meta name="theme-color" content="#070a1c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .opcion { display:flex; gap:.8rem; align-items:flex-start; padding:.9rem 1rem; margin-bottom:.6rem; border:1px solid var(--borde); border-radius:1rem; background:rgba(255,255,255,.05); cursor:pointer; }
+  .opcion input { margin-top:.25rem; accent-color:var(--oro); width:1.15rem; height:1.15rem; flex:none; }
+  .opcion b { display:block; }
+  .opcion small { color:var(--suave); }
+  .pasos { display:flex; gap:.4rem; margin-bottom:1rem; }
+  .pasos i { flex:1; height:.3rem; border-radius:9px; background:rgba(255,255,255,.15); }
+  .pasos i.on { background:linear-gradient(90deg,var(--oro),var(--cian)); }
+  .campo-error { display:block; color:#ff8a98; font-size:.8rem; font-weight:600; margin-top:.35rem; }
+  .campo-error::before { content:"⚠ "; }
+  input.invalido { border-color:var(--mal) !important; box-shadow:0 0 0 3px rgba(255,90,110,.2); animation:tiembla .35s; }
+  @keyframes tiembla { 20%,60% { transform:translateX(-5px); } 40%,80% { transform:translateX(5px); } }
+
+  /* Paso 1 en celular: todo cabe en la pantalla, sin scroll. Los tamaños (rem) se escalan con el alto disponible. */
+  @media (max-width: 640px) {
+    html.p1 { font-size: clamp(11px, min(2.1vh, 3.9vw), 15.5px); }
+    html.p1 body { padding: max(.6rem, env(safe-area-inset-top)) 1rem max(.8rem, env(safe-area-inset-bottom)); }
+    html.p1 .contenedor { min-height: calc(100dvh - 1.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+    html.p1 #app { flex: 1; display: flex; flex-direction: column; }
+    html.p1 #f1 { flex: 1; display: flex; flex-direction: column; }
+    html.p1 #f1 .btn { margin-top: auto; }
+    html.p1 .volver { margin: 0 0 .4rem; }
+    html.p1 h1 { font-size: 1.55rem; margin-bottom: .25rem; }
+    html.p1 .contenedor > .sub { font-size: .82rem; line-height: 1.35; margin-bottom: .7rem; }
+    html.p1 .pasos { margin-bottom: .6rem; }
+    html.p1 #cupos { margin: 0 0 .6rem; padding: .5rem .8rem; font-size: .85rem; }
+    html.p1 #f1 .sub { font-size: .85rem; line-height: 1.35; margin-bottom: .7rem; }
+    html.p1 #f1 .tarjeta { padding: 1rem; margin-bottom: .8rem; }
+    html.p1 #f1 .tarjeta h2 { margin-bottom: .6rem; }
+    html.p1 #f1 label { margin: .6rem 0 .25rem; }
+    html.p1 #f1 input[type=text], html.p1 #f1 input[type=tel] { padding: .7rem .85rem; font-size: 1rem; }
+    html.p1 #f1 .btn { padding: .9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="contenedor">
+  <a class="volver" href="./">← Volver al inicio</a>
+  <h1>Registro de apoderados</h1>
+  <p class="sub">Fiesta Prom G'30 · Miércoles 16 de diciembre de 2026 · Patio 511, Reñaca<br>
+    Fotografías 19:00 hrs · Fiesta 20:00 a 01:00 hrs del jueves 17.</p>
+
+  <section id="construccion" class="tarjeta oculto">
+    <h2>🚧 En construcción</h2>
+    <p class="sub" style="margin:0">El registro todavía no está habilitado. Muy pronto podrás completarlo aquí.</p>
+  </section>
+
+  <section id="cerrado" class="tarjeta oculto">
+    <h2>Registro cerrado</h2>
+    <p class="sub" style="margin:0">Se completaron todos los cupos de la fiesta.</p>
+  </section>
+
+  <div id="app" class="oculto">
+    <div class="pasos" aria-hidden="true"><i id="p1" class="on"></i><i id="p2"></i><i id="p3"></i></div>
+    <p class="msg info" id="cupos"></p>
+
+    <!-- Paso 1: verificar teléfono -->
+    <form id="f1" novalidate autocomplete="off">
+      <p class="sub">Verifica tu teléfono: debe ser el <b>teléfono del apoderado</b> informado al colegio para la lista de asistentes.</p>
+      <div class="tarjeta">
+        <h2>Paso 1 · Verificación</h2>
+        <label for="codigo">Código de acceso (te lo entregó la organización)</label>
+        <input type="text" id="codigo" maxlength="10" placeholder="6 LETRAS + 4 NÚMEROS" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.12em" required>
+        <small style="display:block;opacity:.7;margin-top:.3rem">Son 6 letras seguidas de 4 números. Se escribe en mayúsculas solo.</small>
+        <label for="telefono">Teléfono del apoderado</label>
+        <input type="tel" id="telefono" placeholder="+56 9 1234 5678" inputmode="tel" required>
+      </div>
+      <input class="honey" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg mal oculto" id="e1" role="alert"></p>
+      <button class="btn" id="b1" type="submit">Verificar</button>
+    </form>
+
+    <!-- Paso 2: elegir alumno -->
+    <form id="f2" class="oculto" novalidate>
+      <div class="tarjeta">
+        <h2>Paso 2 · Alumno</h2>
+        <div id="alumnos"></div>
+      </div>
+      <button class="btn" type="submit">Continuar</button>
+      <button class="btn sec" id="atras2" type="button" style="margin-top:.9rem">Volver</button>
+    </form>
+
+    <!-- Paso 3: correo y autorizados -->
+    <form id="f3" class="oculto" novalidate autocomplete="off">
+      <p class="sub">Verifica cuidadosamente los nombres y teléfonos antes de enviar. Los datos se usan exclusivamente para organizar el registro y coordinar el retiro de los alumnos.</p>
+      <div class="tarjeta">
+        <h2>Alumno</h2>
+        <p id="resumen" style="font-weight:700"></p>
+        <label for="emailApoderado">Correo del apoderado (recibirás la confirmación del registro)</label>
+        <input type="email" id="emailApoderado" required>
+        <label for="rutApoderado">RUT del apoderado</label>
+        <input type="text" id="rutApoderado" class="rut" placeholder="12.345.678-5" maxlength="12" required>
+      </div>
+      <div class="tarjeta">
+        <h2>Personas autorizadas para el retiro</h2>
+        <p class="sub" style="margin:-.3rem 0 .9rem;font-size:.82rem">Indica al menos una persona (además del apoderado). Puedes agregar hasta tres.</p>
+        <div id="autorizados"></div>
+      </div>
+      <div class="tarjeta">
+        <label class="chk"><input type="checkbox" id="confirmo" required>
+          <span>Confirmo que los datos proporcionados son correctos y, en mi calidad de apoderado/a, autorizo a las personas identificadas en este formulario para retirar al alumno durante o al término de la Fiesta Prom G’30.</span></label>
+        <p class="sub" style="margin:.8rem 0 0;font-size:.78rem">El retiro se hará con verificación de identidad.</p>
+      </div>
+      <p class="msg mal oculto" id="e3" role="alert"></p>
+      <button class="btn" id="b3" type="submit">Registrar al alumno</button>
+      <button class="btn sec" id="atras3" type="button" style="margin-top:.9rem">Volver</button>
+    </form>
+
+    <!-- Registro completado -->
+    <section id="listo" class="oculto">
+      <div class="tarjeta" style="text-align:center">
+        <div style="font-size:3.2rem">✅</div>
+        <h2 style="margin-top:.4rem">Registro completado</h2>
+        <p id="listoAlumno" style="font-size:1.3rem;font-weight:800;margin:.3rem 0"></p>
+        <p class="sub" id="listoPulsera" style="margin:.4rem 0 0"></p>
+      </div>
+      <div class="tarjeta">
+        <h2>¿Y ahora?</h2>
+        <p class="sub" style="margin:0">La organización entregará la <b>pulsera con código QR</b> antes de la fiesta. Esa pulsera es la entrada: se escanea en la puerta. Solo podrán retirar al alumno el apoderado y las personas autorizadas, con verificación de identidad.</p>
+        <p class="sub" id="listoCorreo" style="margin:.8rem 0 0"></p>
+      </div>
+      <a class="btn" href="apoderados.html">Ir al Portal de apoderados</a>
+      <a class="btn sec" href="./" style="margin-top:.9rem">Volver al inicio</a>
+    </section>
+  </div>
+
+  <p class="pie">The Mackay School &amp; St Margaret's · Prom Party G'30</p>
+</main>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const API = window.API_URL;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let hallados = [], elegido = null, datos = {};
+
+$("autorizados").innerHTML = [1, 2, 3].map(n => `
+  <div style="${n > 1 ? 'margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--borde)' : ''}">
+    <label for="aut${n}">Persona autorizada N.º ${n} · nombre completo${n > 1 ? ' <span style="opacity:.7">(opcional)</span>' : ''}</label><input type="text" id="aut${n}" maxlength="100">
+    <div class="fila">
+      <div><label for="rutAut${n}">RUT N.º ${n}</label><input type="text" id="rutAut${n}" class="rut" placeholder="12.345.678-5" maxlength="12"></div>
+      <div><label for="telAut${n}">Teléfono N.º ${n}</label><input type="tel" id="telAut${n}" placeholder="+56 9 1234 5678"></div>
+    </div>
+  </div>`).join("");
+
+/* RUT chileno: formato automático y validación del dígito verificador (el servidor vuelve a validarlo). */
+function rutValido(r) {
+  const t = String(r || "").toUpperCase().replace(/[^0-9K]/g, "");
+  if (t.length < 2) return "";
+  const cuerpo = t.slice(0, -1), dv = t.slice(-1);
+  if (!/^\d{6,8}$/.test(cuerpo)) return "";
+  let suma = 0, m = 2;
+  for (let i = cuerpo.length - 1; i >= 0; i--) { suma += +cuerpo[i] * m; m = m === 7 ? 2 : m + 1; }
+  const res = 11 - (suma % 11), esp = res === 11 ? "0" : res === 10 ? "K" : String(res);
+  return dv === esp ? cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + dv : "";
+}
+/* Mientras se escribe: deja solo números y K, pone puntos de miles y el guion antes del dígito verificador. */
+function rutFormato(v) {
+  let t = String(v || "").toUpperCase().replace(/[^0-9K]/g, "");
+  t = t.replace(/K(?=.)/g, "");                 // la K solo puede ir al final
+  if (t.length > 9) t = t.slice(0, 9);
+  if (t.length < 2) return t;
+  return t.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + t.slice(-1);
+}
+function marcar(inp, ok) {
+  inp.style.borderColor = ok === null ? "" : ok ? "var(--ok)" : "var(--mal)";
+}
+document.querySelectorAll(".rut").forEach(inp => {
+  inp.setAttribute("inputmode", "text"); inp.setAttribute("autocapitalize", "characters");
+  inp.addEventListener("input", () => {
+    inp.value = rutFormato(inp.value);
+    const limpio = inp.value.replace(/[^0-9K]/g, "");
+    marcar(inp, limpio.length < 8 ? null : !!rutValido(inp.value));   // se evalúa cuando ya está completo
+  });
+  inp.addEventListener("blur", () => { if (inp.value) marcar(inp, !!rutValido(inp.value)); });
+});
+
+/* Teléfonos móviles de Chile: el campo trae fijo "+56 9" y se escriben los 8 dígitos restantes. */
+const PREFIJO = "+56 9 ";
+function telFormato(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.startsWith("569")) d = d.slice(3); else if (d.startsWith("56")) d = d.slice(2);   // quita el prefijo del campo
+  if (d.length > 8) {                                                                     // se pegó un número completo
+    if (d.startsWith("569")) d = d.slice(3);
+    else if (d.length === 9 && d.startsWith("9")) d = d.slice(1);
+  }
+  d = d.slice(0, 8);
+  return PREFIJO + d.slice(0, 4) + (d.length > 4 ? " " + d.slice(4) : "");
+}
+const telOk = v => String(v || "").replace(/\D/g, "").length === 11;
+document.querySelectorAll('input[type="tel"]').forEach(inp => {
+  inp.placeholder = "+56 9 1234 5678"; inp.setAttribute("inputmode", "numeric");
+  inp.addEventListener("focus", () => { if (!inp.value) inp.value = PREFIJO; });
+  inp.addEventListener("input", () => {
+    inp.value = telFormato(inp.value);
+    marcar(inp, inp.value.length <= PREFIJO.length ? null : telOk(inp.value) ? true : null);
+  });
+  inp.addEventListener("blur", () => {
+    if (inp.value.trim() === PREFIJO.trim()) { inp.value = ""; marcar(inp, null); }
+    else if (inp.value) marcar(inp, telOk(inp.value));
+  });
+});
+/* Código de acceso: 6 letras + 4 números, siempre en mayúsculas. Al escribir o pegar se descarta lo que no corresponde a cada posición. */
+function codigoFormato(v) {
+  const s = String(v || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  let out = "";
+  for (const ch of s) {
+    if (out.length < 6) { if (/[A-Z]/.test(ch)) out += ch; }
+    else if (out.length < 10 && /[0-9]/.test(ch)) out += ch;
+  }
+  return out;
+}
+const codigoValido = v => /^[A-Z]{6}[0-9]{4}$/.test(v);
+$("codigo").addEventListener("input", e => { const f = codigoFormato(e.target.value); if (f !== e.target.value) e.target.value = f; });
+/* Correo: siempre en minúsculas y sin espacios; avisa de errores típicos de tipeo (gmail.con, gmail.cl…). */
+const correoFormato = v => String(v || "").replace(/\s+/g, "").toLowerCase();
+function correoSospechoso(e) {
+  const dom = String(e).split("@")[1] || "", i = dom.indexOf("."), base = dom.slice(0, i), fin = dom.slice(i + 1);
+  const ok = { gmail: ["com"], icloud: ["com"], outlook: ["com", "cl", "es"], hotmail: ["com", "cl", "es"], live: ["com", "cl"], yahoo: ["com", "es", "cl", "com.ar", "com.mx"] };
+  return ok[base] && !ok[base].includes(fin) ? `"@${dom}" no existe. ¿Quisiste decir "@${base}.${ok[base][0]}"?` : "";
+}
+$("emailApoderado").setAttribute("autocapitalize", "none");
+$("emailApoderado").addEventListener("input", e => { const f = correoFormato(e.target.value); if (f !== e.target.value) e.target.value = f; });
+const valor = id => { const v = $(id).value.trim(); return v === PREFIJO.trim() ? "" : v; };
+
+async function api(body) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });   // sin cabecera JSON: evita preflight CORS
+  return r.json();
+}
+function error(id, t) { const m = $(id); m.textContent = t; m.classList.remove("oculto"); m.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+/* Error junto al campo: lo marca en rojo, escribe el motivo debajo y lo enfoca. Se borra al corregir. */
+function campoError(id, t) {
+  const inp = $(id);
+  let s = document.getElementById(id + "-err");
+  if (!s) { s = document.createElement("small"); s.id = id + "-err"; s.className = "campo-error"; s.setAttribute("role", "alert"); inp.insertAdjacentElement("afterend", s); }
+  s.textContent = t;
+  inp.classList.remove("invalido"); void inp.offsetWidth; inp.classList.add("invalido");
+  inp.focus({ preventScroll: true }); inp.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function limpiarError(id) {
+  const s = document.getElementById(id + "-err"); if (s) s.remove();
+  $(id).classList.remove("invalido");
+}
+document.addEventListener("input", e => { if (e.target.id && document.getElementById(e.target.id + "-err")) limpiarError(e.target.id); });
+function paso(n) {
+  ["f1", "f2", "f3"].forEach((f, i) => $(f).classList.toggle("oculto", i !== n - 1));
+  ["p1", "p2", "p3"].forEach((p, i) => $(p).classList.toggle("on", i < n));
+  document.documentElement.classList.toggle("p1", n === 1);   // el ajuste "sin scroll" del celular solo aplica al paso 1
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function iniciar() {
+  if (!API) { $("construccion").classList.remove("oculto"); return; }
+  try {
+    const e = await api({ accion: "estado" });
+    if (!e.ok) throw 0;
+    if (e.libres <= 0) { $("cerrado").classList.remove("oculto"); return; }
+    $("cupos").textContent = `Quedan ${e.libres} de ${e.total} cupos.`;
+    $("app").classList.remove("oculto");
+  } catch (_) { $("construccion").classList.remove("oculto"); }
+}
+
+/* Paso 1 */
+$("f1").addEventListener("submit", async ev => {
+  ev.preventDefault(); $("e1").classList.add("oculto");
+  datos.codigo = codigoFormato($("codigo").value); datos.telefono = valor("telefono");
+  if (!datos.codigo) return campoError("codigo", "Escribe el código de acceso.");
+  if (!codigoValido(datos.codigo)) return campoError("codigo", "El código tiene 6 letras seguidas de 4 números. Revísalo.");
+  if (!datos.telefono) return campoError("telefono", "Escribe el teléfono del apoderado.");
+  if (!telOk(datos.telefono)) return campoError("telefono", "Faltan dígitos: deben ser 8 después de +56 9.");
+  const b = $("b1"); b.disabled = true; b.textContent = "Verificando…";
+  try {
+    const r = await api({ accion: "verificar", codigo: datos.codigo, telefono: datos.telefono, web: $("web").value });
+    if (!r.ok) {
+      const m = r.msg || "No se pudo verificar.";
+      if (/c[oó]digo/i.test(m)) return campoError("codigo", "Código de acceso incorrecto. Revísalo e inténtalo de nuevo.");
+      if (/no figura/i.test(m)) return campoError("telefono", "Este teléfono no está en la lista de asistentes. Revisa el número o contacta a la organización.");
+      if (/ya est[aá] registrad/i.test(m)) return campoError("telefono", "Este alumno ya está registrado. Para cambiar autorizados entra al Portal de apoderados.");
+      if (/tel[eé]fono/i.test(m)) return campoError("telefono", m);
+      return error("e1", m);   // p. ej. demasiados intentos
+    }
+    hallados = r.alumnos;
+    $("alumnos").innerHTML = hallados.map((a, i) => `
+      <label class="opcion"><input type="radio" name="alu" value="${i}" ${hallados.length === 1 ? "checked" : ""}>
+        <span><b>${esc(a.alumno)}</b><small>${esc(a.colegio)} · ${esc(a.curso)} · Apoderado: ${esc(a.apoderado)}</small></span></label>`).join("");
+    paso(2);
+  } catch (_) { error("e1", "No hay conexión con el servidor. Inténtalo de nuevo."); }
+  finally { b.disabled = false; b.textContent = "Verificar"; }
+});
+
+/* Paso 2 */
+$("f2").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const s = document.querySelector('input[name="alu"]:checked');
+  if (!s) return;
+  elegido = hallados[+s.value];
+  $("resumen").textContent = `${elegido.alumno} · ${elegido.colegio} · ${elegido.curso}`;
+  paso(3);
+});
+$("atras2").onclick = () => paso(1);
+$("atras3").onclick = () => paso(2);
+
+/* Paso 3 */
+$("f3").addEventListener("submit", async ev => {
+  ev.preventDefault(); $("e3").classList.add("oculto");
+  const d = { accion: "registrar", codigo: datos.codigo, telefono: datos.telefono, id: elegido.id, confirmo: $("confirmo").checked };
+  d.emailApoderado = correoFormato($("emailApoderado").value); d.rutApoderado = $("rutApoderado").value.trim();
+  if (!d.emailApoderado) return campoError("emailApoderado", "Escribe el correo del apoderado.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.emailApoderado)) return campoError("emailApoderado", "El correo no es válido (ej.: nombre@gmail.com).");
+  const avisoCorreo = correoSospechoso(d.emailApoderado);
+  if (avisoCorreo) return campoError("emailApoderado", "Revisa el correo: " + avisoCorreo);
+  if (!d.rutApoderado) return campoError("rutApoderado", "Escribe el RUT del apoderado.");
+  if (!rutValido(d.rutApoderado)) return campoError("rutApoderado", "RUT incorrecto: el dígito verificador no coincide.");
+  /* Persona autorizada N.º 1 obligatoria; la 2 y la 3 opcionales, pero completas si se escriben. */
+  for (const n of [1, 2, 3]) {
+    const ids = ["aut" + n, "rutAut" + n, "telAut" + n];
+    ids.forEach(k => d[k] = valor(k));
+    if (n > 1 && ids.every(k => !d[k])) continue;
+    const falta = ids.find(k => !d[k]);
+    if (falta) return campoError(falta, falta.startsWith("aut") ? "Escribe el nombre completo." : falta.startsWith("rut") ? "Escribe el RUT." : "Escribe el teléfono.");
+    if (!rutValido(d["rutAut" + n])) return campoError("rutAut" + n, "RUT incorrecto: el dígito verificador no coincide.");
+    if (!telOk(d["telAut" + n])) return campoError("telAut" + n, "Faltan dígitos: deben ser 8 después de +56 9.");
+  }
+  if (!d.confirmo) return error("e3", "Debes marcar la confirmación para continuar.");
+  const b = $("b3"); b.disabled = true; b.textContent = "Registrando…";
+  try {
+    const r = await api(d);
+    if (!r.ok) {
+      b.disabled = false; b.textContent = "Registrar al alumno";
+      const m = r.msg || "No se pudo registrar.", n = (m.match(/N\.º (\d)/) || [])[1];
+      if (/RUT del apoderado/i.test(m)) return campoError("rutApoderado", "RUT incorrecto: el dígito verificador no coincide.");
+      if (n && /RUT/.test(m)) return campoError("rutAut" + n, "RUT incorrecto: el dígito verificador no coincide.");
+      if (n && /tel[eé]fono/i.test(m)) return campoError("telAut" + n, m);
+      if (/correo/i.test(m)) return campoError("emailApoderado", m);
+      return error("e3", m);
+    }
+    $("listoAlumno").textContent = elegido.alumno;
+    $("listoPulsera").innerHTML = `${esc(elegido.colegio)} · ${esc(elegido.curso)}<br>Pulsera N.º <b>${esc(r.folio)}</b>`;
+    $("listoCorreo").textContent = r.correo
+      ? `Te enviamos la confirmación a ${d.emailApoderado}. Si no la ves en unos minutos, revisa spam o promociones y agrega promo.stm.mackay.30@gmail.com a tus contactos.`
+      : "La confirmación por correo llegará más tarde.";
+    $("f3").classList.add("oculto"); document.querySelector(".pasos").classList.add("oculto"); $("cupos").classList.add("oculto");
+    $("listo").classList.remove("oculto"); window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (_) {
+    error("e3", "No hay conexión con el servidor. Inténtalo de nuevo en un momento.");
+    b.disabled = false; b.textContent = "Registrar al alumno";
+  }
+});
+
+iniciar();
+</script>
+</body>
+</html>

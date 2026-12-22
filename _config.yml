@@ -1,0 +1,6 @@
+# GitHub Pages: carpetas y archivos que están en el repositorio pero no se publican en el sitio.
+exclude:
+  - antecedentes     # respaldo y documentación de la fiesta del 16-12-2026
+  - producto-dj      # Modo DJ separado como producto, todavía en desarrollo
+  - scripts          # lector de la playlist (lo usa GitHub Actions)
+  - README.md
