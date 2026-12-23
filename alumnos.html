@@ -135,6 +135,8 @@
   .res-dest span { font-size: .82rem; color: var(--suave); }
   .contador { text-align: right; font-size: .78rem; color: var(--suave); margin: .2rem 0 0; }
   .contador.lleno { color: #ffb3bd; font-weight: 700; }
+  /* Baúl: la fiesta ya pasó; lo que solo servía esa noche queda oculto */
+  .fiesta-solo { display: none !important; }
 </style>
 </head>
 <body>
@@ -153,8 +155,8 @@
 
   <section id="entrada" hidden>
     <a class="volver" href="./">← Volver al inicio</a>
-    <h1>Panel de alumnos</h1>
-    <p class="sub">Sube tus fotos, etiqueta a tus amigos escaneando su pulsera y pide tu canción.</p>
+    <h1>Tu baúl</h1>
+    <p class="sub">Revive tus fotos, mira en cuáles te etiquetaron y sube las que guardaste de la fiesta.</p>
     <form id="fEntrar" class="tarjeta" novalidate>
       <label for="eCorreo">Tu correo</label>
       <input type="email" id="eCorreo" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nombre@gmail.com">
@@ -249,15 +251,15 @@
 
     <div id="v-musica" hidden>
       <div class="tarjeta" id="musRecibidas" hidden></div>
-      <div class="sonando-ya" id="musSonando" role="status" hidden></div>
-      <div class="tarjeta">
+      <div class="sonando-ya fiesta-solo" id="musSonando" role="status" hidden></div>
+      <div class="tarjeta fiesta-solo">
         <h2>Pide una canción</h2>
         <div class="buscador"><span aria-hidden="true">🔎</span><input type="search" id="busca" placeholder="Canción o artista" aria-label="Buscar canción o artista" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
         <div id="resultados" aria-live="polite"></div>
         <p class="nota" id="cupoMus" style="margin-top:.7rem"></p>
       </div>
-      <div class="tarjeta" id="musDedicar" hidden></div>
-      <div class="tarjeta">
+      <div class="tarjeta fiesta-solo" id="musDedicar" hidden></div>
+      <div class="tarjeta fiesta-solo">
         <h2>Lo más pedido</h2>
         <p class="nota" style="margin-bottom:.4rem">Toca 💜 para votar. El DJ decide qué suena.</p>
         <ol class="ranking" id="ranking"><li class="nota">Cargando…</li></ol>
@@ -274,9 +276,9 @@
 </main>
 
 <nav class="barra" id="barra" aria-label="Secciones del panel" hidden>
-  <button type="button" data-ir="subir" aria-current="page"><span>📸</span>Subir</button>
-  <button type="button" data-ir="mias"><span>🖼️</span>Mi galería</button>
+  <button type="button" data-ir="mias" aria-current="page"><span>🖼️</span>Mi galería</button>
   <button type="button" data-ir="etiquetado"><span>🏷️</span>Me etiquetaron<i class="globo" id="globo" hidden></i></button>
+  <button type="button" data-ir="subir"><span>📸</span>Subir</button>
   <button type="button" data-ir="musica"><span>🎶</span>Música</button>
 </nav>
 
@@ -447,7 +449,7 @@ $("r3").addEventListener("submit", async ev => {
 
 /* ---------- Panel ---------- */
 function entrarCon(r) { sesion = r.sesion; guardado.poner("localStorage", SESION, sesion); abrir(r); }
-function abrir(r) { yo = r; pantalla("panel"); pintar(); ir("subir"); procesarCola(); }
+function abrir(r) { yo = r; pantalla("panel"); pintar(); ir("mias"); procesarCola(); }
 function pintar() {
   $("saludo").textContent = "Hola, " + (yo.alumno.split(/\s+/)[0] || "");
   $("curso").textContent = yo.curso + " · " + yo.colegio;
@@ -487,9 +489,9 @@ function reducir(img, lado, calidad) {
 }
 async function preparar(archivo) {
   const img = await leerArchivo(archivo);
-  let lado = 1600, calidad = .82, foto = reducir(img, lado, calidad);
-  while (foto.length > 480000 && (calidad > .6 || lado > 1280)) {   // ≈ 350 KB como máximo: ocupa menos espacio y se ve bien en pantalla
-    if (calidad > .6) calidad -= .08; else lado -= 256;
+  let lado = 1600, calidad = .78, foto = reducir(img, lado, calidad);
+  while (foto.length > 340000 && (calidad > .62 || lado > 1280)) {   // ≈ 250 KB como máximo: ocupa poco y se ve bien en pantalla
+    if (calidad > .62) calidad -= .08; else lado = Math.max(1280, lado - 160);
     foto = reducir(img, lado, calidad);
   }
   return { foto, mini: reducir(img, 400, .72) };
@@ -1058,7 +1060,7 @@ async function iniciar() {
   pantalla("entrada");
 }
 iniciar();
-AtrasG30("subir", () => vista, ir, cerrarHoja);   // botón Atrás del teléfono
+AtrasG30("mias", () => vista, ir, cerrarHoja);   // botón Atrás del teléfono
 </script>
 </body>
 </html>
