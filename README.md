@@ -27,6 +27,6 @@ Las páginas usan una aplicación web de Google Apps Script (dirección en `conf
 
 ## Lo que viene
 
-1. La página baúl, para fotos y demás recuerdos.
+1. Completar el baúl (`index.html`): la primera versión ya está; faltan las fotos y demás recuerdos.
 2. Mejorar la interfaz de los accesos para la etapa de recuerdos.
 3. Avanzar el Modo DJ según su hoja de ruta (`producto-dj/README.md`).

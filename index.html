@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prom Party G'30 · La primera fiesta de la Generación 2030</title>
-<meta name="description" content="Miércoles 16 de diciembre de 2026 · 20:00 hrs · Patio 511, Reñaca. Portal de apoderados, asistencia y recuerdos de la noche en que comienza la Generación 2030.">
+<title>El baúl de la G'30 · Recuerdos de la Prom Party</title>
+<meta name="description" content="Los recuerdos de la primera fiesta de la Generación 2030: fotos, banda sonora y la noche del 16 de diciembre de 2026.">
 <meta name="theme-color" content="#070a1c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://promo-stm-mackay-30.github.io/">
@@ -16,8 +16,8 @@
 <meta property="og:site_name" content="Promo G'30 · The Mackay School & St Margaret's">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://promo-stm-mackay-30.github.io/">
-<meta property="og:title" content="✨ Prom Party G'30 · La primera fiesta de la Generación 2030">
-<meta property="og:description" content="📅 16 de diciembre · 🕗 20:00 hrs · 📍 Patio 511, Reñaca. Entra y sé parte del inicio de la Generación 2030.">
+<meta property="og:title" content="✨ El baúl de la G'30 · Recuerdos de la Prom Party">
+<meta property="og:description" content="Los recuerdos de la primera fiesta de la Generación 2030: fotos, banda sonora y la noche del 16 de diciembre de 2026.">
 <meta property="og:image" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
 <meta property="og:image:secure_url" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,8 +25,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Flyer de la Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="✨ Prom Party G'30 · La primera fiesta de la Generación 2030">
-<meta name="twitter:description" content="📅 16 de diciembre · 🕗 20:00 hrs · 📍 Patio 511, Reñaca">
+<meta name="twitter:title" content="✨ El baúl de la G'30 · Recuerdos de la Prom Party">
+<meta name="twitter:description" content="Los recuerdos de la primera fiesta de la Generación 2030: fotos, banda sonora y la noche del 16 de diciembre de 2026.">
 <meta name="twitter:image" content="https://promo-stm-mackay-30.github.io/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,20 +49,9 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   /* Escala todo según el tamaño de pantalla: portátil 15,4", 17" y 27" */
-  html { font-size: clamp(13px, min(1.95vh, 1.15vw), 26px); }
-  html, body { height: 100%; }
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    background: var(--fondo);
-    color: var(--texto);
-    height: 100vh; height: 100dvh;
-    overflow: hidden;
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    place-items: center;
-    padding: max(1.4rem, env(safe-area-inset-top)) 2rem max(1.4rem, env(safe-area-inset-bottom));
-    position: relative;
-  }
+  html { font-size: clamp(15px, 1vw, 19px); }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--fondo); color: var(--texto); min-height: 100vh; position: relative;
+    padding: max(1.2rem, env(safe-area-inset-top)) 1.1rem max(1.6rem, env(safe-area-inset-bottom)); overflow-x: hidden; }
 
   /* ---------- Fondo aurora ---------- */
   .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -89,183 +78,47 @@
   }
   @keyframes titila { to { opacity: .2; } }
 
-  /* ---------- Layout ---------- */
-  .escena {
-    position: relative; z-index: 1;
-    display: grid;
-    grid-template-columns: auto minmax(0, 40rem);
-    grid-template-rows: minmax(0, 1fr);
-    justify-content: center;
-    align-items: center;
-    gap: clamp(2rem, 5vw, 6rem);
-    width: min(100%, 120rem);
-    align-self: stretch;
-    min-height: 0;
-  }
-
-  /* Flyer a la izquierda */
-  .flyer-cell {
-    position: relative; min-height: 0;
-    height: 100%; max-height: 62rem;
-    aspect-ratio: 1122 / 1402;
-    justify-self: end; align-self: center;
-  }
-  .flyer {
-    position: absolute; inset: 0; margin: auto;
-    height: 100%;
-    aspect-ratio: 1122 / 1402;
-    max-width: 100%;
-    border-radius: 1.6rem;
-    padding: 3px;
-    background: conic-gradient(from var(--giro, 0deg), var(--oro), var(--cian), var(--viol), var(--oro));
-    box-shadow: 0 0 4rem rgba(245,166,35,.28), 0 0 9rem rgba(25,211,230,.18);
-    animation: gira 8s linear infinite, aparece .9s cubic-bezier(.2,.8,.2,1) both;
-  }
-  @property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-  @keyframes gira { to { --giro: 360deg; } }
-  .flyer img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: calc(1.6rem - 3px); }
-  .flyer::after {   /* brillo que cruza */
-    content: ""; position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px);
-    background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%);
-    background-size: 250% 100%;
-    animation: brillo 6s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes brillo { 0%, 55% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
-  @keyframes aparece { from { opacity: 0; transform: translateY(2rem) scale(.97); } }
-
-  /* Panel a la derecha */
-  .panel {
-    display: flex; flex-direction: column; justify-content: center;
-    gap: 1.7rem;
-    width: min(100%, 40rem);
-    justify-self: start;
-    text-align: center;
-    animation: aparece .9s .15s cubic-bezier(.2,.8,.2,1) both;
-  }
-  .chip {
-    align-self: center;
-    font-size: .72rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--oro-2);
-    padding: .5rem 1rem; border-radius: 99px;
-    background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.35);
-  }
-  .lema {
-    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600;
-    font-size: 2.5rem; line-height: 1.12;
-    background: linear-gradient(120deg, var(--oro-2), var(--oro) 45%, var(--cian));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 1.2rem rgba(245,166,35,.35));
-  }
-  .datos { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; }
-  .datos span {
-    font-size: .85rem; font-weight: 600; padding: .5rem .95rem; border-radius: 99px;
-    background: var(--vidrio); border: 1px solid var(--borde); white-space: nowrap;
-  }
-  .btn .flecha { margin-left: auto; font-size: 1.3rem; opacity: .7; transition: transform .2s; }
-  .btn:hover .flecha { transform: translateX(.3rem); opacity: 1; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* foco sobre el logo del flyer: halo que late y dos haces de luz que se cruzan en el logo */
-  .foco { position: absolute; inset: 3px; border-radius: calc(1.6rem - 3px); overflow: hidden; pointer-events: none; mix-blend-mode: screen; z-index: 2; }
-  .foco::before { content: ""; position: absolute; left: 50%; top: 38%; width: 95%; aspect-ratio: 1; transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, rgba(255,232,170,.55), rgba(255,200,90,.2) 48%, transparent 74%); animation: focoLate 3.8s ease-in-out infinite; }
-  .foco i { position: absolute; top: -6%; width: 30%; height: 72%; transform-origin: 50% 0; filter: blur(7px); opacity: .55;
-    background: linear-gradient(180deg, rgba(255,244,214,.8), rgba(255,244,214,0) 92%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
-  .foco i:nth-child(1) { left: 6%; transform: rotate(-30deg); animation: focoIzq 6.5s ease-in-out infinite alternate; }
-  .foco i:nth-child(2) { right: 6%; transform: rotate(30deg); animation: focoDer 7.5s ease-in-out infinite alternate; }
-  @keyframes focoLate { 0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
-  @keyframes focoIzq { from { transform: rotate(-36deg); opacity: .35; } to { transform: rotate(-22deg); opacity: .75; } }
-  @keyframes focoDer { from { transform: rotate(36deg); opacity: .75; } to { transform: rotate(22deg); opacity: .35; } }
-  .mensaje-post { font-size: 1.1rem; font-weight: 600; }
-
-  .botones { display: flex; flex-direction: column; gap: 1rem; }
-  .btn {
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; gap: 1.1rem;
-    padding: 1.3rem 1.5rem; border-radius: 1.3rem;
-    text-decoration: none; color: var(--texto); text-align: left;
-    background: var(--vidrio); border: 1px solid var(--borde);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-  }
-  .btn:hover { transform: translateY(-3px); background: rgba(255,255,255,.11); box-shadow: 0 .8rem 2rem rgba(25,211,230,.18); }
-  .btn:active { transform: scale(.98); }
-  .btn.principal {
-    color: #1a1204; border: none;
-    background: linear-gradient(110deg, var(--oro), var(--oro-2) 50%, var(--oro));
-    background-size: 200% 100%;
-    animation: shimmer 4s linear infinite;
-    box-shadow: 0 .6rem 2.2rem rgba(245,166,35,.4);
-  }
-  .btn.principal:hover { box-shadow: 0 .9rem 2.8rem rgba(245,166,35,.6); }
-  @keyframes shimmer { to { background-position: -200% 0; } }
-  .btn.registro {
-    border: none; color: #fff;
-    background: linear-gradient(110deg, #0aa7c2, var(--viol) 55%, #0aa7c2);
-    background-size: 200% 100%;
-    animation: shimmer 5s linear infinite;
-    box-shadow: 0 .6rem 2.2rem rgba(138,77,255,.45), inset 0 1px 0 rgba(255,255,255,.3);
-  }
-  .btn.registro:hover { box-shadow: 0 .9rem 2.8rem rgba(138,77,255,.65), inset 0 1px 0 rgba(255,255,255,.3); }
-  .btn .icono { font-size: 2.3rem; line-height: 1; }
-  .btn strong { display: block; font-size: 1.3rem; font-weight: 700; }
-  .btn small { display: block; font-size: .9rem; opacity: .8; margin-top: .2rem; }
-
-  .staff {
-    align-self: center;
-    font-size: .9rem; color: var(--suave); text-decoration: none;
-    border-bottom: 1px dashed var(--suave); padding-bottom: 2px;
-    transition: color .2s;
-  }
+  /* ---------- El baúl ---------- */
+  .baul { position: relative; z-index: 1; width: min(100%, 62rem); margin: 0 auto; display: grid; gap: 2.4rem; grid-template-columns: minmax(0, 1fr); }
+  .portada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; justify-items: center; text-align: center; }
+  .portada img { width: min(62vw, 17rem); border-radius: 1.2rem; transform: rotate(-3deg); border: 3px solid rgba(255,211,107,.75);
+    box-shadow: 0 1.4rem 3rem rgba(0,0,0,.55), 0 0 3.5rem rgba(245,166,35,.28); }
+  .sobre { font-size: .75rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: var(--oro-2); }
+  h1 { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(2.6rem, 9vw, 4.4rem); line-height: 1.02; margin: .5rem 0 .8rem;
+    background: linear-gradient(120deg, #ffe9ae, var(--oro) 45%, var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; }
+  .portada p.intro { color: var(--suave); line-height: 1.55; max-width: 30rem; }
+  .portada .intro, .datos { margin-left: auto; margin-right: auto; }
+  .datos { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .datos span { font-size: .82rem; font-weight: 600; padding: .45rem .85rem; border-radius: 99px; background: var(--vidrio); border: 1px solid var(--borde); }
+  h2.sec { font-size: .8rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: var(--oro-2); text-align: center; margin-bottom: 1rem; }
+  .cajones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .cajon { display: flex; align-items: center; gap: 1.1rem; padding: 1.3rem 1.4rem; border-radius: 1.4rem; color: #fff; text-decoration: none;
+    border: 1px solid rgba(255,255,255,.28); box-shadow: 0 .35rem 0 rgba(0,0,0,.4), 0 1rem 2rem rgba(0,0,0,.35); transition: transform .18s, filter .18s; }
+  .cajon:hover { transform: translateY(-.2rem); filter: brightness(1.1); }
+  .cajon:focus-visible { outline: 3px solid var(--cian); outline-offset: 4px; }
+  .cajon .icono { font-size: 2.4rem; }
+  .cajon strong { display: block; font-size: 1.2rem; }
+  .cajon small { display: block; font-size: .86rem; opacity: .92; margin-top: .2rem; line-height: 1.4; }
+  .cajon .flecha { margin-left: auto; font-size: 1.5rem; }
+  .cajon.alumnos { background: linear-gradient(135deg, #d9368b, #f0872b); }
+  .cajon.familia { background: linear-gradient(135deg, #6a3df0, #10a6c4); }
+  .nota { text-align: center; font-size: .8rem; color: var(--suave); margin-top: .9rem; }
+  .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .numeros div { text-align: center; padding: 1.1rem .5rem; border-radius: 1.2rem; background: var(--vidrio); border: 1px solid var(--borde); }
+  .numeros b { display: block; font-size: 2.4rem; font-weight: 800; color: var(--oro-2); line-height: 1.1; }
+  .numeros span { font-size: .76rem; color: var(--suave); text-transform: uppercase; letter-spacing: .12em; }
+  .pie { text-align: center; display: grid; gap: .7rem; justify-items: center; }
+  .staff { font-size: .9rem; color: var(--suave); text-decoration: none; border-bottom: 1px dashed var(--suave); padding-bottom: 2px; }
   .staff:hover { color: var(--cian); border-color: var(--cian); }
   footer { font-size: .72rem; color: var(--suave); opacity: .7; }
-
-  /* ---------- Botones: acabado definido y táctil ---------- */
-  .botones { gap: 1.4rem; }
-  .btn {
-    --edge: rgba(0,0,0,.45);
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-    border: 1px solid rgba(255,255,255,.28);
-    box-shadow: 0 .35rem 0 var(--edge), 0 1rem 1.8rem rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28);
-    transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, filter .18s ease;
+  @media (min-width: 760px) {
+    .portada { grid-template-columns: 18rem minmax(0, 1fr); align-items: center; gap: 3rem; text-align: left; }
+    .portada .datos { justify-content: flex-start; margin-left: 0; }
+    .portada .intro { margin-left: 0; }
+    .cajones { grid-template-columns: 1fr 1fr; }
+    .numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  .btn::after {   /* destello que cruza al pasar el dedo o el mouse */
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%);
-    transform: translateX(-120%); transition: transform .6s ease;
-  }
-  .btn .icono { transition: transform .25s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 .2rem .3rem rgba(0,0,0,.35)); }
-  .btn:hover, .btn.principal:hover, .btn.registro:hover {
-    transform: translateY(-.25rem);
-    filter: brightness(1.1);
-    box-shadow: 0 .6rem 0 var(--edge), 0 1.4rem 2.4rem rgba(0,0,0,.4), 0 0 2.4rem var(--brillo, rgba(25,211,230,.35)), inset 0 1px 0 rgba(255,255,255,.35);
-  }
-  .btn:hover::after { transform: translateX(120%); }
-  .btn:hover .icono { transform: scale(1.18) rotate(-6deg); }
-  .btn:active, .btn.principal:active, .btn.registro:active {
-    transform: translateY(.3rem) scale(.985);
-    filter: brightness(.95);
-    box-shadow: 0 .05rem 0 var(--edge), 0 .3rem .8rem rgba(0,0,0,.35), inset 0 .15rem .5rem rgba(0,0,0,.25);
-  }
-  .btn:focus-visible { outline: 3px solid var(--cian); outline-offset: 4px; }
-  .btn.principal { --edge: #a86a0c; --brillo: rgba(245,166,35,.55); }
-  .btn.registro  { --edge: #4a24a8; --brillo: rgba(138,77,255,.6); }
-  .btn:not(.principal):not(.registro) { --edge: rgba(0,0,0,.55); background: rgba(255,255,255,.1); }
-  .btn[hidden] { display: none; }
-
-  /* Botón de registro como protagonista: más grande, con pulso de luz */
-  .btn.registro { padding: 1.7rem 1.8rem; border-radius: 1.5rem; gap: 1.3rem; }
-  .btn.registro .icono { font-size: 2.8rem; }
-  .btn.registro strong { font-size: 1.5rem; letter-spacing: .01em; }
-  .btn.registro small { font-size: .98rem; opacity: .92; }
-  .btn.registro .flecha { font-size: 1.8rem; opacity: 1; }
-  .btn.registro::before {   /* halo que respira alrededor del botón */
-    content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
-    box-shadow: 0 0 0 0 rgba(138,77,255,.55);
-    animation: latido 2.4s ease-out infinite;
-  }
-  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(138,77,255,.55); } 70%, 100% { box-shadow: 0 0 0 1.1rem rgba(138,77,255,0); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   /* ---------- Canción del día y playlist del grupo ---------- */
   .cancion {
@@ -370,76 +223,6 @@
   .historia.quieto .h-pausa { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .h-tapa, .h-vinilo, .h-titulo, .h-artista, .h-grande, .h-texto { animation: none !important; } }
 
-  /* ---------- Aviso "en construcción" ---------- */
-  .aviso {
-    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1.5rem;
-    background: rgba(4,6,18,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s;
-  }
-  .aviso.abierto { opacity: 1; visibility: visible; }
-  .aviso-caja {
-    width: min(100%, 24rem); text-align: center; padding: 2rem 1.6rem 1.6rem; border-radius: 1.6rem;
-    background: linear-gradient(160deg, rgba(30,36,72,.96), rgba(10,14,36,.98));
-    border: 1px solid rgba(245,166,35,.45);
-    box-shadow: 0 0 3rem rgba(245,166,35,.25), 0 2rem 4rem rgba(0,0,0,.5);
-    transform: translateY(1.2rem) scale(.94); transition: transform .3s cubic-bezier(.2,.9,.3,1.3);
-  }
-  .aviso.abierto .aviso-caja { transform: none; }
-  .aviso-caja .ico { font-size: 3rem; display: block; margin-bottom: .6rem; animation: balanceo 1.6s ease-in-out infinite; }
-  @keyframes balanceo { 50% { transform: rotate(-10deg) scale(1.08); } }
-  .aviso-caja h2 { font-size: 1.4rem; margin-bottom: .5rem; background: linear-gradient(120deg, var(--oro-2), var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .aviso-caja p { color: var(--suave); font-size: 1rem; line-height: 1.45; margin-bottom: 1.4rem; }
-  .aviso-caja button {
-    cursor: pointer; font: inherit; font-weight: 700; color: #1a1204; border: none; border-radius: 99px; padding: .8rem 2.2rem;
-    background: linear-gradient(110deg, var(--oro), var(--oro-2)); box-shadow: 0 .25rem 0 #a86a0c;
-    transition: transform .15s, box-shadow .15s;
-  }
-  .aviso-caja button:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 #a86a0c; }
-
-  /* ---------- Móvil / pantallas verticales ---------- */
-  @media (max-width: 860px), (max-aspect-ratio: 1/1) {
-    html { font-size: clamp(12px, min(2.15vh, 3.6vw), 17px); }
-    body { padding: max(.9rem, env(safe-area-inset-top)) 1.1rem max(.9rem, env(safe-area-inset-bottom)); }
-    .escena {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto;
-      gap: 1.1rem;
-      justify-items: center;
-    }
-    .flyer-cell { width: 100%; max-height: none; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }
-    .panel { gap: .9rem; width: 100%; max-width: 30rem; }
-    .chip, .datos, .btn .flecha { display: none; }
-    .panel { justify-self: center; }
-    .lema { font-size: 1.5rem; }
-    .botones { flex-direction: row; flex-wrap: wrap; gap: .9rem .7rem; }
-    .btn.registro { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 1rem 1.1rem; gap: .9rem; }
-    .btn.registro .icono { font-size: 2.1rem; }
-    .btn.registro strong { font-size: 1.1rem; }
-    .btn.registro small { font-size: .8rem; }
-    .btn { flex: 1; flex-direction: column; align-items: flex-start; gap: .35rem; padding: .8rem .9rem; border-radius: 1rem; }
-    .btn .icono { font-size: 1.6rem; }
-    .btn strong { font-size: .95rem; }
-    .btn small { font-size: .7rem; }
-    footer { display: none; }
-  }
-  @media (max-height: 640px) and (max-width: 860px) { .lema { display: none; } }
-  /* Pantallas anchas pero bajas: compactar para que siga sin scroll */
-  @media (min-width: 861px) and (min-aspect-ratio: 1/1) {
-    .panel { gap: 1.1rem; }
-    .lema { font-size: 2rem; }
-    .btn { padding: .85rem 1.2rem; }
-    .btn .icono { font-size: 1.8rem; }
-    .btn strong { font-size: 1.1rem; }
-    .botones { gap: 1.25rem; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
-  .botones [hidden] { display: none !important; }
-  /* Panel de alumnos: ocupa todo el ancho, en una fila, bajo el portal de apoderados */
-  .botones #link-alumnos { flex: 1 1 100%; flex-direction: row; align-items: center; gap: .9rem; }
-  .botones #link-alumnos .flecha, .botones #link-portal .flecha { display: inline; margin-left: auto; }
   /* Auspiciadores: medallones dorados en una cinta que gira sin fin */
   .ausp { margin:1.1rem 0 .2rem; width:100%; min-width:0; }
   .ausp-tit { display:flex; align-items:center; gap:.8rem; justify-content:center; font-size:.72rem; font-weight:800; letter-spacing:.34em; text-transform:uppercase; color:var(--oro-2); }
@@ -455,103 +238,74 @@
   @media (prefers-reduced-motion: reduce) { .ausp-tren { animation:ausp-gira 30s linear infinite !important; animation-duration:30s !important; animation-iteration-count:infinite !important; } .med { animation:none; } }
   @keyframes ausp-gira { to { transform:translateX(-50%); } }
   @keyframes ausp-flota { 50% { transform:translateY(-.4rem); } }
-  /* Panel de alumnos: mismo tamaño y protagonismo que el de apoderados, en tono cálido */
-  .btn.registro#link-alumnos, .btn.registro#link-alumnos:hover, .btn.registro#link-alumnos:active { background:linear-gradient(135deg, #d9368b, #f0872b); --edge:#8f2456; --brillo:rgba(230,64,143,.6); }
-  /* Celular en vertical: TODO en una pantalla; lo de abajo va compacto para que el afiche sea lo más grande posible */
-  @media (max-width: 860px) and (max-aspect-ratio: 1/1) {
-    body { padding: max(.45rem, env(safe-area-inset-top)) .6rem max(.4rem, env(safe-area-inset-bottom)); }
-    .escena { gap: .5rem; height: 100%; }
-    .panel { gap: .45rem; min-width: 0; }
-    .cancion { padding-top: .3rem; padding-bottom: .3rem; margin: 0; min-height: 0; }
-    .cancion .aro { width: 2.5rem; height: 2.5rem; flex: none; }
-    .cancion .cdd-play { width: 2.3rem; height: 2.3rem; flex: none; }
-    .botones { flex-direction: row; flex-wrap: nowrap; gap: .5rem; }
-    .botones .btn.registro, .botones #link-portal, .botones #link-alumnos { flex: 1 1 0; min-width: 0; flex-direction: row; justify-content: center; align-items: center; gap: .5rem; padding: .7rem .55rem; border-radius: 1rem; }
-    .botones .btn.registro .icono { font-size: 1.7rem; }
-    .botones .btn.registro strong { font-size: .95rem; line-height: 1.15; }
-    .botones .btn small, .botones .btn .flecha, .botones #link-portal .flecha, .botones #link-alumnos .flecha { display: none; }
-    .ausp { margin: 0; }
-    .ausp-tit { font-size: .55rem; }
-    .ausp-cinta { padding: .3rem 0 .2rem; }
-    .ausp .med { width: 3.7rem; height: 3.7rem; }
-    .staff { margin: 0; font-size: .75rem; padding-top: 0; padding-bottom: 0; }
-    #footer:empty { display: none; }
-  }
 </style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="estrellas" aria-hidden="true"></div>
 
-<div class="escena">
-  <div class="flyer-cell">
-    <div class="flyer">
-      <img src="flyer.jpg" alt="Flyer Prom Party G'30 · The Mackay School & St Margaret's · 16 de diciembre de 2026, 20:00 hrs, Patio 511 Reñaca">
-      <span class="foco" aria-hidden="true"><i></i><i></i></span>
+<main class="baul">
+  <header class="portada">
+    <img src="flyer.jpg" alt="Afiche de la Prom Party G'30 · 16 de diciembre de 2026, Patio 511 Reñaca">
+    <div>
+      <p class="sobre">Prom Party G'30</p>
+      <h1>El baúl de la G'30</h1>
+      <p class="intro">Aquí quedan los recuerdos de la primera fiesta de la Generación 2030, de The Mackay School y St Margaret's.</p>
+      <div class="datos"><span>📅 16 de diciembre de 2026</span><span>📍 Patio 511, Reñaca</span></div>
     </div>
-  </div>
+  </header>
 
-  <main class="panel">
-    <span class="chip">Inicio de la Generación 2030</span>
-    <h1 class="sr-only" id="titulo"></h1>
-    <p class="sr-only" id="colegio"></p>
+  <section aria-labelledby="t-fotos">
+    <h2 class="sec" id="t-fotos">Las fotos</h2>
+    <div class="cajones">
+      <a class="cajon alumnos" href="alumnos.html"><span class="icono">📸</span><span><strong>Soy alumno</strong><small>Sube tus fotos, etiqueta a tus amigos y revive las tuyas</small></span><span class="flecha">→</span></a>
+      <a class="cajon familia" href="apoderados.html"><span class="icono">👨‍👩‍👧</span><span><strong>Soy apoderado</strong><small>Mira las fotos y los recuerdos de tu hijo o hija</small></span><span class="flecha">→</span></a>
+    </div>
+    <p class="nota">🔒 Las fotos son privadas: se ven solo entrando con tu cuenta.</p>
+  </section>
 
-    <div class="datos"><span>📅 16 de diciembre</span><span>🕗 20:00 hrs</span><span>📍 Patio 511, Reñaca</span></div>
-    <p class="mensaje-post" id="mensaje-post">💜 Gracias por esa noche. Sube tus fotos y revívela.</p>
-
+  <section aria-labelledby="t-musica">
+    <h2 class="sec" id="t-musica">La banda sonora</h2>
     <button class="cancion nodisp" id="cancion" type="button" disabled aria-haspopup="dialog">
       <span class="aro"><img id="cdd-img" src="flyer.jpg" alt=""></span>
-      <span class="cdd-txt"><small>🎵 Canción del día</small><b id="cdd-t">Buscando la canción de hoy…</b><span id="cdd-a"></span></span>
+      <span class="cdd-txt"><small>🎵 Recuerdo de hoy</small><b id="cdd-t">Buscando la canción de hoy…</b><span id="cdd-a"></span></span>
       <span class="cdd-play" id="cdd-play" aria-hidden="true">♪</span>
     </button>
+  </section>
 
-    <div class="botones">
-      <a class="btn registro" id="link-portal" target="_blank" rel="noopener">
-        <span class="icono">👨‍👩‍👧</span>
-        <span><strong>Portal de apoderados</strong><small>Retiro autorizado, foto y recuerdos</small></span>
-        <span class="flecha">→</span>
-      </a>
-      <a class="btn registro" id="link-alumnos" href="alumnos.html" hidden>
-        <span class="icono">📸</span>
-        <span><strong>Panel de alumnos</strong><small>Sube fotos y etiqueta a tus amigos</small></span>
-        <span class="flecha">→</span>
-      </a>
-      <!-- Ocultos por ahora (solo funciona el registro). Para mostrarlos: quitar "hidden" y poner los links en PROMO. -->
-      <a class="btn principal" id="link-subir" target="_blank" rel="noopener" hidden>
-        <span class="icono">📸</span>
-        <span><strong>Subir fotos y videos</strong><small>Comparte lo que grabaste</small></span>
-        <span class="flecha">→</span>
-      </a>
-      <a class="btn" id="link-ver" target="_blank" rel="noopener" hidden>
-        <span class="icono">🖼️</span>
-        <span><strong>Ver el álbum</strong><small>Todas las fotos de la promo</small></span>
-        <span class="flecha">→</span>
-      </a>
+  <section aria-labelledby="t-noche">
+    <h2 class="sec" id="t-noche">La noche en números</h2>
+    <div class="numeros">
+      <div><b>116</b><span>alumnos</span></div>
+      <div><b>3</b><span>cursos</span></div>
+      <div><b>2</b><span>colegios</span></div>
+      <div><b>100</b><span>canciones</span></div>
     </div>
+  </section>
 
     <section class="ausp" aria-label="Auspiciadores">
       <p class="ausp-tit">Auspiciadores</p>
       <div class="ausp-cinta"><div class="ausp-tren"><div class="ausp-grupo"><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="ONE Fitness"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="Pure Spa · Head Spa Japonés"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="Mini Pocket.cl"></span></span><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="Dallas Cueros"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="Ponte Bella Concón"></span></span></div><div class="ausp-grupo copia" aria-hidden="true"><span class="med" style="--i:0"><span><img class="sp-aro" src="sp-onefitness.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:1"><span><img src="sp-purespa.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:2"><span><img src="sp-minipocket.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:3"><span><img class="sp-aro" src="sp-dallas.png" alt="" aria-hidden="true"></span></span><span class="med" style="--i:4"><span><img src="sp-pontebella.png" alt="" aria-hidden="true"></span></span></div></div></div>
     </section>
 
-    <a class="staff" id="link-staff" target="_blank" rel="noopener">🎟️ Acceso de staff</a>
-    <footer id="footer"></footer>
-  </main>
-</div>
+  <div class="pie">
+    <a class="staff" href="escaner.html">🎟️ Acceso de staff y administrador</a>
+    <footer>The Mackay School &amp; St Margaret's · Prom Party G'30</footer>
+  </div>
+</main>
 
 <div class="musica" id="musica" role="dialog" aria-modal="true" aria-labelledby="mus-tit" hidden>
   <div class="musica-caja">
     <button class="mus-x" id="mus-cerrar" type="button" aria-label="Cerrar">×</button>
     <p class="mus-eti">La banda sonora de la G'30</p>
-    <h2 id="mus-tit">Canción del día</h2>
+    <h2 id="mus-tit">Canción de hoy</h2>
     <div id="mus-track"></div>
     <h3 id="mus-lista-tit">La playlist del grupo</h3>
     <div id="mus-lista"></div>
     <div class="mus-botones">
       <a class="mus-spotify" id="mus-abrir" target="_blank" rel="noopener">Abrir la playlist en Spotify</a>
-      <a class="mus-portal" href="apoderados.html">🙋 Pide o dedica una canción en el Portal de apoderados →</a>
     </div>
-    <p class="mus-nota">Sin sesión de Spotify se escuchan 30 segundos de cada canción. Cada día hay una canción nueva hasta la fiesta.</p>
+    <p class="mus-nota">Sin sesión de Spotify se escuchan 30 segundos de cada canción. Cada día hay un recuerdo nuevo.</p>
   </div>
 </div>
 
@@ -572,70 +326,10 @@
   </div>
 </div>
 
-<div class="aviso" id="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
-  <div class="aviso-caja">
-    <span class="ico">🚧</span>
-    <h2 id="aviso-titulo">Sección en construcción</h2>
-    <p>Estamos preparando esto para ti. Muy pronto estará disponible aquí.</p>
-    <button type="button" id="aviso-cerrar">Entendido</button>
-  </div>
-</div>
-
 <script src="config.js"></script>
 <script>
-/* ============================================================
-   EDITA AQUÍ LOS DATOS DE LA PROMO
-   ============================================================ */
-const PROMO = {
-  colegio:    "The Mackay School & St Margaret's",
-  titulo:     "Prom Party G'30",
-  lema:       "La primera fiesta de la Generación 2030",
-  fechaFiesta: "2026-12-16T20:00:00-03:00",   // 16 de diciembre 2026, 20:00 hrs (hora Chile)
-  linkPortal: "apoderados.html",                        // portal de apoderados (el registro quedó en el panel de staff → Más)
-  linkSubir:  "https://photos.app.goo.gl/REEMPLAZAR",  // álbum compartido de Google Fotos (con colaboración)
-  linkVer:    "https://photos.app.goo.gl/REEMPLAZAR",  // puede ser el mismo link del álbum
-  linkStaff:  "escaner.html",                          // escáner de puerta (staff, con PIN)
-};
-/* ============================================================ */
-
 /* Al escanear una pulsera se llega con "#token": se quita de la barra para que no quede visible. */
 if (location.hash.length > 1) history.replaceState(null, "", location.pathname + location.search);
-
-document.getElementById("colegio").textContent = PROMO.colegio;
-document.getElementById("titulo").textContent = PROMO.titulo;
-document.getElementById("link-portal").href = PROMO.linkPortal;
-document.getElementById("link-subir").href = PROMO.linkSubir;
-document.getElementById("link-ver").href = PROMO.linkVer;
-document.getElementById("link-staff").href = PROMO.linkStaff;
-document.querySelectorAll("a.btn, a.staff").forEach(a => { if (!/^https?:/.test(a.getAttribute("href"))) a.removeAttribute("target"); });
-document.getElementById("footer").textContent = PROMO.colegio + " · " + PROMO.titulo;
-
-/* Mientras un link siga siendo REEMPLAZAR, el botón muestra el aviso "en construcción".
-   Al poner el link real en PROMO, el botón funciona solo. */
-const aviso = document.getElementById("aviso");
-const cerrarAviso = () => aviso.classList.remove("abierto");
-document.querySelectorAll("a.btn, a.staff").forEach(a => {
-  a.addEventListener("click", e => {
-    if (a.href.includes("REEMPLAZAR")) {
-      e.preventDefault();
-      aviso.classList.add("abierto");
-      document.getElementById("aviso-cerrar").focus();
-    }
-  });
-});
-document.getElementById("aviso-cerrar").addEventListener("click", cerrarAviso);
-aviso.addEventListener("click", e => { if (e.target === aviso) cerrarAviso(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarAviso(); });
-
-/* La fiesta ya pasó (16-12-2026): la portada queda como recuerdo, sin cuenta regresiva ni modo evento.
-   Se consulta al servidor una sola vez, solo para saber si el panel de alumnos está abierto. */
-(async () => {
-  if (!window.API_URL) return;
-  try {
-    const r = await (await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ accion: "evento", vid: Math.random().toString(36).slice(2, 10) }) })).json();
-    if (r && r.ok) document.getElementById("link-alumnos").hidden = r.alumnos !== true;
-  } catch (_) {}
-})();
 
 /* ---------- Canción del día (sale de la playlist del grupo; cambia cada día, la misma para todos) ---------- */
 const hoyChile = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
@@ -649,14 +343,14 @@ function pintarCancion(r) {
     document.getElementById("cdd-t").textContent = "No disponible por ahora";
     document.getElementById("cdd-a").textContent = "Pronto podrás escuchar la playlist del grupo";
     img.onerror = null; img.src = "flyer.jpg"; play.textContent = "🔒";
-    b.setAttribute("aria-label", "Canción del día: no disponible por ahora");
+    b.setAttribute("aria-label", "Canción de hoy: no disponible por ahora");
     return;
   }
   b.classList.remove("nodisp"); b.disabled = false; play.textContent = "▶";
   document.getElementById("cdd-t").textContent = r.hoy.t;
   document.getElementById("cdd-a").textContent = r.hoy.a;
   img.src = r.hoy.img || r.playlist.portada || "flyer.jpg"; img.onerror = () => { img.onerror = null; img.src = "flyer.jpg"; };
-  b.setAttribute("aria-label", "Canción del día: " + r.hoy.t + " de " + r.hoy.a + ". Escuchar");
+  b.setAttribute("aria-label", "Canción de hoy: " + r.hoy.t + " de " + r.hoy.a + ". Escuchar");
 }
 /* La playlist se lee de musica.json (lo actualiza un lector automático desde Spotify).
    Orden del día: el mismo para todos ese día; solo canciones sin letra explícita; la primera es la canción del día. */
@@ -691,7 +385,7 @@ async function cargarCancion() {
 function reproductor(tipo, id, alto) {
   const f = document.createElement("iframe");
   f.src = `https://open.spotify.com/embed/${tipo}/${id}?utm_source=generator&theme=0`;
-  f.height = alto; f.title = tipo === "track" ? "Canción del día en Spotify" : "Playlist del grupo en Spotify";
+  f.height = alto; f.title = tipo === "track" ? "Canción de hoy en Spotify" : "Playlist del grupo en Spotify";
   f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
   return f;
 }
@@ -775,7 +469,7 @@ function ir(n) {
   } else if (L.tipo === "cancion") {
     const c = L.c;
     fondo(c.img);
-    hist.escena.innerHTML = `<p class="h-eti">${L.k === 0 ? "★ Canción del día" : "#" + (L.k + 1) + " de " + total}</p>
+    hist.escena.innerHTML = `<p class="h-eti">${L.k === 0 ? "★ Canción de hoy" : "#" + (L.k + 1) + " de " + total}</p>
       <img class="h-tapa" src="${sp(c.img)}" alt="Portada de ${sp(c.t)}">
       <p class="h-titulo">${sp(c.t)}</p><p class="h-artista">${sp(c.a)}</p>
       <div class="h-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
@@ -787,10 +481,9 @@ function ir(n) {
     fondo(cdd.playlist.portada || cdd.historia[0].img);
     hist.escena.innerHTML = `<p class="h-eti">Prom Party G'30 · 16 de diciembre</p>
       <div class="h-vinilo"><img src="${sp(cdd.playlist.portada || cdd.historia[0].img)}" alt=""></div>
-      <p class="h-grande" style="font-size:clamp(1.9rem,5.5dvh,2.8rem)">¿Falta tu canción?</p>
-      <p class="h-texto">Pídela o dedícasela a tu hijo/a en el Portal de apoderados. Mañana suenan otras 10.</p>`;
-    hist.pie.innerHTML = `<a class="oro" href="apoderados.html">🙋 Pide tu canción</a>
-      <button class="verde" type="button" id="h-completa">🎧 Escuchar la playlist completa</button>
+      <p class="h-grande" style="font-size:clamp(1.9rem,5.5dvh,2.8rem)">Qué noche</p>
+      <p class="h-texto">La música que acompañó a la G'30. Mañana suenan otras 10.</p>`;
+    hist.pie.innerHTML = `<button class="verde" type="button" id="h-completa">🎧 Escuchar la playlist completa</button>
       <button class="vidrio" type="button" id="h-otra">↺ Ver de nuevo</button>`;
     document.getElementById("h-completa").onclick = () => { cerrarHistoria(); abrirMusica(); };
     document.getElementById("h-otra").onclick = () => ir(1);

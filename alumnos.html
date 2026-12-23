@@ -487,8 +487,8 @@ function reducir(img, lado, calidad) {
 }
 async function preparar(archivo) {
   const img = await leerArchivo(archivo);
-  let lado = 2048, calidad = .84, foto = reducir(img, lado, calidad);
-  while (foto.length > 820000 && (calidad > .6 || lado > 1280)) {   // ≈ 600 KB como máximo, sin perder demasiada nitidez
+  let lado = 1600, calidad = .82, foto = reducir(img, lado, calidad);
+  while (foto.length > 480000 && (calidad > .6 || lado > 1280)) {   // ≈ 350 KB como máximo: ocupa menos espacio y se ve bien en pantalla
     if (calidad > .6) calidad -= .08; else lado -= 256;
     foto = reducir(img, lado, calidad);
   }
