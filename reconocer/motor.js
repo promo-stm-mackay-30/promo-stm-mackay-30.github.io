@@ -82,7 +82,40 @@ function recorte(img, c, lado) {
   return z.convertToBlob({ type: "image/jpeg", quality: .82 });
 }
 
-async function procesar(blob, modo) {
+/** Copia más liviana para los teléfonos: achica hasta "lado" y baja la calidad de a poco si pesa más que "tope". */
+async function liviana(img, lado, calidad, tope) {
+  const e = Math.min(1, lado / Math.max(img.width, img.height)), w = Math.round(img.width * e), h = Math.round(img.height * e), [z, x] = lienzo(w, h);
+  x.drawImage(img, 0, 0, w, h);
+  let b = await z.convertToBlob({ type: "image/jpeg", quality: calidad });
+  while (b.size > tope && calidad > .61) { calidad -= .06; b = await z.convertToBlob({ type: "image/jpeg", quality: calidad }); }
+  return b;
+}
+
+/** Hora en que se tomó la foto (la anota la cámara, en hora de Chile), en milisegundos. 0 si no viene o si no calza con la noche de la fiesta. */
+const DESDE = Date.UTC(2026, 11, 16, 21), HASTA = Date.UTC(2026, 11, 17, 6);   // 16-12 18:00 a 17-12 03:00 en Chile (UTC-3)
+async function horaDe(blob) {
+  try {
+    const v = new DataView(await blob.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xffd8) return 0;
+    for (let p = 2; p + 10 < v.byteLength;) {
+      const marca = v.getUint16(p);
+      if (marca === 0xffe1 && v.getUint32(p + 4) === 0x45786966) {
+        const t = p + 10, le = v.getUint16(t) === 0x4949, u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+        const busca = (ifd, cual) => { for (let i = 0, n = u16(t + ifd); i < n; i++) if (u16(t + ifd + 2 + i * 12) === cual) return t + ifd + 2 + i * 12; return 0; };
+        const x = busca(u32(t + 4), 0x8769), f = x && busca(u32(x + 8), 0x9003);
+        if (!f) return 0;
+        const q = String.fromCharCode(...new Uint8Array(v.buffer, t + u32(f + 8), 19)).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/);
+        const ms = q ? Date.UTC(+q[1], q[2] - 1, +q[3], +q[4] + 3, +q[5], +q[6]) : 0;
+        return ms >= DESDE && ms <= HASTA ? ms : 0;
+      }
+      if ((marca & 0xff00) !== 0xff00 || marca === 0xffda) return 0;
+      p += 2 + v.getUint16(p + 2);
+    }
+  } catch (_) {}
+  return 0;
+}
+
+async function procesar(blob, modo, copias) {
   const [det, rec] = await motor, img = await createImageBitmap(blob);
   try {
     const W = img.width, H = img.height;
@@ -93,13 +126,15 @@ async function procesar(blob, modo) {
       const chica = c.w < CARA_MINIMA;
       res.push({ x: c.x / W, y: c.y / H, w: c.w / W, h: c.h / H, px: Math.round(c.w), emb: chica ? null : await huella(rec, img, c), img: chica ? null : await recorte(img, c, modo === "selfie" ? 240 : 176) });
     }
-    return { W, H, caras: res };
+    const r = { W, H, caras: res };
+    if (copias) { r.ms = await horaDe(blob); r.vista = await liviana(img, 1600, .8, 260000); r.mini = await liviana(img, 480, .74, 52000); }
+    return r;
   } finally { img.close(); }
 }
 
 self.onmessage = async e => {
-  const { id, blob, modo } = e.data;
-  try { self.postMessage({ id, ok: true, r: await procesar(blob, modo) }); }
+  const { id, blob, modo, copias } = e.data;
+  try { self.postMessage({ id, ok: true, r: await procesar(blob, modo, copias) }); }
   catch (er) { self.postMessage({ id, ok: false, error: String(er && er.message || er) }); }
 };
 motor.then(() => self.postMessage({ listo: true }), er => self.postMessage({ listo: false, error: String(er && er.message || er) }));

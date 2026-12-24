@@ -66,6 +66,9 @@
   .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0 0; }
   .chip { display: inline-flex; align-items: center; gap: .4rem; border-radius: 99px; padding: .35rem .4rem .35rem .8rem; background: rgba(25,211,230,.18); color: #a8f3fb; font-weight: 700; font-size: .84rem; }
   .chip button { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: none; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; font-size: .75rem; }
+  .tit-galeria { font-size: 1.15rem; font-weight: 800; margin: 1.6rem 0 .5rem; }
+  #fiesta .tit-galeria:first-child { margin-top: 0; }
+  #fiestaNota { margin-bottom: .8rem; }
   .etiquetar { width: 100%; cursor: pointer; border-radius: 1.1rem; padding: .95rem; font-weight: 800; color: #fff; background: rgba(25,211,230,.16); border: 1.5px dashed rgba(25,211,230,.7); }
   .cola { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 1rem; background: rgba(245,166,35,.14); border: 1px solid rgba(245,166,35,.5); margin-bottom: 1rem; font-size: .88rem; line-height: 1.4; }
   .cola .girando { width: 1.4rem; height: 1.4rem; margin: 0; flex: none; border-width: 3px; }
@@ -246,7 +249,10 @@
       </div>
     </div>
 
-    <div id="v-mias" hidden><div id="gMias"></div></div>
+    <div id="v-mias" hidden>
+      <div id="fiesta" hidden><h2 class="tit-galeria">Tus fotos de la fiesta</h2><p class="nota" id="fiestaNota"></p><div id="gFiesta"></div><h2 class="tit-galeria">Las que subiste</h2></div>
+      <div id="gMias"></div>
+    </div>
     <div id="v-etiquetado" hidden><div id="gEtiquetado"></div></div>
 
     <div id="v-musica" hidden>
@@ -339,7 +345,7 @@ function confirmar(titulo, texto, si, peligro) {
   });
 }
 function cerrarSesion(texto) {
-  sesion = ""; yo = null; GaleriaG30.vaciar(); musica = null; ded = null; dedNoDisp = false;
+  sesion = ""; yo = null; fiestaDatos = null; $("fiesta").hidden = true; GaleriaG30.vaciar(); musica = null; ded = null; dedNoDisp = false;
   ["musRecibidas", "musDedicar"].forEach(i => { $(i).hidden = true; $(i).textContent = ""; delete $(i).dataset.sig; });
   guardado.poner("localStorage", SESION, null);
   document.querySelectorAll(".gx-visor").forEach(v => v.remove()); LectorQR.cerrar();
@@ -467,6 +473,7 @@ function ir(v) {
   document.querySelectorAll(".barra button").forEach(b => b.dataset.ir === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
   if (v === "mias" || v === "etiquetado") cargarGaleria();
+  if (v === "mias") cargarFiesta();
   if (v === "musica") cargarMusica();
 }
 document.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -644,6 +651,30 @@ $("bSubir").onclick = async () => {
   b.disabled = false;
   volverAElegir(); await pintarCola(); procesarCola();
 };
+
+/* ---------- Fotos de la fiesta (del fotógrafo): solo las que aprobó su apoderado ---------- */
+let fiestaDatos = null;
+const pedirFiesta = body => conSesion(Object.assign({ accion: "fotosFiesta" }, body));
+async function cargarFiesta() {
+  if (fiestaDatos) pintarFiesta();
+  try { const r = await pedirFiesta({ hacer: "mias" }), antes = JSON.stringify(fiestaDatos); fiestaDatos = r.ok && r.abierto ? r : null; if (antes !== JSON.stringify(fiestaDatos)) pintarFiesta(); } catch (_) {}
+}
+function pintarFiesta() {
+  const r = fiestaDatos, l = r ? GaleriaG30.deLaFiesta(r.fotos) : [], n = r ? r.esperan : 0;
+  $("fiesta").hidden = !r || !(l.length || n);
+  if ($("fiesta").hidden) return;
+  $("fiestaNota").textContent = n ? (n === 1 ? "Hay 1 foto tuya" : `Hay ${n} fotos tuyas`) + " esperando que tu apoderado la" + (n === 1 ? "" : "s") + " apruebe en su portal." : "";
+  $("fiestaNota").hidden = !n;
+  if (!l.length) { $("gFiesta").textContent = ""; return; }
+  GaleriaG30.rejilla($("gFiesta"), l, { traer: async ids => (await pedirFiesta({ hacer: "minis", ids })).minis, abrir: f => verFiesta(l, f) });
+}
+function verFiesta(l, f) {
+  const sigue = l[l.indexOf(f) + 1];
+  const acciones = [{ texto: "💾 Guardar", clase: "oro", espera: true, hacer: (_, img) => GaleriaG30.guardar(img, GaleriaG30.nombreArchivo(f.ms)) }];
+  if (sigue) acciones.push({ texto: "Siguiente →", hacer: cerrar => { cerrar(); verFiesta(l, sigue); } });
+  acciones.push(GaleriaG30.accionOriginal(f, pedirFiesta, avisar));
+  GaleriaG30.visor(f, { cargar: async () => (await pedirFiesta({ hacer: "ver", id: f.id })).foto, acciones });
+}
 
 /* ---------- Galerías ---------- */
 let galeriaDatos = null, pidiendoGaleria = false;

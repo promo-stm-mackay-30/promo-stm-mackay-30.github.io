@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Reconocer caras · Baúl de la G'30</title>
+<title>Fotos de la fiesta · Acceso Admin</title>
 <meta name="theme-color" content="#070a1c">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
   html { font-size: 16px; }
+  [hidden] { display: none !important; }
   body { padding: 1rem clamp(1rem, 2.5vw, 2.4rem) 2rem; }
   button, input { font: inherit; }
   .mesa { width: min(100%, 92rem); margin: 0 auto; }
@@ -27,7 +28,7 @@
   :is(button, input, a, [tabindex]):focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
 
   /* Pasos */
-  .pasos { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: .9rem; margin-bottom: 1.2rem; }
+  .pasos { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .9rem; margin-bottom: 1.2rem; }
   .paso { border: 1px solid var(--borde); border-radius: 1rem; background: var(--vidrio); padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: .55rem; }
   .paso h2 { font-size: 1.02rem; font-weight: 800; }
   .paso .nota { font-size: .86rem; color: var(--suave); line-height: 1.45; }
@@ -35,6 +36,17 @@
   .paso .estado { font-size: .9rem; line-height: 1.45; }
   .paso .estado b { color: var(--oro-2); }
   .paso.hecho { border-color: rgba(46,229,157,.5); }
+  input:focus-visible { outline: none; }
+  .entrar { max-width: 27rem; margin-bottom: 1.2rem; }
+  .sin-selfie { font-size: .88rem; color: var(--suave); line-height: 1.5; }
+  .sin-selfie summary, .aparte summary { cursor: pointer; font-weight: 600; }
+  .sin-selfie p { margin: .5rem 0 .6rem; max-height: 9rem; overflow-y: auto; }
+  .aparte { margin-top: 1.6rem; font-size: .9rem; color: var(--suave); }
+  .aparte-in { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: .8rem; padding: 1rem 1.1rem; border: 1px solid var(--borde); border-radius: 1rem; }
+  .aparte h3 { font-size: .95rem; color: var(--texto); margin-bottom: .3rem; }
+  .aparte .estado { margin: .5rem 0; color: var(--texto); }
+  .aparte .estado b { color: var(--oro-2); }
+  .aparte .fila-b { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
   .aviso { color: var(--oro-2); }
   .falla { color: #ffb3bc; }
   .barra { height: .55rem; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
@@ -107,7 +119,7 @@
   .pie-g { margin-top: 1.4rem; font-size: .84rem; color: var(--suave); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
   .pie-g button { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font-size: .84rem; }
   @media (max-width: 62rem) {
-    .pasos { grid-template-columns: 1fr; }
+    .pasos, .aparte-in { grid-template-columns: 1fr; }
     .dos { grid-template-columns: 1fr; }
     .lista { position: static; max-height: 18rem; }
   }
@@ -118,41 +130,47 @@
   <header class="cab">
     <div>
       <a class="volver" href="escaner.html">← Acceso de staff</a>
-      <h1>Reconocer caras</h1>
-      <p class="sub">Compara las selfies de los alumnos con las fotos del fotógrafo y propone quién sale en cada una.</p>
+      <h1>Fotos de la fiesta</h1>
+      <p class="sub">Busca a cada alumno en las fotos del fotógrafo, revisa y decide cuándo las ven las familias.</p>
     </div>
-    <p class="privado">🔒 Todo ocurre en este computador. No se sube ninguna foto.</p>
+    <p class="privado">🔒 Las caras se comparan en este computador. No se guardan datos faciales.</p>
   </header>
 
-  <section class="pasos" aria-label="Pasos">
+  <form class="paso entrar" id="entrar" hidden autocomplete="off">
+    <h2>Entra con el PIN de Admin</h2>
+    <p class="nota">Las fotos y las selfies se leen directo del Drive de la promo: no tienes que bajar nada.</p>
+    <label for="pin">PIN de Admin</label>
+    <input type="password" id="pin" autocomplete="off">
+    <p class="estado" id="eEntrar" aria-live="polite"></p>
+    <div class="fila-b"><button class="chico oro" id="bEntrar" type="submit">Entrar</button></div>
+  </form>
+
+  <section class="pasos" id="pasos" aria-label="Pasos" hidden>
     <div class="paso" id="p1">
-      <h2>1. Selfies de los alumnos</h2>
-      <p class="nota">En Drive, descarga la carpeta «Fotos alumnos G30 (privado)» y elige el ZIP.</p>
+      <h2>1. Buscar caras</h2>
       <p class="estado" id="e1" aria-live="polite"></p>
-      <div class="fila-b"><button class="chico" type="button" data-abre="z1">Elegir ZIP</button><button class="chico" type="button" data-abre="c1">Elegir carpeta</button></div>
+      <details class="sin-selfie" id="faltan" hidden><summary id="faltanN"></summary><p id="faltanL"></p><button class="chico" type="button" id="faltanC">Copiar nombres</button></details>
+      <div id="avance" hidden><div class="barra"><i id="barra"></i></div></div>
+      <p class="estado" id="eb" aria-live="polite"></p>
+      <div class="fila-b"><button class="chico oro" id="probar" type="button" disabled>Probar con 50 fotos</button><button class="chico" id="todas" type="button" disabled>Buscar en todas</button><button class="chico" id="parar" type="button" hidden>Detener</button></div>
     </div>
     <div class="paso" id="p2">
-      <h2>2. Fotos del fotógrafo</h2>
-      <p class="nota">La carpeta de tu computador donde están las fotos, o el ZIP que baja Drive.</p>
+      <h2>2. Revisar</h2>
       <p class="estado" id="e2" aria-live="polite"></p>
-      <div class="fila-b"><button class="chico" type="button" data-abre="c2">Elegir carpeta</button><button class="chico" type="button" data-abre="z2">Elegir ZIP</button></div>
+      <p class="nota" id="eg" aria-live="polite"></p>
     </div>
     <div class="paso" id="p3">
-      <h2>3. Reconocer</h2>
-      <p class="nota" id="n3">Parte con una prueba de 50 fotos repartidas por toda la noche.</p>
-      <div id="avance" hidden><div class="barra"><i id="barra"></i></div></div>
+      <h2>3. Mostrar a las familias</h2>
       <p class="estado" id="e3" aria-live="polite"></p>
-      <div class="fila-b"><button class="chico oro" id="probar" type="button" disabled>Probar con 50 fotos</button><button class="chico" id="todas" type="button" disabled>Usar todas</button><button class="chico" id="parar" type="button" hidden>Detener</button></div>
+      <div class="fila-b"><button class="chico" id="mostrar" type="button" hidden></button></div>
     </div>
   </section>
-  <input type="file" id="z1" accept=".zip,application/zip" multiple hidden><input type="file" id="c1" webkitdirectory multiple hidden>
-  <input type="file" id="z2" accept=".zip,application/zip" multiple hidden><input type="file" id="c2" webkitdirectory multiple hidden>
 
   <section id="res" hidden>
     <div class="resumen">
       <p class="cifras" id="cifras" aria-live="polite"></p>
       <div class="exigencia"><label for="umbral">Exigencia para proponer un nombre</label><span>Más fotos</span><input type="range" id="umbral" min=".3" max=".6" step=".01" value=".42"><span>Más seguro</span></div>
-      <div class="grupo-b"><button class="chico" id="copiar" type="button">Copiar resumen</button><button class="chico" id="guardar" type="button">Guardar resultado</button></div>
+      <button class="chico" id="copiar" type="button">Copiar resumen</button>
     </div>
     <div class="dos">
       <nav class="lista" aria-label="Alumnos">
@@ -163,10 +181,20 @@
     </div>
   </section>
 
-  <p class="pie-g"><span>Las decisiones (qué foto es de quién) quedan guardadas en este navegador, sin caras ni nombres.</span><button type="button" id="olvidar">Borrar lo guardado</button></p>
+  <details class="aparte" id="aparte">
+    <summary>Usar fotos de este computador en vez del Drive</summary>
+    <div class="aparte-in">
+      <div><h3>Selfies</h3><p class="nota">Carpeta o ZIP con nombres como «46 - Nombre Apellido.jpg».</p><p class="estado" id="eS" aria-live="polite"></p><div class="fila-b"><button class="chico" type="button" data-abre="z1">Elegir ZIP</button><button class="chico" type="button" data-abre="c1">Elegir carpeta</button></div></div>
+      <div><h3>Fotos</h3><p class="nota">Si se llaman igual que en el Drive, lo que confirmes también se guarda allá.</p><p class="estado" id="eF" aria-live="polite"></p><div class="fila-b"><button class="chico" type="button" data-abre="c2">Elegir carpeta</button><button class="chico" type="button" data-abre="z2">Elegir ZIP</button></div></div>
+    </div>
+    <p class="pie-g"><button type="button" id="guardar">Descargar el resultado</button><button type="button" id="olvidar">Borrar lo guardado en este navegador</button></p>
+  </details>
+  <input type="file" id="z1" accept=".zip,application/zip" multiple hidden><input type="file" id="c1" webkitdirectory multiple hidden>
+  <input type="file" id="z2" accept=".zip,application/zip" multiple hidden><input type="file" id="c2" webkitdirectory multiple hidden>
 </main>
 <datalist id="nombres"></datalist>
 
+<script src="config.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -175,10 +203,82 @@ const orden = new Intl.Collator("es", { numeric: true, sensitivity: "base" }).co
 const num = n => n.toLocaleString("es-CL");
 const plural = (n, uno, varios) => num(n) + " " + (n === 1 ? uno : varios);
 const primero = n => n.split(/\s+/)[0];
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+const nombresDe = l => l.length > 6 ? l.slice(0, 5).join(", ") + ` y ${l.length - 5} más` : l.join(", ");
 let fAviso;
 function avisar(t) { document.querySelector(".aviso-flota")?.remove(); const d = document.createElement("div"); d.className = "aviso-flota"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); clearTimeout(fAviso); fAviso = setTimeout(() => d.remove(), 4200); }
 
-/* ---------- Archivos: carpeta o ZIP. Del ZIP se lee solo la foto que toca, así un ZIP de 2 GB no llena la memoria ---------- */
+/* ---------- Conexión con el servidor de la promo (el mismo PIN de Acceso Admin) ---------- */
+let pin = "", tk = "", drive = null, entrando = null;   // drive: lo que respondió el servidor al entrar
+try { pin = sessionStorage.getItem("pin_g30") || ""; tk = sessionStorage.getItem("tk_fotos") || sessionStorage.getItem("tk_g30") || ""; } catch (_) {}
+async function enviar(cuerpo) {
+  const r = await fetch(window.API_URL, { method: "POST", body: JSON.stringify(Object.assign({ accion: "fotosFiesta", como: "admin", pin: tk ? "" : pin, tk }, cuerpo)) });
+  return r.json();
+}
+/** Pide algo al servidor: reintenta si se corta y, si la sesión venció, pide el PIN y sigue donde iba. */
+async function api(cuerpo, veces = 4) {
+  for (let i = 1; ; i++) {
+    let r = null;
+    try { r = await enviar(cuerpo); } catch (_) {}
+    if (r && r.auth === false) { await pedirPin(r.msg); continue; }
+    if (r && r.msg !== "Error del servidor") return r;
+    if (i >= veces) throw new Error("red");
+    await pausa(1500 * i);
+  }
+}
+const CUAL = (/\/s\/(\w{10})/.exec(window.API_URL) || [])[1] || "";   // la implementación que usa este sitio
+const FALTA_SERVIDOR = `Al servidor todavía le falta esta función. En Apps Script agrega el archivo FotosFiesta.gs y su línea en Code.gs, y publica una versión nueva en la implementación que empieza con ${CUAL}.`;
+function pedirPin(msg) {
+  if (entrando) return entrando;
+  $("entrar").hidden = false; $("eEntrar").innerHTML = msg && msg !== "PIN incorrecto" ? `<span class="aviso">${esc(msg)}</span>` : "";
+  $("entrar").scrollIntoView({ block: "center" }); $("pin").focus();
+  entrando = new Promise(listo => {
+    $("entrar").onsubmit = async e => {
+      e.preventDefault();
+      const clave = $("pin").value.trim(), b = $("bEntrar");
+      if (!clave) return;
+      b.disabled = true; b.textContent = "Conectando…"; $("eEntrar").textContent = "";
+      const antes = [pin, tk]; pin = clave; tk = "";
+      let r = null; try { r = await enviar({ hacer: "inicio" }); } catch (_) {}
+      b.disabled = false; b.textContent = "Entrar";
+      if (r && r.ok) { $("pin").value = ""; $("entrar").hidden = true; entrando = null; recibir(r); return listo(r); }
+      [pin, tk] = antes;
+      $("eEntrar").innerHTML = `<span class="falla">${esc(!r ? "Sin conexión con el servidor. Inténtalo de nuevo." : r.msg === "Acción desconocida" ? FALTA_SERVIDOR : r.msg)}</span>`;
+    };
+  });
+  return entrando;
+}
+function recibir(r) {
+  const primera = !drive;
+  drive = r; tk = r.tk || tk; try { sessionStorage.setItem("tk_fotos", tk); } catch (_) {}
+  estado = r.estado; listas = new Set(r.listas); retiradas = new Set(r.retiradas);
+  idDe = new Map(r.fotos.map(([id, n]) => [n.toLowerCase(), id])); pintarMostrar(); pintarGuardado();
+  return primera;
+}
+async function conectar() {
+  $("pasos").hidden = false; $("e1").textContent = "Conectando con el Drive de la promo…";
+  let r;
+  if (tk || pin) { try { r = await enviar({ hacer: "inicio" }); } catch (_) {} }
+  if (r && r.ok) recibir(r);
+  else if (r && r.msg === "Acción desconocida") { $("e1").innerHTML = `<span class="falla">${FALTA_SERVIDOR}</span>`; return pintarMostrar(); }
+  else { $("pasos").hidden = true; tk = ""; pin = ""; await pedirPin(); $("pasos").hidden = false; }
+  // lo que ya se revisó llega del servidor, así se puede seguir desde cualquier computador
+  Object.keys(memoria).forEach(n => { memoria[n] = memoria[n].filter(x => !x[0]); if (!memoria[n].length) delete memoria[n]; });
+  const nombre = new Map(drive.fotos); drive.etiquetas.forEach(([id, folio, que, x, y]) => { const n = nombre.get(id); if (n) (memoria[n] = memoria[n] || []).push([folio, que, x, y]); });
+  disponibles = drive.fotos.map(([id, n]) => ({ id, nombre: n, abrir: () => bajar(id) })).sort((a, b) => orden(a.nombre, b.nombre));
+  const s = drive.sinSelfie; $("faltan").hidden = !s.length; $("faltanN").textContent = plural(s.length, "alumno sin selfie", "alumnos sin selfie"); $("faltanL").textContent = s.join(", ") + ". No se les puede reconocer hasta que su apoderado suba la foto en su portal.";
+  await leerSelfies(drive.selfies.map(([folio, n, id]) => ({ folio, nombre: n, f: { abrir: () => bajar(id, true) } })), $("e1"));
+  $("e1").innerHTML = `<b>${plural(disponibles.length, "foto", "fotos")}</b> en el Drive. ` + $("e1").innerHTML;
+  pintarPaso();
+}
+async function bajar(id, selfie) {
+  const r = await api({ hacer: "imagen", id, selfie: !!selfie });
+  if (!r.ok) throw new Error(r.msg || "no");
+  const t = atob(r.b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+  return new Blob([u], { type: "image/jpeg" });
+}
+
+/* ---------- Archivos de este computador (alternativa): carpeta o ZIP. Del ZIP se lee solo la foto que toca ---------- */
 const ES_FOTO = /\.(jpe?g|png|webp)$/i, SOBRA = /(^|\/)(\._|__MACOSX)/;
 const tipoDe = r => /\.png$/i.test(r) ? "image/png" : /\.webp$/i.test(r) ? "image/webp" : "image/jpeg";
 function textoZip(b) { try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch (_) { return new TextDecoder("windows-1252").decode(b); } }
@@ -253,20 +353,21 @@ function encender() {
   }
 }
 let folioTarea = 0;
-function repartir() { motores.forEach(w => { if (w.listo && !w.tarea && cola.length) { const t = cola.shift(); w.tarea = t; w.postMessage({ id: ++folioTarea, blob: t.blob, modo: t.modo }); } }); }
-const pedir = (blob, modo) => new Promise((si, no) => { encender(); if (motores.every(x => x.roto)) return no(new Error("motor")); cola.push({ blob, modo, si, no }); repartir(); });
-/** Procesa una lista de a poco: nunca hay más fotos abiertas que el doble de motores. */
-async function enTandas(lista, hacer, seguir = () => true) {
+function repartir() { motores.forEach(w => { if (w.listo && !w.tarea && cola.length) { const t = cola.shift(); w.tarea = t; w.postMessage({ id: ++folioTarea, blob: t.blob, modo: t.modo, copias: t.copias }); } }); }
+const pedir = (blob, modo, copias) => new Promise((si, no) => { encender(); if (motores.every(x => x.roto)) return no(new Error("motor")); cola.push({ blob, modo, copias, si, no }); repartir(); });
+/** Procesa una lista de a poco: nunca hay más de "tope" fotos abiertas (si no se indica, el doble de motores). */
+async function enTandas(lista, hacer, seguir = () => true, tope = 0) {
   let i = 0;
   encender();
-  await Promise.all(Array.from({ length: motores.length * 2 }, async () => { while (i < lista.length && seguir()) await hacer(lista[i++]); }));
+  await Promise.all(Array.from({ length: tope || motores.length * 2 }, async () => { while (i < lista.length && seguir()) await hacer(lista[i++]); }));
 }
 const MOTOR_MAL = "No se pudo cargar el reconocimiento. Abre esta página en Chrome o Edge actualizado y revisa tu conexión.";
 
 /* ---------- Datos ---------- */
-let alumnos = [], fotos = [], caras = [];
+let alumnos = [], fotos = [], caras = [], disponibles = [];
+let estado = null, listas = new Set(), retiradas = new Set(), idDe = new Map();
 const hechas = new Set();
-let porHacer = [], corriendo = false, parar = false, sel = null, hilos = 0, tiempo = 0;
+let corriendo = false, parar = false, sel = null, hilos = 0, tiempo = 0;
 const LLAVE = "g30-reconocer";
 let memoria = {};
 try { memoria = JSON.parse(localStorage.getItem(LLAVE) || "{}") || {}; } catch (_) {}
@@ -291,6 +392,69 @@ function aplicarMemoria(f) {
     if (que) { if (c.k.fijo === null) { c.k.fijo = a; c.k.manual = que === 2; aprender(c.k, a); } } else c.k.no.add(a);
   });
 }
+
+/* ---------- Guardar en el Drive: primero las decisiones y después las copias livianas de esas fotos ---------- */
+const cambios = new Map(), porSubir = new Set();
+let guardando = false, fGuardar = 0, fallas = 0, perdidas = 0;
+function anotar(c, a, que) {
+  const f = fotos[c.foto], folio = alumnos[a].folio;
+  if (!drive || !f.id || !folio) return;
+  cambios.set(f.id + "|" + folio, [f.id, folio, que, +(c.x + c.w / 2).toFixed(4), +(c.y + c.h / 2).toFixed(4)]);
+  if (que && !listas.has(f.id)) porSubir.add(c.foto);
+  clearTimeout(fGuardar); fGuardar = setTimeout(guardarYa, 250); pintarGuardado();
+}
+const enBase64 = b => new Promise((si, no) => { const l = new FileReader(); l.onload = () => si(l.result.split(",")[1]); l.onerror = no; l.readAsDataURL(b); });
+const armar = async i => { const f = fotos[i]; return { id: f.id, ms: f.ms, w: f.W, h: f.H, mini: await enBase64(f.mini), vista: await enBase64(f.vista) }; };
+async function guardarYa() {
+  if (guardando) return;
+  guardando = true; clearTimeout(fGuardar);
+  try {
+    while (cambios.size || porSubir.size) {
+      if (cambios.size) {
+        const lote = [...cambios].slice(0, 700), r = await api({ hacer: "marcar", cambios: lote.map(x => x[1]) });
+        if (!r.ok) throw new Error(r.msg);
+        lote.forEach(([k, v]) => { if (cambios.get(k) === v) cambios.delete(k); });
+        estado = r.estado; pintarMostrar();
+      }
+      [...porSubir].forEach(i => { if (!fotos[i].mini || listas.has(fotos[i].id) || !fotos[i].caras.some(k => caras[k].fijo !== null)) porSubir.delete(i); });
+      const l = [...porSubir].slice(0, 6);
+      await Promise.all([0, 2, 4].map(n => l.slice(n, n + 2)).filter(g => g.length).map(async g => {
+        const r = await api({ hacer: "subir", fotos: await Promise.all(g.map(armar)) });
+        if (!r.ok) throw new Error(r.msg);
+        g.forEach(i => { porSubir.delete(i); if (r.listas.includes(fotos[i].id)) { listas.add(fotos[i].id); fotos[i].mini = null; } else perdidas++; });
+        pintarGuardado();
+      }));
+      fallas = 0; pintarGuardado();
+    }
+  } catch (_) { fallas++; fGuardar = setTimeout(guardarYa, Math.min(60000, 5000 * fallas)); }
+  guardando = false; pintarGuardado(); pintarMostrar();
+}
+function pintarGuardado() {
+  const e = $("eg"), faltan = porSubir.size;
+  e.innerHTML = !drive ? (alumnos.length && fotos.length ? "Sin conexión al Drive: lo que revises queda solo en este navegador." : "")
+    : fallas ? '<span class="aviso">No se pudo guardar. Se reintenta solo: no cierres la página.</span>'
+    : cambios.size || faltan ? (faltan ? `Guardando ${plural(faltan, "foto", "fotos")}. No cierres la página.` : "Guardando…")
+    : fotos.length && caras.some(c => c.fijo !== null) ? "Todo guardado ✓" + (perdidas ? ` <span class="aviso">(${plural(perdidas, "foto no se pudo copiar", "fotos no se pudieron copiar")})</span>` : "") : "";
+}
+function pintarMostrar() {
+  const b = $("mostrar"), e = $("e3"), s = estado;
+  b.hidden = !drive;
+  if (!drive || !s) { e.textContent = drive ? "" : "Necesita la conexión con el Drive."; return; }
+  const total = s.porAprobar + s.aprobadas + s.ocultas;
+  e.innerHTML = s.visible
+    ? `Los apoderados <b>ya las ven</b>. Respondieron ${num(s.respondieron)} de ${plural(s.alumnos, "familia", "familias")}: ${num(s.aprobadas)} aprobadas y ${num(s.ocultas)} ocultas.` + (s.reportadas ? ` <span class="aviso">${plural(s.reportadas, "la reportaron", "las reportaron")} como «no es».</span>` : "")
+    : total ? `Listas para mostrar: <b>${plural(total, "foto", "fotos")}</b> de ${plural(s.alumnos, "alumno", "alumnos")}. Por ahora solo las ves tú.` : "Las familias todavía no ven nada. Primero busca y revisa.";
+  b.textContent = s.visible ? "Dejar de mostrar" : "Mostrar a los apoderados";
+  b.classList.toggle("oro", !s.visible); b.disabled = !s.visible && (!total || !!cambios.size || !!porSubir.size);
+  $("p3").classList.toggle("hecho", s.visible);
+}
+$("mostrar").onclick = async () => {
+  const si = !estado.visible, b = $("mostrar");
+  if (!confirm(si ? `Los apoderados de ${plural(estado.alumnos, "alumno", "alumnos")} van a poder ver las fotos donde aparece su hijo o hija. El alumno las ve cuando su apoderado las aprueba.\n\nNo se envía ningún correo. ¿Mostrar?` : "Las familias dejarán de ver las fotos de la fiesta de inmediato. Lo aprobado no se pierde. ¿Seguir?")) return;
+  b.disabled = true;
+  try { const r = await api({ hacer: "mostrar", si }); if (r.ok) { estado = r.estado; avisar(si ? "Listo: los apoderados ya pueden ver sus fotos" : "Listo: ya no se muestran"); } else avisar(r.msg); } catch (_) { avisar("Sin conexión: no se cambió nada"); }
+  pintarMostrar();
+};
 
 /* ---------- Comparar ---------- */
 const punto = (a, b) => { let s = 0; for (let i = 0; i < 128; i++) s += a[i] * b[i]; return s; };
@@ -327,93 +491,99 @@ function asignar() {
   alumnos.forEach(a => { a.prop.sort((p, q) => (caras[p].duda - caras[q].duda) || caras[q].sim[caras[q].de] - caras[p].sim[caras[p].de]); a.conf.sort((p, q) => caras[p].foto - caras[q].foto); });
 }
 
-/* ---------- Paso 1: selfies ---------- */
-async function cargarSelfies(archivos) {
-  const e = $("e1"); $("p1").classList.remove("hecho"); alumnos = []; pintarPaso3();
-  e.textContent = "Leyendo…";
-  let lista;
-  try { lista = (await juntar(archivos)).fotos; } catch (er) { e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; return; }
-  if (!lista.length) { e.innerHTML = '<span class="falla">Ahí no hay fotos. Elige la carpeta de las selfies o su ZIP.</span>'; return; }
-  const porFolio = new Map(), nuevos = [];
-  lista.forEach(f => { const m = f.nombre.match(/^(\d+)\s*-\s*(.+?)(?:\s*\(\d+\))?\.\w+$/), a = { folio: m ? +m[1] : 0, nombre: (m ? m[2] : f.nombre.replace(/\.\w+$/, "")).normalize("NFC").trim(), f, refs: [], prop: [], conf: [] };
-    if (a.folio && porFolio.has(a.folio)) nuevos[porFolio.get(a.folio)] = a; else { if (a.folio) porFolio.set(a.folio, nuevos.length); nuevos.push(a); } });
-  let n = 0; const sinCara = [], varias = [];
+/* ---------- Selfies ---------- */
+async function leerSelfies(nuevos, e) {
+  let n = 0; const sinCara = [], varias = [], tope = drive ? 6 : 0;
   try {
     await enTandas(nuevos, async a => {
+      Object.assign(a, { refs: [], prop: [], conf: [] });
       try {
         const r = await pedir(await a.f.abrir(), "selfie"), [c, otra] = r.caras.filter(k => k.emb);
         if (c) { a.refs = [{ emb: c.emb, de: null }]; a.url = URL.createObjectURL(c.img); if (otra && otra.w * otra.h > c.w * c.h * .5) varias.push(a.nombre); } else sinCara.push(a.nombre);
       } catch (er) { if (er.message === "motor") throw er; sinCara.push(a.nombre); }
       e.textContent = `Revisando selfies: ${++n} de ${nuevos.length}`;
-    });
-  } catch (_) { e.innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return; }
+    }, () => true, tope);
+  } catch (_) { e.innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return false; }
   alumnos = nuevos.filter(a => a.refs.length).sort((a, b) => orden(a.nombre, b.nombre));
   const sinNumero = alumnos.filter(a => !a.folio).length;
-  const nombresDe = l => l.length > 6 ? l.slice(0, 5).join(", ") + ` y ${l.length - 5} más` : l.join(", ");
-  e.innerHTML = `<b>${plural(alumnos.length, "selfie lista", "selfies listas")}</b>`
-    + (sinCara.length ? `<br><span class="aviso">No se ve la cara en: ${esc(nombresDe(sinCara))}.</span>` : "")
-    + (varias.length ? `<br><span class="aviso">Hay más de una persona en: ${esc(nombresDe(varias))}. Se usó la cara más grande.</span>` : "")
+  e.innerHTML = `<b>${plural(alumnos.length, "selfie lista", "selfies listas")}</b>.`
+    + (sinCara.length ? `<br><span class="aviso">No se ve la cara en la selfie de: ${esc(nombresDe(sinCara))}.</span>` : "")
+    + (varias.length ? `<br><span class="aviso">Hay más de una persona en la selfie de: ${esc(nombresDe(varias))}. Se usó la cara más grande.</span>` : "")
     + (sinNumero ? `<br><span class="aviso">${plural(sinNumero, "selfie no tiene", "selfies no tienen")} número de registro en el nombre: sirven para probar, pero no se guardan.</span>` : "");
-  $("p1").classList.add("hecho");
   $("nombres").innerHTML = alumnos.map(a => `<option value="${esc(a.nombre)}">`).join("");
   if (caras.length) { caras.forEach(c => { c.fijo = null; c.no = new Set(); c.sim = c.emb && Float32Array.from(alumnos, a => parecido(c, a)); }); fotos.forEach(aplicarMemoria); asignar(); pintarTodo(); }
-  pintarPaso3();
+  return true;
 }
-
-/* ---------- Paso 2: fotos ---------- */
-let disponibles = [];
+async function cargarSelfies(archivos) {
+  const e = $("eS"); e.textContent = "Leyendo…";
+  let lista;
+  try { lista = (await juntar(archivos)).fotos; } catch (er) { e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; return; }
+  if (!lista.length) { e.innerHTML = '<span class="falla">Ahí no hay fotos. Elige la carpeta de las selfies o su ZIP.</span>'; return; }
+  const porFolio = new Map(), nuevos = [];
+  lista.forEach(f => { const m = f.nombre.match(/^(\d+)\s*-\s*(.+?)(?:\s*\(\d+\))?\.\w+$/), a = { folio: m ? +m[1] : 0, nombre: (m ? m[2] : f.nombre.replace(/\.\w+$/, "")).normalize("NFC").trim(), f };
+    if (a.folio && porFolio.has(a.folio)) nuevos[porFolio.get(a.folio)] = a; else { if (a.folio) porFolio.set(a.folio, nuevos.length); nuevos.push(a); } });
+  await leerSelfies(nuevos, e); pintarPaso();
+}
 async function cargarFotos(archivos) {
-  const e = $("e2"); $("p2").classList.remove("hecho"); e.textContent = "Leyendo…";
+  const e = $("eF"); e.textContent = "Leyendo…";
   try {
     const r = await juntar(archivos);
-    if (!r.fotos.length) { disponibles = []; e.innerHTML = '<span class="falla">Ahí no hay fotos JPG, PNG ni WEBP.</span>'; return pintarPaso3(); }
-    disponibles = r.fotos;
-    e.innerHTML = `<b>${plural(r.fotos.length, "foto", "fotos")}</b>` + (r.otros ? ` <span class="aviso">· ${plural(r.otros, "archivo que no es foto se dejó fuera", "archivos que no son fotos se dejaron fuera")}</span>` : "");
-    $("p2").classList.add("hecho");
-  } catch (er) { disponibles = []; e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; }
-  pintarPaso3();
+    if (!r.fotos.length) { e.innerHTML = '<span class="falla">Ahí no hay fotos JPG, PNG ni WEBP.</span>'; return; }
+    disponibles = r.fotos.map(f => Object.assign(f, { id: idDe.get(f.nombre.toLowerCase()) || "" }));
+    e.innerHTML = `<b>${plural(r.fotos.length, "foto", "fotos")}</b> de este computador` + (r.otros ? ` <span class="aviso">· ${plural(r.otros, "archivo que no es foto se dejó fuera", "archivos que no son fotos se dejaron fuera")}</span>` : "");
+    if (drive) $("e1").innerHTML = `<b>${plural(r.fotos.length, "foto", "fotos")}</b> de este computador y <b>${plural(alumnos.length, "selfie", "selfies")}</b>.`;
+  } catch (er) { e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; }
+  pintarPaso();
 }
 
-/* ---------- Paso 3: reconocer ---------- */
-function pintarPaso3() {
-  const faltan = disponibles.filter(f => !hechas.has(f.nombre)), listo = alumnos.length && disponibles.length && !corriendo;
-  $("probar").disabled = !listo || !faltan.length; $("probar").textContent = `Probar con ${Math.min(50, faltan.length || 50)} fotos`;
-  $("todas").disabled = !listo || !faltan.length;
-  $("todas").textContent = hechas.size && faltan.length ? `Seguir con las ${num(faltan.length)} que faltan` : disponibles.length ? `Usar las ${num(disponibles.length)}` : "Usar todas";
-  $("probar").hidden = $("todas").hidden = corriendo; $("parar").hidden = !corriendo;
-  if (!corriendo && !hechas.size) $("e3").textContent = !alumnos.length || !disponibles.length ? "Faltan " + [!alumnos.length && "las selfies", !disponibles.length && "las fotos"].filter(Boolean).join(" y ") + "." : "";
+/* ---------- Buscar caras ---------- */
+function pintarPaso() {
+  $("pasos").hidden = !(drive || (alumnos.length && disponibles.length));
+  if (!drive && alumnos.length && disponibles.length) $("e1").innerHTML = `<b>${plural(disponibles.length, "foto", "fotos")}</b> y <b>${plural(alumnos.length, "selfie", "selfies")}</b> de este computador.`;
+  const faltan = disponibles.filter(f => !hechas.has(f.nombre)), listo = alumnos.length && faltan.length && !corriendo;
+  $("probar").disabled = $("todas").disabled = !listo;
+  $("probar").textContent = `Probar con ${Math.min(50, faltan.length || 50)} fotos`;
+  $("todas").textContent = hechas.size && faltan.length ? `Seguir con las ${num(faltan.length)} que faltan` : disponibles.length ? `Buscar en las ${num(disponibles.length)}` : "Buscar en todas";
+  $("probar").hidden = corriendo || !!(hechas.size && !faltan.length); $("todas").hidden = corriendo || !!(hechas.size && !faltan.length); $("parar").hidden = !corriendo;
+  $("p1").classList.toggle("hecho", !!hechas.size && !faltan.length);
+  pintarRevision();
+}
+function pintarRevision() {
+  const con = alumnos.filter(a => a.prop.length || a.conf.length), hechos = con.filter(a => !a.prop.length).length;
+  $("e2").innerHTML = con.length ? `Revisaste <b>${num(hechos)} de ${num(con.length)}</b> alumnos con fotos.` : estado && estado.alumnos ? `Ya hay fotos confirmadas de ${plural(estado.alumnos, "alumno", "alumnos")}. Si buscas de nuevo, eso se mantiene.` : "Aquí vas a confirmar, alumno por alumno, las fotos donde sale.";
+  $("p2").classList.toggle("hecho", !!con.length && hechos === con.length);
 }
 function repartidas(lista, n) { return lista.length <= n ? lista : Array.from({ length: n }, (_, i) => lista[Math.floor((i + .5) * lista.length / n)]); }
 const enMinutos = s => s < 60 ? Math.max(1, Math.round(s / 5) * 5) + " s" : Math.round(s / 60) + " min";
 async function reconocer(lista) {
-  corriendo = true; parar = false; porHacer = lista; $("avance").hidden = false; pintarPaso3();
+  corriendo = true; parar = false; $("avance").hidden = false; pintarPaso();
   const t0 = performance.now(); let n = 0, malas = 0, ultimo = 0;
-  $("e3").textContent = "Cargando el reconocimiento (la primera vez baja unos 35 MB)…";
+  $("eb").textContent = "Cargando el reconocimiento (la primera vez baja unos 35 MB)…";
   try {
     await enTandas(lista, async f => {
-      try { agregar(f, await pedir(await f.abrir(), "foto")); }
-      catch (er) { if (er.message === "motor") throw er; malas++; hechas.add(f.nombre); }
+      let b = null;
+      try { b = await f.abrir(); } catch (_) { malas++; if (!f.id) hechas.add(f.nombre); }
+      if (b) try { agregar(f, await pedir(b, "foto", !!drive)); } catch (er) { if (er.message === "motor") throw er; malas++; hechas.add(f.nombre); }
       n++;
       const seg = (performance.now() - t0) / 1000;
       $("barra").style.width = n / lista.length * 100 + "%";
-      $("e3").textContent = `Foto ${num(n)} de ${num(lista.length)}` + (n >= 4 && n < lista.length ? ` · quedan ${enMinutos(seg / n * (lista.length - n))}` : "");
+      $("eb").textContent = `Foto ${num(n)} de ${num(lista.length)}` + (n >= 4 && n < lista.length ? ` · quedan ${enMinutos(seg / n * (lista.length - n))}` : "");
       if (performance.now() - ultimo > 2500) { ultimo = performance.now(); asignar(); pintarTodo(true); }
-    }, () => !parar);
-  } catch (_) { corriendo = false; $("avance").hidden = true; $("e3").innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return pintarPaso3(); }
+    }, () => !parar, drive ? 8 : 0);
+  } catch (_) { corriendo = false; $("avance").hidden = true; $("eb").innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return pintarPaso(); }
   corriendo = false; hilos = motores.filter(m => m.listo).length; tiempo += (performance.now() - t0) / 1000;
   $("avance").hidden = true; $("barra").style.width = 0;
-  $("e3").innerHTML = (parar ? "Detenido en " : "Listo: ") + `<b>${plural(n, "foto", "fotos")}</b> en ${enMinutos((performance.now() - t0) / 1000)}.` + (malas ? ` <span class="aviso">${plural(malas, "no se pudo abrir", "no se pudieron abrir")}.</span>` : "");
-  $("p3").classList.toggle("hecho", hechas.size >= disponibles.length);
-  asignar(); pintarPaso3();
-  if (sel === null) sel = alumnos.findIndex(a => a.prop.length);
+  $("eb").innerHTML = (parar ? "Detenido en " : "Listo: ") + `${plural(n, "foto", "fotos")} en ${enMinutos((performance.now() - t0) / 1000)}.` + (malas ? ` <span class="aviso">${plural(malas, "no se pudo abrir", "no se pudieron abrir")}.</span>` : "");
+  asignar();
+  if (sel === null || (sel !== "sin" && !alumnos[sel].prop.length)) sel = alumnos.findIndex(a => a.prop.length);
   if (sel < 0) sel = "sin";
-  pintarTodo();
+  pintarPaso(); pintarTodo();
   $("res").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function agregar(f, r) {
   if (hechas.has(f.nombre)) return;
   hechas.add(f.nombre);
-  const foto = { nombre: f.nombre, abrir: f.abrir, W: r.W, H: r.H, caras: [], chicas: 0 }, ix = fotos.push(foto) - 1;
+  const foto = { id: f.id || "", nombre: f.nombre, abrir: f.abrir, W: r.W, H: r.H, ms: r.ms || 0, mini: r.mini || null, vista: r.vista || null, caras: [], chicas: 0 }, ix = fotos.push(foto) - 1;
   r.caras.forEach(c => {
     if (!c.emb) { foto.chicas++; return; }
     const k = { foto: ix, x: c.x, y: c.y, w: c.w, h: c.h, px: c.px, emb: c.emb, url: URL.createObjectURL(c.img), fijo: null, de: null, no: new Set(), duda: 0, fuera: false, manual: false, marca: false };
@@ -421,6 +591,7 @@ function agregar(f, r) {
     foto.caras.push(caras.push(k) - 1);
   });
   aplicarMemoria(foto);
+  if (drive && foto.id && !listas.has(foto.id) && foto.caras.some(i => caras[i].fijo !== null)) { porSubir.add(ix); clearTimeout(fGuardar); fGuardar = setTimeout(guardarYa, 250); }   // confirmada antes, pero le falta la copia
 }
 
 /* ---------- Pantalla ---------- */
@@ -462,17 +633,17 @@ function pintarPanel() {
     <div class="cuerpo">${n ? `<div class="grilla">${a.prop.map(i => ficha(i, caras[i].marca ? "no" : "", caras[i].marca ? "No es" : caras[i].duda ? "Dudosa" : "")).join("")}</div>` : ""}
     ${a.conf.length ? `<h3>Confirmadas (${a.conf.length})</h3><div class="grilla chica">${a.conf.map(i => ficha(i, "si", "")).join("")}</div>` : ""}${!n && !a.conf.length ? '<p class="vacio">Sin fotos por ahora.</p>' : ""}</div>`;
 }
-function pintarTodo(enCurso) { $("res").hidden = !fotos.length; pintarCifras(); pintarLista(); if (!enCurso || sel === null) pintarPanel(); }
+function pintarTodo(enCurso) { $("res").hidden = !fotos.length; pintarCifras(); pintarLista(); pintarRevision(); if (!enCurso || sel === null) pintarPanel(); }
 function elegir(id) { sel = id === "sin" ? "sin" : +id; topeSin = 120; pintarLista(); pintarPanel(); const t = $("panel").getBoundingClientRect().top; if (t < 0 || t > innerHeight * .6) $("panel").scrollIntoView({ block: "start" }); }
 
-function confirmar(i, a, manual) { const c = caras[i]; c.fijo = a; c.manual = !!manual; c.marca = false; c.no.delete(a); c.fuera = false; aprender(c, a); recordar(c); }
-function rechazar(i, a) { const c = caras[i]; if (c.fijo === a) { c.fijo = null; c.manual = false; desaprender(c, a); } c.marca = false; c.no.add(a); recordar(c); }
+function confirmar(i, a, manual) { const c = caras[i]; c.fijo = a; c.manual = !!manual; c.marca = false; c.no.delete(a); c.fuera = false; aprender(c, a); recordar(c); anotar(c, a, manual ? 2 : 1); }
+function rechazar(i, a) { const c = caras[i]; if (c.fijo === a) { c.fijo = null; c.manual = false; desaprender(c, a); } c.marca = false; c.no.add(a); recordar(c); anotar(c, a, 0); }
 function listo() {
   const a = sel, x = alumnos[a];
   x.prop.slice().forEach(i => caras[i].marca ? rechazar(i, a) : confirmar(i, a));
   asignar();
   if (alumnos[a].prop.length) avisar(`Aparecieron ${plural(alumnos[a].prop.length, "foto más", "fotos más")} de ${primero(x.nombre)}`);
-  else { const l = alumnos.length; let s = -1; for (let k = 1; k <= l; k++) if (alumnos[(a + k) % l].prop.length) { s = (a + k) % l; break; } if (s < 0) avisar("Revisaste a todos los alumnos con fotos"); else sel = s; }
+  else { const l = alumnos.length; let s = -1; for (let k = 1; k <= l; k++) if (alumnos[(a + k) % l].prop.length) { s = (a + k) % l; break; } if (s < 0) avisar("Revisaste a todos los alumnos con fotos" + (drive && !estado.visible ? ". Ya puedes mostrarlas a las familias" : "")); else sel = s; }
   pintarTodo(); $("panel").scrollIntoView({ block: "start" });
 }
 
@@ -483,7 +654,7 @@ async function verFoto(i) {
   const c = caras[i], f = fotos[c.foto], v = document.createElement("div");
   v.className = "visor"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Foto completa");
   const quien = k => k.de !== null ? alumnos[k.de].nombre : "";
-  v.innerHTML = `<div class="arriba"><p><b>${esc(f.nombre)}</b>${c.de !== null ? " · " + esc(quien(c)) + (c.fijo === null ? " (propuesta)" : "") : ""}</p><button class="chico" type="button" data-cerrar>Cerrar</button></div>
+  v.innerHTML = `<div class="arriba"><p><b>${esc(f.nombre)}</b>${c.de !== null ? " · " + esc(quien(c)) + (c.fijo === null ? " (propuesta)" : "") : ""}</p><div class="grupo-b">${drive && f.id ? `<button class="chico" type="button" id="vRetirar">${retiradas.has(f.id) ? "Volver a mostrar esta foto" : "Quitar esta foto para todos"}</button>` : ""}<button class="chico" type="button" data-cerrar>Cerrar</button></div></div>
     <div class="marco"><div style="aspect-ratio:${f.W}/${f.H};width:min(100%,calc((100dvh - 11rem)*${(f.W / f.H).toFixed(4)}))"><img alt="">${f.caras.map(j => { const k = caras[j]; return `<div class="caja ${j === i ? "esta" : ""}" style="left:${k.x * 100}%;top:${k.y * 100}%;width:${k.w * 100}%;height:${k.h * 100}%">${j === i || k.de !== null ? `<span>${esc(quien(k) ? primero(quien(k)) : "¿Quién es?")}</span>` : ""}</div>`; }).join("")}</div></div>
     <div class="abajo"></div>`;
   const b = v.querySelector(".abajo");
@@ -505,14 +676,22 @@ async function verFoto(i) {
     b.innerHTML = `<button class="chico" type="button" id="vNo">${malo ? "Sí es " + esc(primero(alumnos[a].nombre)) : "No es " + esc(primero(alumnos[a].nombre))}</button>`;
     b.querySelector("#vNo").onclick = () => { if (c.fijo !== null) { rechazar(i, a); asignar(); } else c.marca = !malo; cerrarVisor(); pintarTodo(); };
   }
+  const q = v.querySelector("#vRetirar");
+  if (q) q.onclick = async () => {
+    const si = !retiradas.has(f.id);
+    if (si && !confirm("Ninguna familia ni alumno verá esta foto. Puedes devolverla después desde aquí mismo. ¿Quitarla?")) return;
+    q.disabled = true;
+    try { const r = await api({ hacer: "retirar", id: f.id, si }); if (r.ok) { si ? retiradas.add(f.id) : retiradas.delete(f.id); avisar(si ? "Foto quitada para todos" : "La foto vuelve a mostrarse"); cerrarVisor(); } else avisar(r.msg); } catch (_) { avisar("Sin conexión: no se cambió nada"); }
+    q.disabled = false;
+  };
   document.body.append(v); visor = { v, antes: document.activeElement };
   v.querySelector("[data-cerrar]").onclick = cerrarVisor; v.querySelector("[data-cerrar]").focus();
   v.onclick = e => { if (e.target === v || e.target.classList.contains("marco")) cerrarVisor(); };
-  try { const u = URL.createObjectURL(await f.abrir()), im = v.querySelector(".marco img"); im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; } catch (_) { avisar("No se pudo abrir la foto"); }
+  try { const u = URL.createObjectURL(f.vista || await f.abrir()), im = v.querySelector(".marco img"); im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; } catch (_) { avisar("No se pudo abrir la foto"); }
 }
 function cerrarVisor() { if (!visor) return; visor.v.remove(); const a = visor.antes; visor = null; if (a && a.isConnected) a.focus(); }
 
-/* ---------- Guardar ---------- */
+/* ---------- Resumen y respaldo ---------- */
 function resumen() {
   const k = cuenta(), pct = n => n + "%";
   return `Reconocimiento de caras: ${num(k.fotos)} fotos, ${num(k.caras)} caras (y ${num(k.chicas)} muy chicas), ${num(k.con)} con nombre, aparecen ${k.alumnos} de ${alumnos.length} alumnos. Exigencia ${(+$("umbral").value).toLocaleString("es-CL")}.`
@@ -520,7 +699,7 @@ function resumen() {
 }
 $("copiar").onclick = async () => { try { await navigator.clipboard.writeText(resumen()); avisar("Resumen copiado: pégalo en el chat"); } catch (_) { prompt("Copia el resumen:", resumen()); } };
 $("guardar").onclick = () => {
-  const asignaciones = caras.filter(c => c.de !== null && alumnos[c.de].folio).map(c => ({ foto: fotos[c.foto].nombre, folio: alumnos[c.de].folio, estado: c.fijo === null ? "propuesta" : c.manual ? "a mano" : "confirmada", parecido: +c.sim[c.de].toFixed(3) }));
+  const asignaciones = caras.filter(c => c.de !== null && alumnos[c.de].folio).map(c => ({ foto: fotos[c.foto].nombre, id: fotos[c.foto].id, folio: alumnos[c.de].folio, estado: c.fijo === null ? "propuesta" : c.manual ? "a mano" : "confirmada", parecido: +c.sim[c.de].toFixed(3) }));
   const rechazadas = caras.flatMap(c => [...c.no].filter(a => alumnos[a].folio).map(a => ({ foto: fotos[c.foto].nombre, folio: alumnos[a].folio })));
   const d = { tipo: "reconocimiento-g30", version: 1, fecha: new Date().toISOString(), exigencia: +$("umbral").value, resumen: cuenta(), fotos: fotos.map(f => f.nombre), asignaciones, rechazadas };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })); a.download = "reconocimiento-g30.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -534,6 +713,7 @@ document.querySelectorAll("[data-abre]").forEach(b => b.onclick = () => $(b.data
 $("probar").onclick = () => reconocer(repartidas(disponibles.filter(f => !hechas.has(f.nombre)), 50));
 $("todas").onclick = () => reconocer(disponibles.filter(f => !hechas.has(f.nombre)));
 $("parar").onclick = () => { parar = true; $("parar").textContent = "Deteniendo…"; setTimeout(() => $("parar").textContent = "Detener", 1500); };
+$("faltanC").onclick = async () => { const t = drive.sinSelfie.join("\n"); try { await navigator.clipboard.writeText(t); avisar("Nombres copiados"); } catch (_) { prompt("Copia los nombres:", t); } };
 $("buscar").oninput = pintarLista;
 let fUmbral; $("umbral").oninput = () => { clearTimeout(fUmbral); fUmbral = setTimeout(() => { asignar(); pintarTodo(); }, 80); };
 $("lista").onclick = e => { const b = e.target.closest("[data-sel]"); if (b) elegir(b.dataset.sel); };
@@ -552,8 +732,8 @@ $("panel").onclick = e => {
   if (e2) e2.textContent = texto, e2.hidden = !texto; else if (texto) t.insertAdjacentHTML("afterend", `<span class="eti">${texto}</span>`);
 };
 addEventListener("keydown", e => { if (e.key === "Escape") cerrarVisor(); });
-addEventListener("beforeunload", e => { if (corriendo) e.preventDefault(); });
-pintarPaso3();
+addEventListener("beforeunload", e => { if (corriendo || cambios.size || porSubir.size) e.preventDefault(); });
+conectar();
 </script>
 </body>
 </html>

@@ -38,6 +38,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cuando = ms => new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
   const diaDe = ms => new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" }).format(new Date(ms));
+  const hora = f => f.sub === undefined ? cuando(f.ms) : f.sub;   // sub: texto propio cuando la foto no trae hora
   const minis = new Map();   // id → imagen chica ya descargada (dura mientras la página esté abierta)
   let tanda = 0;
 
@@ -58,18 +59,19 @@
         caja.append(t, grilla);
       }
       const b = document.createElement("button"); b.type = "button"; b.className = "gx-celda";
-      b.setAttribute("aria-label", "Foto de " + (f.autor || "") + ", " + cuando(f.ms));
+      b.setAttribute("aria-label", "Foto de " + (f.autor || "") + ", " + hora(f));
       const marca = op.etiqueta ? op.etiqueta(f) : "";
       if (marca) { const i = document.createElement("i"); i.textContent = marca; if (marca.startsWith("⚠")) i.className = "alerta"; b.append(i); }
       b.onclick = () => op.abrir(f);
       grilla.append(b); celdas.set(f.id, b);
+      if (f.x || f.y) b.dataset.centro = `${Math.round(f.x * 100)}% ${Math.round(f.y * 100)}%`;   // la miniatura cuadrada se corta alrededor de la cara
       if (minis.has(f.id)) poner(b, minis.get(f.id));
     });
     cargar(caja, mia, fotos.filter(f => !minis.has(f.id)).map(f => f.id), celdas, op);
   }
   function poner(celda, src) {
     if (celda.querySelector("img")) return;
-    const img = document.createElement("img"); img.src = src; img.alt = "";
+    const img = document.createElement("img"); img.src = src; img.alt = ""; if (celda.dataset.centro) img.style.objectPosition = celda.dataset.centro;
     celda.prepend(img); celda.classList.add("lista");
   }
   async function cargar(caja, mia, ids, celdas, op) {
@@ -87,7 +89,7 @@
   /* op: { cargar() → dataURL, acciones: [{ texto, clase, hacer(cerrar, imagen, boton) }] } */
   function visor(f, op) {
     const v = document.createElement("div"); v.className = "gx-visor"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
-    v.innerHTML = `<div class="gx-cab"><div><b>${esc(f.autor || "")}</b><small>${esc(cuando(f.ms))}${f.curso ? " · " + esc(f.curso) : ""}</small></div><button type="button" class="gx-x" aria-label="Cerrar">✕</button></div>
+    v.innerHTML = `<div class="gx-cab"><div><b>${esc(f.autor || "")}</b><small>${esc(hora(f))}${f.curso ? " · " + esc(f.curso) : ""}</small></div><button type="button" class="gx-x" aria-label="Cerrar">✕</button></div>
       <div class="gx-img">${minis.has(f.id) ? `<img class="previa" src="${minis.get(f.id)}" alt="">` : ""}<div class="gx-gira"></div></div>
       <div class="gx-pie">${f.msg ? `<p>${esc(f.msg)}</p>` : ""}${f.personas && f.personas.length ? `<div class="gx-chips">${f.personas.map(n => `<span>🏷️ ${esc(n)}</span>`).join("")}</div>` : ""}<div class="gx-acciones"></div></div>`;
     let imagen = "";
@@ -128,5 +130,20 @@
   }
   const nombreArchivo = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `PromG30-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`; };
 
-  window.GaleriaG30 = { rejilla, visor, guardar, nombreArchivo, cuando, olvidar: id => minis.delete(id), vaciar: () => minis.clear() };
+  /* Fotos de la fiesta (las del fotógrafo). El servidor manda { id, ms, e }: si la cámara no anotó la hora, se muestra solo el día. */
+  const NOCHE = Date.UTC(2026, 11, 16, 23);
+  const deLaFiesta = l => l.map((f, i) => Object.assign({}, f, { autor: "La fiesta", ms: f.ms || NOCHE + i * 1000 }, f.ms ? {} : { sub: "16 de diciembre" }));
+  /* "Original": se baja primero y se guarda con un segundo toque (el teléfono exige un toque reciente para abrir "Guardar imagen"). */
+  const accionOriginal = (f, pedir, avisar) => {
+    let foto = null;
+    return { texto: "Bajar original", hacer: async (_, __, b) => {
+      if (foto) return guardar(foto, nombreArchivo(f.ms));
+      b.disabled = true; b.textContent = "Bajando la original…";
+      try { const r = await pedir({ hacer: "original", id: f.id }); if (!r.ok) throw 0; foto = r.foto; b.textContent = "Lista: toca para guardar"; }
+      catch (_) { b.textContent = "Bajar original"; avisar("No se pudo bajar. Inténtalo de nuevo.", true); }
+      b.disabled = false;
+    } };
+  };
+
+  window.GaleriaG30 = { deLaFiesta, accionOriginal, rejilla, visor, guardar, nombreArchivo, cuando, olvidar: id => minis.delete(id), vaciar: () => minis.clear() };
 })();

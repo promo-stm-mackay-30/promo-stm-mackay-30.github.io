@@ -12,7 +12,7 @@ La fiesta fue el 16 de diciembre de 2026. Ahora el sitio se está transformando 
 | `apoderados.html` | Acceso de apoderados | Sí |
 | `alumnos.html` | Acceso de alumnos | Sí |
 | `escaner.html` | Acceso de staff y administrador | Sí |
-| `reconocer.html`, `reconocer/` | Reconoce qué alumnos salen en las fotos del fotógrafo. Corre completo en el navegador de quien la usa: las fotos no se suben. Licencias en `reconocer/LICENCIAS.txt` | Sí (sin enlace) |
+| `reconocer.html`, `reconocer/` | Fotos de la fiesta para el Admin: lee las fotos del fotógrafo y las selfies desde el Drive, compara las caras en el navegador (no guarda datos faciales), se revisa y se decide cuándo las ven las familias. Licencias en `reconocer/LICENCIAS.txt` | Sí, pide PIN de Admin |
 | `config.js`, `estilo.css`, `atras.js`, `galeria.js`, `lector.js` | Piezas compartidas por las páginas | Sí |
 | `musica.json` | Playlist del grupo, actualizada cada 2 horas por `.github/workflows/playlist.yml` | Sí |
 | `registro.html`, `asistencia.html`, `credencial.html`, `dj.html`, `pantalla.html`, `pase.html`, `pulsera.html` | Redirecciones al inicio para enlaces antiguos | Sí |

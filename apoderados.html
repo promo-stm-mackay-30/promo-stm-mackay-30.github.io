@@ -248,6 +248,7 @@
 
     <div id="v-inicio">
       <p class="faltan" id="faltan" aria-live="off" hidden></p>
+      <button class="acceso" type="button" id="tFiesta" data-ir="panel" hidden><span class="ico">🎉</span><span><strong>Fotos de la fiesta</strong><small>Del fotógrafo, donde aparece tu hijo/a</small></span><span class="der" id="rFiesta"></span></button>
       <button class="acceso" type="button" data-ir="panel"><span class="ico">🖼️</span><span><strong>Fotos de tu hijo/a</strong><small>Las que subió y donde le etiquetaron</small></span><span class="der" id="rPanel" hidden></span></button>
       <button class="acceso" type="button" data-ir="recuerdos"><span class="ico">🎞️</span><span><strong>Recuerdos del evento</strong><small>La música y las fotos del fotógrafo</small></span><span class="der ok">Ver</span></button>
       <button class="acceso" type="button" data-ir="foto"><span class="ico">📸</span><span><strong>Foto del alumno</strong><small>Ayudará a encontrar sus fotos de la fiesta</small></span><span class="der" id="rFoto"></span></button>
@@ -324,6 +325,12 @@
     </div>
 
     <div id="v-panel" hidden>
+      <div class="tarjeta" id="fiesta" hidden>
+        <h2>Fotos de la fiesta</h2>
+        <p class="nota" id="fiestaNota"></p>
+        <button class="btn" id="fiestaTodas" type="button" style="margin-top:1rem" hidden></button>
+        <div id="gFiesta" style="margin-top:1rem"></div>
+      </div>
       <div id="panelCaja"><div class="girando"></div></div>
       <div class="tarjeta" id="panelFotos" hidden>
         <h2>Sus fotos</h2>
@@ -339,7 +346,13 @@
         <p class="nota" style="margin-bottom:.8rem">La música que acompañó esa noche.</p>
         <div class="spotify-marco" id="recListaPlayer"></div>
       </div>
-      <div class="tarjeta recuerdos">
+      <div class="tarjeta recuerdos" id="recFotos" hidden>
+        <div class="grande">🎉</div>
+        <h2 style="margin:.6rem 0;font-size:1rem">Las fotos del fotógrafo ya están</h2>
+        <p class="nota" style="margin-bottom:1rem">Verás solo aquellas donde aparece tu hijo o hija.</p>
+        <button class="btn" type="button" data-ir="panel">Ver sus fotos de la fiesta</button>
+      </div>
+      <div class="tarjeta recuerdos" id="recEspera">
         <div class="grande">🎞️</div>
         <h2 style="margin:.6rem 0;font-size:1rem">Las fotos del fotógrafo llegarán aquí</h2>
         <div class="mosaico" aria-hidden="true"><i>✨</i><i>🎉</i><i>📸</i><i>🎶</i><i>💜</i><i>💃</i></div>
@@ -397,7 +410,7 @@ function pantalla(p) {
   window.scrollTo(0, 0);
 }
 function cerrarSesion(texto) {
-  Object.keys(paneles).forEach(k => delete paneles[k]); GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
+  Object.keys(paneles).forEach(k => delete paneles[k]); Object.keys(fiestas).forEach(k => delete fiestas[k]); GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
   sesion = ""; datos = null; nuevaFoto = ""; musicaDe = {}; playlistId = ""; musicaCargada = false;
   Object.keys(fotos).forEach(k => delete fotos[k]);
   guardado.poner("localStorage", SESION, null);
@@ -592,7 +605,7 @@ $("salir").onclick = () => cerrarSesion("");
 const actual = () => datos.alumnos[idx];
 function abrir(r) {
   datos = r; if (idx >= datos.alumnos.length) idx = 0;
-  pantalla("portal"); pintar(); ir("inicio"); traerFoto();
+  pantalla("portal"); pintar(); ir("inicio"); traerFoto(); cargarFiesta();
 }
 function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pintar(); }
 
@@ -603,7 +616,7 @@ function ir(v) {
   $("musListaPlayer").textContent = ""; $("recListaPlayer").textContent = "";   // al salir de la vista se detiene la música
   if (v === "musica") cargarMusica();
   if (v === "recuerdos") pintarRecuerdos();
-  if (v === "panel") cargarPanel();
+  if (v === "panel") { cargarPanel(); cargarFiesta(); }
   document.querySelectorAll(".barra button").forEach(b => b.dataset.ir === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
 }
@@ -618,7 +631,7 @@ function pintar() {
   const h = $("hijos"); h.textContent = ""; h.hidden = datos.alumnos.length < 2;
   datos.alumnos.forEach((x, i) => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = x.alumno.split(/\s+/)[0]; b.setAttribute("aria-pressed", i === idx);
-    b.onclick = () => { idx = i; nuevaFoto = ""; verAutorizados(); pintar(); traerFoto(); if (vista === "musica") cargarMusica(); if (vista === "panel") cargarPanel(); };
+    b.onclick = () => { idx = i; nuevaFoto = ""; verAutorizados(); pintar(); traerFoto(); if (vista === "musica") cargarMusica(); if (vista === "panel") cargarPanel(); cargarFiesta(); };
     h.append(b);
   });
   $("nombre").textContent = a.alumno;
@@ -1115,6 +1128,64 @@ async function hacerPanel(hacer, boton) {
     avisar({ anularCodigo: "Código anulado", frenar: "Acceso frenado", reactivar: "Acceso reactivado", restablecer: "Acceso restablecido" }[hacer]);
   } catch (_) { avisar(SIN_RED, true); boton.disabled = false; boton.textContent = texto; }
 }
+/* ---------- Fotos de la fiesta (del fotógrafo): el apoderado ve las de su hijo/a y aprueba cuáles ve también el alumno ---------- */
+const fiestas = {};   // folio → { abierto, fotos: [{ id, ms, e }] }   e: p por aprobar, a aprobada, o oculta
+const pedirFiesta = (folio, body) => api(Object.assign({ accion: "fotosFiesta", apoderado: true, sesion, folio }, body));
+async function cargarFiesta() {
+  const folio = actual().folio;
+  pintarFiesta();
+  try {
+    const r = await pedirFiesta(folio, { hacer: "mias" });
+    if (r.sesion === false) return cerrarSesion(r.msg);
+    fiestas[folio] = r.ok && r.abierto ? r : null;   // si el Admin todavía no las muestra, no aparece nada
+  } catch (_) { return; }
+  if (datos && actual().folio === folio) pintarFiesta();
+}
+function pintarFiesta() {
+  const a = actual(), r = fiestas[a.folio], l = r ? r.fotos : [], nombre = primerNombre(a.alumno), p = l.filter(f => f.e === "p").length, si = l.filter(f => f.e === "a").length;
+  $("tFiesta").hidden = $("fiesta").hidden = $("recFotos").hidden = !r; $("recEspera").hidden = !!r;
+  if (!r) return;
+  $("rFiesta").textContent = p ? p + " por aprobar" : l.length ? l.length + (l.length === 1 ? " foto" : " fotos") : "Sin fotos"; $("rFiesta").className = "der " + (p ? "falta" : "ok");
+  $("fiestaNota").textContent = !l.length ? (a.foto ? `Todavía no encontramos a ${nombre} en las fotos del fotógrafo.` : `Para encontrar a ${nombre} en las fotos necesitamos una foto de su cara. Súbela en «Su foto».`)
+    : p ? `${nombre} sale en ${l.length === 1 ? "1 foto" : l.length + " fotos"}. Las que apruebes también las verá en su panel.` : `Aprobaste ${si} de ${l.length}. Toca una foto para verla, guardarla o cambiar tu decisión.`;
+  const b = $("fiestaTodas"); b.hidden = !p; b.disabled = false; b.textContent = p === 1 ? "Aprobar la foto" : `Aprobar ${p === l.length ? "las" : "las otras"} ${p}`;
+  if (vista !== "panel") return;
+  const lista = GaleriaG30.deLaFiesta(l), folio = a.folio;
+  if (!l.length) { $("gFiesta").textContent = ""; return; }
+  GaleriaG30.rejilla($("gFiesta"), lista, { traer: async ids => (await pedirFiesta(folio, { hacer: "minis", ids })).minis, etiqueta: f => f.e === "p" ? "Por aprobar" : f.e === "o" ? "Oculta" : "✓", abrir: f => verFiesta(folio, lista, f) });
+}
+function verFiesta(folio, lista, f) {
+  const nombre = primerNombre(actual().alumno), sigue = lista[lista.indexOf(f) + 1], acciones = [];
+  const decidir = (que, texto, clase, listo) => ({ texto, clase, hacer: async (cerrar, _, b) => {
+    b.disabled = true;
+    if (!await responderFiesta(folio, [f.id], que, listo)) { b.disabled = false; return; }
+    cerrar();
+    const otra = que === "a" && lista.slice(lista.indexOf(f) + 1).find(x => x.e === "p");   // al aprobar pasa sola a la siguiente que falta
+    if (otra) verFiesta(folio, lista, otra);
+  } });
+  if (f.e !== "a") acciones.push(decidir("a", f.e === "p" ? "✓ Aprobar" : "✓ Volver a aprobar", "oro", "Aprobada"));
+  acciones.push({ texto: "💾 Guardar", clase: f.e === "a" ? "oro" : "", espera: true, hacer: (_, img) => GaleriaG30.guardar(img, GaleriaG30.nombreArchivo(f.ms)) });
+  if (f.e !== "o") acciones.push(decidir("o", `Que ${nombre} no la vea`, "", `Listo: ${nombre} no la verá en su panel`));
+  if (sigue) acciones.push({ texto: "Siguiente →", hacer: cerrar => { cerrar(); verFiesta(folio, lista, sigue); } });
+  acciones.push(GaleriaG30.accionOriginal(f, body => pedirFiesta(folio, body), avisar), decidir("n", `No es ${nombre}`, "mal", "Gracias por avisar: ya no aparecerá"));
+  GaleriaG30.visor(f, { cargar: async () => (await pedirFiesta(folio, { hacer: "ver", id: f.id })).foto, acciones });
+}
+async function responderFiesta(folio, ids, que, listo) {
+  try {
+    const r = await pedirFiesta(folio, { hacer: "responder", ids, que });
+    if (r.sesion === false) { cerrarSesion(r.msg); return false; }
+    if (!r.ok) { avisar(r.msg || "No se pudo.", true); return false; }
+    fiestas[folio].fotos = r.fotos;
+    if (datos && actual().folio === folio) pintarFiesta();
+    avisar(listo); return true;
+  } catch (_) { avisar(SIN_RED, true); return false; }
+}
+$("fiestaTodas").onclick = async () => {
+  const b = $("fiestaTodas"), folio = actual().folio, ids = fiestas[folio].fotos.filter(f => f.e === "p").map(f => f.id);
+  b.disabled = true; b.textContent = "Aprobando…";
+  if (!await responderFiesta(folio, ids, "a", `Listo: ${primerNombre(actual().alumno)} ya puede ver ${ids.length === 1 ? "su foto" : "sus " + ids.length + " fotos"}`)) pintarFiesta();
+};
+
 $("verFotosHijo").onclick = async () => {
   const a = actual(), folio = a.folio, b = $("verFotosHijo"), pedir = body => api(Object.assign({ apoderado: true, sesion, folio }, body));
   b.disabled = true; b.textContent = "Cargando…";
