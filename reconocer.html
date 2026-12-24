@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reconocer caras · Baúl de la G'30</title>
+<meta name="theme-color" content="#070a1c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  html { font-size: 16px; }
+  body { padding: 1rem clamp(1rem, 2.5vw, 2.4rem) 2rem; }
+  button, input { font: inherit; }
+  .mesa { width: min(100%, 92rem); margin: 0 auto; }
+  .cab { display: flex; flex-wrap: wrap; gap: .4rem 2rem; justify-content: space-between; align-items: end; margin-bottom: 1.2rem; }
+  .cab h1 { font-size: 1.8rem; margin: 0 0 .25rem; }
+  .cab .sub { margin: 0; max-width: 42rem; text-wrap: balance; }
+  .privado { color: var(--ok); font-size: .9rem; font-weight: 600; }
+  .chico { cursor: pointer; font-weight: 700; font-size: .88rem; color: var(--texto); padding: .6rem .95rem; border-radius: .8rem; border: 1px solid var(--borde); background: rgba(255,255,255,.08); }
+  .chico:hover:not(:disabled) { border-color: var(--cian); }
+  .chico:disabled { opacity: .4; cursor: default; }
+  .chico.oro { background: var(--oro-2); border-color: var(--oro-2); color: #1a1204; }
+  .chico.oro:hover:not(:disabled) { background: #ffe09a; border-color: #ffe09a; }
+  :is(button, input, a, [tabindex]):focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+
+  /* Pasos */
+  .pasos { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: .9rem; margin-bottom: 1.2rem; }
+  .paso { border: 1px solid var(--borde); border-radius: 1rem; background: var(--vidrio); padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: .55rem; }
+  .paso h2 { font-size: 1.02rem; font-weight: 800; }
+  .paso .nota { font-size: .86rem; color: var(--suave); line-height: 1.45; }
+  .paso .fila-b { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+  .paso .estado { font-size: .9rem; line-height: 1.45; }
+  .paso .estado b { color: var(--oro-2); }
+  .paso.hecho { border-color: rgba(46,229,157,.5); }
+  .aviso { color: var(--oro-2); }
+  .falla { color: #ffb3bc; }
+  .barra { height: .55rem; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--cian); border-radius: inherit; transition: width .3s; }
+
+  /* Resumen */
+  .resumen { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: center; justify-content: space-between; padding: .9rem 1.1rem; border-radius: 1rem; border: 1px solid var(--borde); background: rgba(0,0,0,.28); margin-bottom: 1rem; }
+  .cifras { font-size: .98rem; line-height: 1.5; }
+  .cifras b { font-variant-numeric: tabular-nums; color: var(--oro-2); }
+  .cifras .rev { display: block; color: var(--suave); font-size: .9rem; }
+  .cifras .rev b { color: var(--ok); }
+  .exigencia { display: grid; grid-template-columns: auto 11rem auto; gap: .6rem; align-items: center; font-size: .82rem; color: var(--suave); }
+  .exigencia label { margin: 0; grid-column: 1 / -1; text-align: center; font-size: .8rem; }
+  .exigencia input { width: 100%; accent-color: var(--oro-2); }
+  .grupo-b { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+  /* Lista + panel */
+  .dos { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+  .lista { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; border: 1px solid var(--borde); border-radius: 1rem; background: rgba(0,0,0,.28); overflow: hidden; }
+  .lista input { margin: .7rem .7rem .5rem; width: auto; padding: .6rem .8rem; font-size: .92rem; }
+  .lista ul { list-style: none; overflow-y: auto; padding: 0 .4rem .6rem; }
+  .lista .tit { padding: .8rem .5rem .3rem; font-size: .8rem; color: var(--suave); }
+  .lista button { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .65rem; align-items: center; text-align: left; cursor: pointer; padding: .38rem .5rem; border: 0; border-radius: .7rem; background: none; color: var(--texto); font-size: .92rem; line-height: 1.25; }
+  .lista button:hover { background: rgba(255,255,255,.07); }
+  .lista button[aria-current=true] { background: rgba(25,211,230,.16); }
+  .lista .ava { width: 2.4rem; height: 2.4rem; border-radius: .7rem; object-fit: cover; background: rgba(255,255,255,.1); display: grid; place-items: center; }
+  .lista .n { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--suave); }
+  .lista .n.listo { color: var(--ok); font-weight: 800; }
+  .lista .n.nuevas { color: #1a1204; background: var(--cian); border-radius: 99px; padding: .1rem .45rem; font-weight: 800; }
+
+  .panel { border: 1px solid var(--borde); border-radius: 1rem; background: rgba(0,0,0,.28); min-height: 24rem; }
+  .cab-panel { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: .8rem 1.1rem; align-items: center; padding: .9rem 1.1rem; background: rgba(9,13,34,.96); border-bottom: 1px solid var(--borde); border-radius: 1rem 1rem 0 0; }
+  .cab-panel img { width: 5rem; height: 5rem; border-radius: .9rem; object-fit: cover; }
+  .cab-panel h2 { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+  .cab-panel p { font-size: .9rem; color: var(--suave); line-height: 1.45; }
+  .cab-panel .quien { flex: 1 1 18rem; }
+  .cuerpo { padding: 1.1rem; }
+  .cuerpo h3 { font-size: .95rem; font-weight: 700; margin: 1.2rem 0 .7rem; color: var(--suave); }
+  .cuerpo h3:first-child { margin-top: 0; }
+  .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: .8rem; }
+  .grilla.chica { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .55rem; }
+  .cara { position: relative; }
+  .cara > .t { display: block; width: 100%; aspect-ratio: 1; padding: 0; cursor: pointer; border: 3px solid transparent; border-radius: .9rem; overflow: hidden; background: rgba(255,255,255,.06); }
+  .cara > .t img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cara > .t:hover { border-color: rgba(255,255,255,.5); }
+  .cara.no > .t { border-color: var(--mal); }
+  .cara.no > .t img { filter: grayscale(1) brightness(.45); }
+  .cara.si > .t { border-color: rgba(46,229,157,.7); }
+  .cara .eti { position: absolute; left: .5rem; bottom: .5rem; font-size: .74rem; font-weight: 800; padding: .15rem .5rem; border-radius: 99px; background: rgba(7,10,28,.86); color: var(--oro-2); pointer-events: none; }
+  .cara.no .eti { background: var(--mal); color: #fff; }
+  .cara .ver { position: absolute; right: .5rem; top: .5rem; cursor: pointer; font-size: .74rem; font-weight: 700; padding: .25rem .55rem; border-radius: 99px; border: 0; background: rgba(7,10,28,.86); color: #fff; }
+  .cara .ver:hover { background: var(--cian); color: #05222a; }
+  .vacio { padding: 3rem 1rem; text-align: center; color: var(--suave); line-height: 1.6; }
+
+  /* Foto completa */
+  .visor { position: fixed; inset: 0; z-index: 20; background: rgba(4,6,18,.95); display: grid; grid-template-rows: auto 1fr auto; padding: 1rem; gap: .8rem; }
+  .visor .arriba, .visor .abajo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: center; }
+  .visor .arriba { justify-content: space-between; }
+  .visor .arriba p { color: var(--suave); font-size: .92rem; }
+  .visor .arriba b { color: #fff; }
+  .marco { min-height: 0; display: grid; place-items: center; }
+  .marco > div { position: relative; overflow: hidden; border-radius: .5rem; }
+  .marco img { display: block; width: 100%; height: 100%; }
+  .caja { position: absolute; border: 2px solid rgba(255,255,255,.55); border-radius: .35rem; }
+  .caja span { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; font-size: .74rem; font-weight: 700; padding: .05rem .4rem; border-radius: .35rem; background: rgba(7,10,28,.86); color: #fff; }
+  .caja.esta { border: 3px solid var(--cian); box-shadow: 0 0 0 200vmax rgba(4,6,18,.35); }
+  .caja.esta span { background: var(--cian); color: #05222a; }
+  .visor input { width: 19rem; max-width: 100%; }
+  .aviso-flota { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 40; background: #fff; color: #10152f; font-weight: 700; font-size: .92rem; padding: .7rem 1.1rem; border-radius: 99px; box-shadow: 0 .6rem 2rem rgba(0,0,0,.5); max-width: 92vw; }
+  .pie-g { margin-top: 1.4rem; font-size: .84rem; color: var(--suave); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+  .pie-g button { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font-size: .84rem; }
+  @media (max-width: 62rem) {
+    .pasos { grid-template-columns: 1fr; }
+    .dos { grid-template-columns: 1fr; }
+    .lista { position: static; max-height: 18rem; }
+  }
+</style>
+</head>
+<body>
+<main class="mesa">
+  <header class="cab">
+    <div>
+      <a class="volver" href="escaner.html">← Acceso de staff</a>
+      <h1>Reconocer caras</h1>
+      <p class="sub">Compara las selfies de los alumnos con las fotos del fotógrafo y propone quién sale en cada una.</p>
+    </div>
+    <p class="privado">🔒 Todo ocurre en este computador. No se sube ninguna foto.</p>
+  </header>
+
+  <section class="pasos" aria-label="Pasos">
+    <div class="paso" id="p1">
+      <h2>1. Selfies de los alumnos</h2>
+      <p class="nota">En Drive, descarga la carpeta «Fotos alumnos G30 (privado)» y elige el ZIP.</p>
+      <p class="estado" id="e1" aria-live="polite"></p>
+      <div class="fila-b"><button class="chico" type="button" data-abre="z1">Elegir ZIP</button><button class="chico" type="button" data-abre="c1">Elegir carpeta</button></div>
+    </div>
+    <div class="paso" id="p2">
+      <h2>2. Fotos del fotógrafo</h2>
+      <p class="nota">La carpeta de tu computador donde están las fotos, o el ZIP que baja Drive.</p>
+      <p class="estado" id="e2" aria-live="polite"></p>
+      <div class="fila-b"><button class="chico" type="button" data-abre="c2">Elegir carpeta</button><button class="chico" type="button" data-abre="z2">Elegir ZIP</button></div>
+    </div>
+    <div class="paso" id="p3">
+      <h2>3. Reconocer</h2>
+      <p class="nota" id="n3">Parte con una prueba de 50 fotos repartidas por toda la noche.</p>
+      <div id="avance" hidden><div class="barra"><i id="barra"></i></div></div>
+      <p class="estado" id="e3" aria-live="polite"></p>
+      <div class="fila-b"><button class="chico oro" id="probar" type="button" disabled>Probar con 50 fotos</button><button class="chico" id="todas" type="button" disabled>Usar todas</button><button class="chico" id="parar" type="button" hidden>Detener</button></div>
+    </div>
+  </section>
+  <input type="file" id="z1" accept=".zip,application/zip" multiple hidden><input type="file" id="c1" webkitdirectory multiple hidden>
+  <input type="file" id="z2" accept=".zip,application/zip" multiple hidden><input type="file" id="c2" webkitdirectory multiple hidden>
+
+  <section id="res" hidden>
+    <div class="resumen">
+      <p class="cifras" id="cifras" aria-live="polite"></p>
+      <div class="exigencia"><label for="umbral">Exigencia para proponer un nombre</label><span>Más fotos</span><input type="range" id="umbral" min=".3" max=".6" step=".01" value=".42"><span>Más seguro</span></div>
+      <div class="grupo-b"><button class="chico" id="copiar" type="button">Copiar resumen</button><button class="chico" id="guardar" type="button">Guardar resultado</button></div>
+    </div>
+    <div class="dos">
+      <nav class="lista" aria-label="Alumnos">
+        <input type="text" id="buscar" placeholder="Buscar alumno" aria-label="Buscar alumno">
+        <ul id="lista"></ul>
+      </nav>
+      <section class="panel" id="panel" aria-live="polite"></section>
+    </div>
+  </section>
+
+  <p class="pie-g"><span>Las decisiones (qué foto es de quién) quedan guardadas en este navegador, sin caras ni nombres.</span><button type="button" id="olvidar">Borrar lo guardado</button></p>
+</main>
+<datalist id="nombres"></datalist>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const orden = new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare;
+const num = n => n.toLocaleString("es-CL");
+const plural = (n, uno, varios) => num(n) + " " + (n === 1 ? uno : varios);
+const primero = n => n.split(/\s+/)[0];
+let fAviso;
+function avisar(t) { document.querySelector(".aviso-flota")?.remove(); const d = document.createElement("div"); d.className = "aviso-flota"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); clearTimeout(fAviso); fAviso = setTimeout(() => d.remove(), 4200); }
+
+/* ---------- Archivos: carpeta o ZIP. Del ZIP se lee solo la foto que toca, así un ZIP de 2 GB no llena la memoria ---------- */
+const ES_FOTO = /\.(jpe?g|png|webp)$/i, SOBRA = /(^|\/)(\._|__MACOSX)/;
+const tipoDe = r => /\.png$/i.test(r) ? "image/png" : /\.webp$/i.test(r) ? "image/webp" : "image/jpeg";
+function textoZip(b) { try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch (_) { return new TextDecoder("windows-1252").decode(b); } }
+async function leerZip(f) {
+  const v = new DataView(await f.slice(Math.max(0, f.size - 65557)).arrayBuffer());
+  let p = v.byteLength - 22;
+  while (p >= 0 && v.getUint32(p, true) !== 0x06054b50) p--;
+  if (p < 0) throw new Error("«" + f.name + "» no es un ZIP o la descarga quedó incompleta.");
+  let n = v.getUint16(p + 10, true), largo = v.getUint32(p + 12, true), pos = v.getUint32(p + 16, true);
+  if ((n === 0xffff || largo === 0xffffffff || pos === 0xffffffff) && p >= 20 && v.getUint32(p - 20, true) === 0x07064b50) {   // ZIP de más de 4 GB
+    const d = Number(v.getBigUint64(p - 12, true)), z = new DataView(await f.slice(d, d + 56).arrayBuffer());
+    n = Number(z.getBigUint64(32, true)); largo = Number(z.getBigUint64(40, true)); pos = Number(z.getBigUint64(48, true));
+  }
+  const d = new DataView(await f.slice(pos, pos + largo).arrayBuffer()), lista = [];
+  for (let i = 0, o = 0; i < n && o + 46 <= d.byteLength && d.getUint32(o, true) === 0x02014b50; i++) {
+    const metodo = d.getUint16(o + 10, true), ln = d.getUint16(o + 28, true), lx = d.getUint16(o + 30, true), lc = d.getUint16(o + 32, true);
+    let comp = d.getUint32(o + 20, true), real = d.getUint32(o + 24, true), donde = d.getUint32(o + 42, true);
+    const ruta = textoZip(new Uint8Array(d.buffer, d.byteOffset + o + 46, ln));
+    for (let x = o + 46 + ln, fin = x + lx; x + 4 <= fin;) {
+      const id = d.getUint16(x, true), t = d.getUint16(x + 2, true);
+      if (id === 1) {
+        let y = x + 4;
+        if (real === 0xffffffff) { real = Number(d.getBigUint64(y, true)); y += 8; }
+        if (comp === 0xffffffff) { comp = Number(d.getBigUint64(y, true)); y += 8; }
+        if (donde === 0xffffffff) donde = Number(d.getBigUint64(y, true));
+      }
+      x += 4 + t;
+    }
+    const c = comp, de = donde;
+    lista.push({ ruta, abrir: async () => {
+      const cab = new DataView(await f.slice(de, de + 30).arrayBuffer()), ini = de + 30 + cab.getUint16(26, true) + cab.getUint16(28, true), b = f.slice(ini, ini + c);
+      const datos = metodo === 0 ? b : await new Response(b.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+      return new Blob([datos], { type: tipoDe(ruta) });
+    } });
+    o += 46 + ln + lx + lc;
+  }
+  return lista;
+}
+async function juntar(archivos) {
+  let todos = [];
+  for (const f of archivos) {
+    if (/\.zip$/i.test(f.name)) todos = todos.concat(await leerZip(f));
+    else todos.push({ ruta: f.webkitRelativePath || f.name, abrir: async () => f });
+  }
+  const vistos = new Map();
+  todos.filter(t => ES_FOTO.test(t.ruta) && !SOBRA.test(t.ruta)).forEach(t => { t.nombre = t.ruta.split("/").pop(); vistos.set(t.nombre, t); });
+  return { fotos: [...vistos.values()].sort((a, b) => orden(a.nombre, b.nombre)), otros: todos.filter(t => !/\/$/.test(t.ruta) && !SOBRA.test(t.ruta) && !ES_FOTO.test(t.ruta)).length };
+}
+
+/* ---------- Motores: varios en paralelo (cada uno en segundo plano) ---------- */
+const motores = [], cola = [];
+let errorMotor = "";
+function encender() {
+  if (motores.length) return;
+  const n = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
+  for (let i = 0; i < n; i++) {
+    const w = new Worker("reconocer/motor.js");
+    w.onmessage = e => {
+      const m = e.data;
+      if ("listo" in m) {
+        if (m.listo) { w.listo = true; return repartir(); }
+        errorMotor = m.error; w.roto = true;
+        if (motores.every(x => x.roto)) while (cola.length) cola.shift().no(new Error("motor"));
+        return;
+      }
+      const t = w.tarea; w.tarea = null;
+      m.ok ? t.si(m.r) : t.no(new Error(m.error));
+      repartir();
+    };
+    w.onerror = () => { errorMotor = errorMotor || "no se pudo iniciar"; w.roto = true; if (w.tarea) { w.tarea.no(new Error("motor")); w.tarea = null; } if (motores.every(x => x.roto)) while (cola.length) cola.shift().no(new Error("motor")); };
+    motores.push(w);
+  }
+}
+let folioTarea = 0;
+function repartir() { motores.forEach(w => { if (w.listo && !w.tarea && cola.length) { const t = cola.shift(); w.tarea = t; w.postMessage({ id: ++folioTarea, blob: t.blob, modo: t.modo }); } }); }
+const pedir = (blob, modo) => new Promise((si, no) => { encender(); if (motores.every(x => x.roto)) return no(new Error("motor")); cola.push({ blob, modo, si, no }); repartir(); });
+/** Procesa una lista de a poco: nunca hay más fotos abiertas que el doble de motores. */
+async function enTandas(lista, hacer, seguir = () => true) {
+  let i = 0;
+  encender();
+  await Promise.all(Array.from({ length: motores.length * 2 }, async () => { while (i < lista.length && seguir()) await hacer(lista[i++]); }));
+}
+const MOTOR_MAL = "No se pudo cargar el reconocimiento. Abre esta página en Chrome o Edge actualizado y revisa tu conexión.";
+
+/* ---------- Datos ---------- */
+let alumnos = [], fotos = [], caras = [];
+const hechas = new Set();
+let porHacer = [], corriendo = false, parar = false, sel = null, hilos = 0, tiempo = 0;
+const LLAVE = "g30-reconocer";
+let memoria = {};
+try { memoria = JSON.parse(localStorage.getItem(LLAVE) || "{}") || {}; } catch (_) {}
+let porGuardar = false;   // varias decisiones seguidas se escriben de una vez, sin esperar (si se cierra la página no se pierde nada)
+/** Se guarda solo el nombre de la foto, el número de registro, sí o no, y en qué parte de la foto está. */
+function recordar(c) {
+  const f = fotos[c.foto], v = [];
+  f.caras.forEach(i => { const k = caras[i], x = +(k.x + k.w / 2).toFixed(4), y = +(k.y + k.h / 2).toFixed(4);
+    if (k.fijo !== null && alumnos[k.fijo].folio) v.push([alumnos[k.fijo].folio, k.manual ? 2 : 1, x, y]);
+    k.no.forEach(a => { if (alumnos[a].folio) v.push([alumnos[a].folio, 0, x, y]); });
+    if (k.fuera) v.push([0, 0, x, y]); });
+  if (v.length) memoria[f.nombre] = v; else delete memoria[f.nombre];
+  if (!porGuardar) { porGuardar = true; queueMicrotask(() => { porGuardar = false; try { localStorage.setItem(LLAVE, JSON.stringify(memoria)); } catch (_) {} }); }
+}
+function aplicarMemoria(f) {
+  (memoria[f.nombre] || []).forEach(([folio, que, x, y]) => {
+    const c = f.caras.map(i => caras[i]).filter(k => k.emb).map(k => ({ k, d: Math.hypot(k.x + k.w / 2 - x, k.y + k.h / 2 - y) / Math.max(k.w, k.h) })).sort((p, q) => p.d - q.d)[0];
+    if (!c || c.d > .6) return;
+    if (!folio) { c.k.fuera = true; return; }
+    const a = alumnos.findIndex(z => z.folio === folio);
+    if (a < 0) return;
+    if (que) { if (c.k.fijo === null) { c.k.fijo = a; c.k.manual = que === 2; aprender(c.k, a); } } else c.k.no.add(a);
+  });
+}
+
+/* ---------- Comparar ---------- */
+const punto = (a, b) => { let s = 0; for (let i = 0; i < 128; i++) s += a[i] * b[i]; return s; };
+const REF_MINIMA = 48;      // una cara confirmada enseña solo si se ve de buen tamaño
+const RESTA = .04;          // las caras aprendidas exigen un poco más que la selfie
+const parecido = (c, a) => a.refs.reduce((m, r) => Math.max(m, punto(c.emb, r.emb) - (r.de ? RESTA : 0)), -1);
+function aprender(c, i) {
+  if (c.px < REF_MINIMA) return;
+  const r = { emb: c.emb, de: c }; alumnos[i].refs.push(r);
+  caras.forEach(k => { if (k.emb) k.sim[i] = Math.max(k.sim[i], punto(k.emb, r.emb) - RESTA); });
+}
+function desaprender(c, i) {
+  const a = alumnos[i], n = a.refs.length;
+  a.refs = a.refs.filter(r => r.de !== c);
+  if (a.refs.length !== n) caras.forEach(k => { if (k.emb) k.sim[i] = parecido(k, a); });
+}
+/** En cada foto, cada alumno aparece una sola vez y cada cara tiene un solo nombre: gana el mayor parecido. */
+function asignar() {
+  const u = +$("umbral").value;
+  alumnos.forEach(a => { a.prop = []; a.conf = []; });
+  fotos.forEach(f => {
+    const pares = [], ocupado = new Set();
+    f.caras.forEach(i => { const c = caras[i]; c.de = c.fijo; if (c.fijo !== null) ocupado.add(c.fijo); });
+    f.caras.forEach(i => { const c = caras[i]; if (!c.emb || c.fijo !== null || c.fuera) return; for (let a = 0; a < alumnos.length; a++) if (c.sim[a] >= u && !c.no.has(a) && !ocupado.has(a)) pares.push([c.sim[a], i, a]); });
+    pares.sort((p, q) => q[0] - p[0]);
+    pares.forEach(([s, i, a]) => {
+      const c = caras[i];
+      if (c.de !== null || ocupado.has(a)) return;
+      let otro = -1; for (let b = 0; b < alumnos.length; b++) if (b !== a && !c.no.has(b) && c.sim[b] > otro) otro = c.sim[b];
+      c.de = a; c.duda = s < u + .07 || s - otro < .06; ocupado.add(a);
+    });
+  });
+  caras.forEach((c, i) => { if (c.de !== null) (c.fijo !== null ? alumnos[c.de].conf : alumnos[c.de].prop).push(i); });
+  alumnos.forEach(a => { a.prop.sort((p, q) => (caras[p].duda - caras[q].duda) || caras[q].sim[caras[q].de] - caras[p].sim[caras[p].de]); a.conf.sort((p, q) => caras[p].foto - caras[q].foto); });
+}
+
+/* ---------- Paso 1: selfies ---------- */
+async function cargarSelfies(archivos) {
+  const e = $("e1"); $("p1").classList.remove("hecho"); alumnos = []; pintarPaso3();
+  e.textContent = "Leyendo…";
+  let lista;
+  try { lista = (await juntar(archivos)).fotos; } catch (er) { e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; return; }
+  if (!lista.length) { e.innerHTML = '<span class="falla">Ahí no hay fotos. Elige la carpeta de las selfies o su ZIP.</span>'; return; }
+  const porFolio = new Map(), nuevos = [];
+  lista.forEach(f => { const m = f.nombre.match(/^(\d+)\s*-\s*(.+?)(?:\s*\(\d+\))?\.\w+$/), a = { folio: m ? +m[1] : 0, nombre: (m ? m[2] : f.nombre.replace(/\.\w+$/, "")).normalize("NFC").trim(), f, refs: [], prop: [], conf: [] };
+    if (a.folio && porFolio.has(a.folio)) nuevos[porFolio.get(a.folio)] = a; else { if (a.folio) porFolio.set(a.folio, nuevos.length); nuevos.push(a); } });
+  let n = 0; const sinCara = [], varias = [];
+  try {
+    await enTandas(nuevos, async a => {
+      try {
+        const r = await pedir(await a.f.abrir(), "selfie"), [c, otra] = r.caras.filter(k => k.emb);
+        if (c) { a.refs = [{ emb: c.emb, de: null }]; a.url = URL.createObjectURL(c.img); if (otra && otra.w * otra.h > c.w * c.h * .5) varias.push(a.nombre); } else sinCara.push(a.nombre);
+      } catch (er) { if (er.message === "motor") throw er; sinCara.push(a.nombre); }
+      e.textContent = `Revisando selfies: ${++n} de ${nuevos.length}`;
+    });
+  } catch (_) { e.innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return; }
+  alumnos = nuevos.filter(a => a.refs.length).sort((a, b) => orden(a.nombre, b.nombre));
+  const sinNumero = alumnos.filter(a => !a.folio).length;
+  const nombresDe = l => l.length > 6 ? l.slice(0, 5).join(", ") + ` y ${l.length - 5} más` : l.join(", ");
+  e.innerHTML = `<b>${plural(alumnos.length, "selfie lista", "selfies listas")}</b>`
+    + (sinCara.length ? `<br><span class="aviso">No se ve la cara en: ${esc(nombresDe(sinCara))}.</span>` : "")
+    + (varias.length ? `<br><span class="aviso">Hay más de una persona en: ${esc(nombresDe(varias))}. Se usó la cara más grande.</span>` : "")
+    + (sinNumero ? `<br><span class="aviso">${plural(sinNumero, "selfie no tiene", "selfies no tienen")} número de registro en el nombre: sirven para probar, pero no se guardan.</span>` : "");
+  $("p1").classList.add("hecho");
+  $("nombres").innerHTML = alumnos.map(a => `<option value="${esc(a.nombre)}">`).join("");
+  if (caras.length) { caras.forEach(c => { c.fijo = null; c.no = new Set(); c.sim = c.emb && Float32Array.from(alumnos, a => parecido(c, a)); }); fotos.forEach(aplicarMemoria); asignar(); pintarTodo(); }
+  pintarPaso3();
+}
+
+/* ---------- Paso 2: fotos ---------- */
+let disponibles = [];
+async function cargarFotos(archivos) {
+  const e = $("e2"); $("p2").classList.remove("hecho"); e.textContent = "Leyendo…";
+  try {
+    const r = await juntar(archivos);
+    if (!r.fotos.length) { disponibles = []; e.innerHTML = '<span class="falla">Ahí no hay fotos JPG, PNG ni WEBP.</span>'; return pintarPaso3(); }
+    disponibles = r.fotos;
+    e.innerHTML = `<b>${plural(r.fotos.length, "foto", "fotos")}</b>` + (r.otros ? ` <span class="aviso">· ${plural(r.otros, "archivo que no es foto se dejó fuera", "archivos que no son fotos se dejaron fuera")}</span>` : "");
+    $("p2").classList.add("hecho");
+  } catch (er) { disponibles = []; e.innerHTML = '<span class="falla">' + esc(er.message) + "</span>"; }
+  pintarPaso3();
+}
+
+/* ---------- Paso 3: reconocer ---------- */
+function pintarPaso3() {
+  const faltan = disponibles.filter(f => !hechas.has(f.nombre)), listo = alumnos.length && disponibles.length && !corriendo;
+  $("probar").disabled = !listo || !faltan.length; $("probar").textContent = `Probar con ${Math.min(50, faltan.length || 50)} fotos`;
+  $("todas").disabled = !listo || !faltan.length;
+  $("todas").textContent = hechas.size && faltan.length ? `Seguir con las ${num(faltan.length)} que faltan` : disponibles.length ? `Usar las ${num(disponibles.length)}` : "Usar todas";
+  $("probar").hidden = $("todas").hidden = corriendo; $("parar").hidden = !corriendo;
+  if (!corriendo && !hechas.size) $("e3").textContent = !alumnos.length || !disponibles.length ? "Faltan " + [!alumnos.length && "las selfies", !disponibles.length && "las fotos"].filter(Boolean).join(" y ") + "." : "";
+}
+function repartidas(lista, n) { return lista.length <= n ? lista : Array.from({ length: n }, (_, i) => lista[Math.floor((i + .5) * lista.length / n)]); }
+const enMinutos = s => s < 60 ? Math.max(1, Math.round(s / 5) * 5) + " s" : Math.round(s / 60) + " min";
+async function reconocer(lista) {
+  corriendo = true; parar = false; porHacer = lista; $("avance").hidden = false; pintarPaso3();
+  const t0 = performance.now(); let n = 0, malas = 0, ultimo = 0;
+  $("e3").textContent = "Cargando el reconocimiento (la primera vez baja unos 35 MB)…";
+  try {
+    await enTandas(lista, async f => {
+      try { agregar(f, await pedir(await f.abrir(), "foto")); }
+      catch (er) { if (er.message === "motor") throw er; malas++; hechas.add(f.nombre); }
+      n++;
+      const seg = (performance.now() - t0) / 1000;
+      $("barra").style.width = n / lista.length * 100 + "%";
+      $("e3").textContent = `Foto ${num(n)} de ${num(lista.length)}` + (n >= 4 && n < lista.length ? ` · quedan ${enMinutos(seg / n * (lista.length - n))}` : "");
+      if (performance.now() - ultimo > 2500) { ultimo = performance.now(); asignar(); pintarTodo(true); }
+    }, () => !parar);
+  } catch (_) { corriendo = false; $("avance").hidden = true; $("e3").innerHTML = '<span class="falla">' + MOTOR_MAL + "</span> " + esc(errorMotor); return pintarPaso3(); }
+  corriendo = false; hilos = motores.filter(m => m.listo).length; tiempo += (performance.now() - t0) / 1000;
+  $("avance").hidden = true; $("barra").style.width = 0;
+  $("e3").innerHTML = (parar ? "Detenido en " : "Listo: ") + `<b>${plural(n, "foto", "fotos")}</b> en ${enMinutos((performance.now() - t0) / 1000)}.` + (malas ? ` <span class="aviso">${plural(malas, "no se pudo abrir", "no se pudieron abrir")}.</span>` : "");
+  $("p3").classList.toggle("hecho", hechas.size >= disponibles.length);
+  asignar(); pintarPaso3();
+  if (sel === null) sel = alumnos.findIndex(a => a.prop.length);
+  if (sel < 0) sel = "sin";
+  pintarTodo();
+  $("res").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function agregar(f, r) {
+  if (hechas.has(f.nombre)) return;
+  hechas.add(f.nombre);
+  const foto = { nombre: f.nombre, abrir: f.abrir, W: r.W, H: r.H, caras: [], chicas: 0 }, ix = fotos.push(foto) - 1;
+  r.caras.forEach(c => {
+    if (!c.emb) { foto.chicas++; return; }
+    const k = { foto: ix, x: c.x, y: c.y, w: c.w, h: c.h, px: c.px, emb: c.emb, url: URL.createObjectURL(c.img), fijo: null, de: null, no: new Set(), duda: 0, fuera: false, manual: false, marca: false };
+    k.sim = Float32Array.from(alumnos, a => parecido(k, a));
+    foto.caras.push(caras.push(k) - 1);
+  });
+  aplicarMemoria(foto);
+}
+
+/* ---------- Pantalla ---------- */
+const cuenta = () => {
+  const con = caras.filter(c => c.de !== null).length, conf = caras.filter(c => c.fijo !== null), si = conf.filter(c => !c.manual).length, man = conf.length - si, no = caras.reduce((s, c) => s + c.no.size, 0);
+  return { fotos: fotos.length, caras: caras.length, chicas: fotos.reduce((s, f) => s + f.chicas, 0), con, alumnos: alumnos.filter(a => a.prop.length || a.conf.length).length, si, no, man, acierto: si + no ? Math.round(si / (si + no) * 100) : null };
+};
+function pintarCifras() {
+  const k = cuenta();
+  $("cifras").innerHTML = `<b>${num(k.fotos)}</b> fotos · <b>${num(k.caras)}</b> caras · <b>${num(k.con)}</b> con nombre · aparecen <b>${k.alumnos}</b> de ${alumnos.length} alumnos`
+    + (k.si + k.no + k.man ? `<span class="rev">Revisaste ${num(k.si + k.no)}: <b>${plural(k.si, "correcta", "correctas")}</b> y ${plural(k.no, "equivocada", "equivocadas")}${k.acierto === null ? "" : ` (${k.acierto}% de acierto)`}${k.man ? `. ${plural(k.man, "la pusiste", "las pusiste")} tú.` : "."}</span>` : k.chicas ? `<span class="rev">Otras ${num(k.chicas)} caras son muy chicas para compararlas.</span>` : "");
+}
+const sinNombre = () => caras.map((_, i) => i).filter(i => caras[i].de === null && !caras[i].fuera).sort((a, b) => caras[b].px - caras[a].px);
+function pintarLista() {
+  const q = $("buscar").value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(), va = a => !q || a.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q);
+  const fila = (id, img, nombre, extra) => `<li><button type="button" data-sel="${id}" aria-current="${String(sel) === String(id)}">${img}<span>${esc(nombre)}</span>${extra}</button></li>`;
+  const ind = alumnos.map((a, i) => i).filter(i => va(alumnos[i])), con = ind.filter(i => alumnos[i].prop.length || alumnos[i].conf.length), sin = ind.filter(i => !con.includes(i));
+  const item = i => { const a = alumnos[i], n = a.prop.length + a.conf.length; return fila(i, `<img class="ava" src="${a.url}" alt="">`, a.nombre, !n ? "" : a.prop.length && a.conf.length ? `<span class="n nuevas" title="Nuevas por revisar">+${a.prop.length}</span>` : a.prop.length ? `<span class="n">${n}</span>` : `<span class="n listo">✓ ${n}</span>`); };
+  const s = sinNombre().length;
+  $("lista").innerHTML = (q ? "" : fila("sin", '<span class="ava">?</span>', "Caras sin nombre", `<span class="n">${num(s)}</span>`))
+    + (con.length ? `<li class="tit">Con fotos (${con.length})</li>` + con.map(item).join("") : "") + (sin.length ? `<li class="tit">Sin fotos por ahora (${sin.length})</li>` + sin.map(item).join("") : "")
+    + (!con.length && !sin.length ? '<li class="tit">Nadie con ese nombre.</li>' : "");
+}
+const ficha = (i, clase, eti) => `<div class="cara ${clase}"><button type="button" class="t" data-cara="${i}" aria-pressed="${clase === "no"}"><img src="${caras[i].url}" alt="" loading="lazy"></button>${eti ? `<span class="eti">${eti}</span>` : ""}<button type="button" class="ver" data-ver="${i}">Ver foto</button></div>`;
+let topeSin = 120;
+function pintarPanel() {
+  const p = $("panel");
+  if (sel === "sin") {
+    const l = sinNombre();
+    p.innerHTML = `<div class="cab-panel"><div class="quien"><h2>Caras sin nombre</h2><p>Si reconoces a alguien de la lista, toca su cara y escribe quién es. La página aprende de cada una y busca más.</p></div></div>`
+      + (l.length ? `<div class="cuerpo"><div class="grilla">${l.slice(0, topeSin).map(i => ficha(i, "", "")).join("")}</div>${l.length > topeSin ? '<p style="text-align:center;margin-top:1.2rem"><button class="chico" type="button" id="mas">Ver más caras</button></p>' : ""}</div>` : '<p class="vacio">No quedan caras sin nombre.</p>');
+    return;
+  }
+  const a = alumnos[sel];
+  if (!a) { p.innerHTML = '<p class="vacio">Elige un alumno de la lista.</p>'; return; }
+  const n = a.prop.length, nom = esc(primero(a.nombre));
+  const guia = n ? (a.conf.length ? `Con lo que confirmaste aparecieron ${plural(n, "foto más", "fotos más")}. ` : `${plural(n, "foto propuesta", "fotos propuestas")}. `) + `Toca las que <b>no</b> son ${nom}.` : a.conf.length ? "Revisado. Si alguna está mal, tócala." : `No apareció en estas fotos. Si ves a ${nom} en «Caras sin nombre», ponle su nombre.`;
+  p.innerHTML = `<div class="cab-panel"><img src="${a.url}" alt="Selfie de ${esc(a.nombre)}"><div class="quien"><h2>${esc(a.nombre)}</h2><p>${guia}</p></div>${n ? '<button class="chico oro" type="button" id="listo">Listo, siguiente</button>' : ""}</div>
+    <div class="cuerpo">${n ? `<div class="grilla">${a.prop.map(i => ficha(i, caras[i].marca ? "no" : "", caras[i].marca ? "No es" : caras[i].duda ? "Dudosa" : "")).join("")}</div>` : ""}
+    ${a.conf.length ? `<h3>Confirmadas (${a.conf.length})</h3><div class="grilla chica">${a.conf.map(i => ficha(i, "si", "")).join("")}</div>` : ""}${!n && !a.conf.length ? '<p class="vacio">Sin fotos por ahora.</p>' : ""}</div>`;
+}
+function pintarTodo(enCurso) { $("res").hidden = !fotos.length; pintarCifras(); pintarLista(); if (!enCurso || sel === null) pintarPanel(); }
+function elegir(id) { sel = id === "sin" ? "sin" : +id; topeSin = 120; pintarLista(); pintarPanel(); const t = $("panel").getBoundingClientRect().top; if (t < 0 || t > innerHeight * .6) $("panel").scrollIntoView({ block: "start" }); }
+
+function confirmar(i, a, manual) { const c = caras[i]; c.fijo = a; c.manual = !!manual; c.marca = false; c.no.delete(a); c.fuera = false; aprender(c, a); recordar(c); }
+function rechazar(i, a) { const c = caras[i]; if (c.fijo === a) { c.fijo = null; c.manual = false; desaprender(c, a); } c.marca = false; c.no.add(a); recordar(c); }
+function listo() {
+  const a = sel, x = alumnos[a];
+  x.prop.slice().forEach(i => caras[i].marca ? rechazar(i, a) : confirmar(i, a));
+  asignar();
+  if (alumnos[a].prop.length) avisar(`Aparecieron ${plural(alumnos[a].prop.length, "foto más", "fotos más")} de ${primero(x.nombre)}`);
+  else { const l = alumnos.length; let s = -1; for (let k = 1; k <= l; k++) if (alumnos[(a + k) % l].prop.length) { s = (a + k) % l; break; } if (s < 0) avisar("Revisaste a todos los alumnos con fotos"); else sel = s; }
+  pintarTodo(); $("panel").scrollIntoView({ block: "start" });
+}
+
+/* ---------- Foto completa ---------- */
+let visor = null;
+async function verFoto(i) {
+  cerrarVisor();
+  const c = caras[i], f = fotos[c.foto], v = document.createElement("div");
+  v.className = "visor"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Foto completa");
+  const quien = k => k.de !== null ? alumnos[k.de].nombre : "";
+  v.innerHTML = `<div class="arriba"><p><b>${esc(f.nombre)}</b>${c.de !== null ? " · " + esc(quien(c)) + (c.fijo === null ? " (propuesta)" : "") : ""}</p><button class="chico" type="button" data-cerrar>Cerrar</button></div>
+    <div class="marco"><div style="aspect-ratio:${f.W}/${f.H};width:min(100%,calc((100dvh - 11rem)*${(f.W / f.H).toFixed(4)}))"><img alt="">${f.caras.map(j => { const k = caras[j]; return `<div class="caja ${j === i ? "esta" : ""}" style="left:${k.x * 100}%;top:${k.y * 100}%;width:${k.w * 100}%;height:${k.h * 100}%">${j === i || k.de !== null ? `<span>${esc(quien(k) ? primero(quien(k)) : "¿Quién es?")}</span>` : ""}</div>`; }).join("")}</div></div>
+    <div class="abajo"></div>`;
+  const b = v.querySelector(".abajo");
+  if (c.de === null) {
+    b.innerHTML = '<input type="text" list="nombres" id="vNombre" placeholder="Nombre del alumno" aria-label="Nombre del alumno" autocomplete="off"><button class="chico oro" type="button" id="vPoner">Es esta persona</button><button class="chico" type="button" id="vFuera">No está en la lista</button>';
+    const poner = () => {
+      const t = b.querySelector("#vNombre").value.trim(), a = alumnos.findIndex(z => orden(z.nombre, t) === 0);
+      if (a < 0) return avisar(t ? "Elige un nombre de la lista" : "Escribe el nombre");
+      if (f.caras.some(j => caras[j].fijo === a)) return avisar(primero(alumnos[a].nombre) + " ya está confirmado en esta foto");
+      const antes = alumnos[a].prop.length; confirmar(i, a, true); asignar(); cerrarVisor(); pintarTodo();
+      const mas = alumnos[a].prop.length - antes;
+      avisar(`Listo: es ${primero(alumnos[a].nombre)}` + (mas > 0 ? `. Aparecieron ${plural(mas, "foto más", "fotos más")}` : ""));
+    };
+    b.querySelector("#vPoner").onclick = poner;
+    b.querySelector("#vNombre").onkeydown = e => { if (e.key === "Enter") poner(); };
+    b.querySelector("#vFuera").onclick = () => { c.fuera = true; recordar(c); cerrarVisor(); pintarTodo(); };
+  } else {
+    const a = c.de, malo = c.marca;
+    b.innerHTML = `<button class="chico" type="button" id="vNo">${malo ? "Sí es " + esc(primero(alumnos[a].nombre)) : "No es " + esc(primero(alumnos[a].nombre))}</button>`;
+    b.querySelector("#vNo").onclick = () => { if (c.fijo !== null) { rechazar(i, a); asignar(); } else c.marca = !malo; cerrarVisor(); pintarTodo(); };
+  }
+  document.body.append(v); visor = { v, antes: document.activeElement };
+  v.querySelector("[data-cerrar]").onclick = cerrarVisor; v.querySelector("[data-cerrar]").focus();
+  v.onclick = e => { if (e.target === v || e.target.classList.contains("marco")) cerrarVisor(); };
+  try { const u = URL.createObjectURL(await f.abrir()), im = v.querySelector(".marco img"); im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; } catch (_) { avisar("No se pudo abrir la foto"); }
+}
+function cerrarVisor() { if (!visor) return; visor.v.remove(); const a = visor.antes; visor = null; if (a && a.isConnected) a.focus(); }
+
+/* ---------- Guardar ---------- */
+function resumen() {
+  const k = cuenta(), pct = n => n + "%";
+  return `Reconocimiento de caras: ${num(k.fotos)} fotos, ${num(k.caras)} caras (y ${num(k.chicas)} muy chicas), ${num(k.con)} con nombre, aparecen ${k.alumnos} de ${alumnos.length} alumnos. Exigencia ${(+$("umbral").value).toLocaleString("es-CL")}.`
+    + (k.si + k.no ? ` Revisé ${num(k.si + k.no)}: ${plural(k.si, "correcta", "correctas")} y ${plural(k.no, "equivocada", "equivocadas")} (${pct(k.acierto)}).` : " Todavía no reviso.") + (k.man ? ` ${plural(k.man, "la puse", "las puse")} a mano.` : "") + ` Tiempo: ${enMinutos(tiempo)} con ${hilos} en paralelo.`;
+}
+$("copiar").onclick = async () => { try { await navigator.clipboard.writeText(resumen()); avisar("Resumen copiado: pégalo en el chat"); } catch (_) { prompt("Copia el resumen:", resumen()); } };
+$("guardar").onclick = () => {
+  const asignaciones = caras.filter(c => c.de !== null && alumnos[c.de].folio).map(c => ({ foto: fotos[c.foto].nombre, folio: alumnos[c.de].folio, estado: c.fijo === null ? "propuesta" : c.manual ? "a mano" : "confirmada", parecido: +c.sim[c.de].toFixed(3) }));
+  const rechazadas = caras.flatMap(c => [...c.no].filter(a => alumnos[a].folio).map(a => ({ foto: fotos[c.foto].nombre, folio: alumnos[a].folio })));
+  const d = { tipo: "reconocimiento-g30", version: 1, fecha: new Date().toISOString(), exigencia: +$("umbral").value, resumen: cuenta(), fotos: fotos.map(f => f.nombre), asignaciones, rechazadas };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })); a.download = "reconocimiento-g30.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  avisar("Guardado: reconocimiento-g30.json (sin nombres ni caras)");
+};
+$("olvidar").onclick = () => { if (!confirm("¿Borrar de este navegador las decisiones guardadas? Lo que ves ahora en pantalla no cambia.")) return; memoria = {}; localStorage.removeItem(LLAVE); avisar("Borrado"); };
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll("[data-abre]").forEach(b => b.onclick = () => $(b.dataset.abre).click());
+[["z1", cargarSelfies], ["c1", cargarSelfies], ["z2", cargarFotos], ["c2", cargarFotos]].forEach(([id, f]) => $(id).onchange = e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) f(l); });
+$("probar").onclick = () => reconocer(repartidas(disponibles.filter(f => !hechas.has(f.nombre)), 50));
+$("todas").onclick = () => reconocer(disponibles.filter(f => !hechas.has(f.nombre)));
+$("parar").onclick = () => { parar = true; $("parar").textContent = "Deteniendo…"; setTimeout(() => $("parar").textContent = "Detener", 1500); };
+$("buscar").oninput = pintarLista;
+let fUmbral; $("umbral").oninput = () => { clearTimeout(fUmbral); fUmbral = setTimeout(() => { asignar(); pintarTodo(); }, 80); };
+$("lista").onclick = e => { const b = e.target.closest("[data-sel]"); if (b) elegir(b.dataset.sel); };
+$("panel").onclick = e => {
+  const ver = e.target.closest("[data-ver]"), t = e.target.closest("[data-cara]");
+  if (ver) return verFoto(+ver.dataset.ver);
+  if (e.target.closest("#listo")) return listo();
+  if (e.target.closest("#mas")) { topeSin += 240; return pintarPanel(); }
+  if (!t) return;
+  const i = +t.dataset.cara, c = caras[i];
+  if (sel === "sin") return verFoto(i);
+  if (c.fijo !== null) { rechazar(i, sel); asignar(); pintarTodo(); return avisar("Quitada: ya no se la propondremos"); }
+  c.marca = !c.marca;   // se cambia solo esta cara: volver a dibujar todas haría parpadear la grilla
+  const d = t.parentElement, e2 = d.querySelector(".eti"), texto = c.marca ? "No es" : c.duda ? "Dudosa" : "";
+  d.classList.toggle("no", c.marca); t.setAttribute("aria-pressed", c.marca);
+  if (e2) e2.textContent = texto, e2.hidden = !texto; else if (texto) t.insertAdjacentHTML("afterend", `<span class="eti">${texto}</span>`);
+};
+addEventListener("keydown", e => { if (e.key === "Escape") cerrarVisor(); });
+addEventListener("beforeunload", e => { if (corriendo) e.preventDefault(); });
+pintarPaso3();
+</script>
+</body>
+</html>
