@@ -250,7 +250,7 @@
     </div>
 
     <div id="v-mias" hidden>
-      <div id="fiesta" hidden><h2 class="tit-galeria">Tus fotos de la fiesta</h2><p class="nota" id="fiestaNota"></p><div id="gFiesta"></div><h2 class="tit-galeria">Las que subiste</h2></div>
+      <div id="fiesta" hidden><h2 class="tit-galeria">Tus fotos de la fiesta</h2><p class="nota" id="fiestaNota"></p><button class="hx-entrada" id="fiestaHistoria" type="button" style="margin:.2rem 0 1rem" hidden></button><div id="gFiesta"></div><h2 class="tit-galeria">Las que subiste</h2></div>
       <div id="gMias"></div>
     </div>
     <div id="v-etiquetado" hidden><div id="gEtiquetado"></div></div>
@@ -294,6 +294,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="galeria.js"></script>
+<script src="historia.js"></script>
 <script src="atras.js"></script>
 <script src="lector.js?v=3"></script>
 <script>
@@ -664,7 +665,13 @@ function pintarFiesta() {
   $("fiesta").hidden = !r || !(l.length || n);
   if ($("fiesta").hidden) return;
   $("fiestaNota").textContent = n ? (n === 1 ? "Hay 1 foto tuya" : `Hay ${n} fotos tuyas`) + " esperando que tu apoderado la" + (n === 1 ? "" : "s") + " apruebe en su portal." : "";
-  $("fiestaNota").hidden = !n;
+  $("fiestaNota").hidden = !n; $("fiestaHistoria").hidden = l.length < 3;
+  if (l.length >= 3) {
+    const b = $("fiestaHistoria"), portada = l.find(f => f.h > f.w && HistoriaG30.capituloDe(f) === 0) || l[0], fotos = HistoriaG30.elegir(l), minis = async ids => (await pedirFiesta({ hacer: "minis", ids })).minis;
+    const pintar = src => { b.innerHTML = HistoriaG30.entrada("Tu noche", `${fotos.length} momentos, de la llegada a la hora loca`, "▶ Ver la historia", src); };
+    pintar(""); minis([portada.id]).then(m => { if (m && m[portada.id]) pintar(m[portada.id]); }).catch(() => {});
+    b.onclick = () => HistoriaG30.abrir({ titulo: "Tu noche", bajada: "Prom Party G’30 · 16 de diciembre de 2026", fotos, portada, minis, ver: async f => (await pedirFiesta({ hacer: "ver", id: f.id })).foto, cierre: { titulo: "Y esta fue tu noche.", texto: "Nunca dejes de soñar ni de brillar. ¡El futuro te pertenece!" } });
+  }
   if (!l.length) { $("gFiesta").textContent = ""; return; }
   GaleriaG30.rejilla($("gFiesta"), l, { traer: async ids => (await pedirFiesta({ hacer: "minis", ids })).minis, abrir: f => verFiesta(l, f) });
 }

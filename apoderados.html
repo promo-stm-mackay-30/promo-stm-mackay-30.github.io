@@ -328,8 +328,15 @@
       <div class="tarjeta" id="fiesta" hidden>
         <h2>Fotos de la fiesta</h2>
         <p class="nota" id="fiestaNota"></p>
+        <button class="hx-entrada" id="fiestaHistoria" type="button" hidden></button>
         <button class="btn" id="fiestaTodas" type="button" style="margin-top:1rem" hidden></button>
         <div id="gFiesta" style="margin-top:1rem"></div>
+      </div>
+      <div class="tarjeta" id="noche" hidden>
+        <h2>El álbum de la noche</h2>
+        <p class="nota" id="nocheNota"></p>
+        <button class="hx-entrada" id="nocheHistoria" type="button"></button>
+        <div id="gNoche" style="margin-top:1rem"></div>
       </div>
       <div id="panelCaja"><div class="girando"></div></div>
       <div class="tarjeta" id="panelFotos" hidden>
@@ -377,6 +384,7 @@
 
 <script src="config.js"></script>
 <script src="galeria.js"></script>
+<script src="historia.js"></script>
 <script src="atras.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -410,7 +418,7 @@ function pantalla(p) {
   window.scrollTo(0, 0);
 }
 function cerrarSesion(texto) {
-  Object.keys(paneles).forEach(k => delete paneles[k]); Object.keys(fiestas).forEach(k => delete fiestas[k]); GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
+  Object.keys(paneles).forEach(k => delete paneles[k]); Object.keys(fiestas).forEach(k => delete fiestas[k]); noche = null; GaleriaG30.vaciar(); document.querySelectorAll(".gx-visor").forEach(v => v.remove());
   sesion = ""; datos = null; nuevaFoto = ""; musicaDe = {}; playlistId = ""; musicaCargada = false;
   Object.keys(fotos).forEach(k => delete fotos[k]);
   guardado.poner("localStorage", SESION, null);
@@ -616,7 +624,7 @@ function ir(v) {
   $("musListaPlayer").textContent = ""; $("recListaPlayer").textContent = "";   // al salir de la vista se detiene la música
   if (v === "musica") cargarMusica();
   if (v === "recuerdos") pintarRecuerdos();
-  if (v === "panel") { cargarPanel(); cargarFiesta(); }
+  if (v === "panel") { cargarPanel(); cargarFiesta(); cargarNoche(); }
   document.querySelectorAll(".barra button").forEach(b => b.dataset.ir === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
 }
@@ -1129,6 +1137,7 @@ async function hacerPanel(hacer, boton) {
   } catch (_) { avisar(SIN_RED, true); boton.disabled = false; boton.textContent = texto; }
 }
 /* ---------- Fotos de la fiesta (del fotógrafo): el apoderado ve las de su hijo/a y aprueba cuáles ve también el alumno ---------- */
+let noche = null;     // el álbum de la noche (destacadas): { fotos: [{ id, ms, w, h }] }, igual para todos los hijos
 const fiestas = {};   // folio → { abierto, fotos: [{ id, ms, e }] }   e: p por aprobar, a aprobada, o oculta
 const pedirFiesta = (folio, body) => api(Object.assign({ accion: "fotosFiesta", apoderado: true, sesion, folio }, body));
 async function cargarFiesta() {
@@ -1144,6 +1153,7 @@ async function cargarFiesta() {
 function pintarFiesta() {
   const a = actual(), r = fiestas[a.folio], l = r ? r.fotos : [], nombre = primerNombre(a.alumno), p = l.filter(f => f.e === "p").length, si = l.filter(f => f.e === "a").length;
   $("tFiesta").hidden = $("fiesta").hidden = $("recFotos").hidden = !r; $("recEspera").hidden = !!r;
+  $("fiestaHistoria").hidden = l.length < 3;
   if (!r) return;
   $("rFiesta").textContent = p ? p + " por aprobar" : l.length ? l.length + (l.length === 1 ? " foto" : " fotos") : "Sin fotos"; $("rFiesta").className = "der " + (p ? "falta" : "ok");
   $("fiestaNota").textContent = !l.length ? (a.foto ? `Todavía no encontramos a ${nombre} en las fotos del fotógrafo.` : `Para encontrar a ${nombre} en las fotos necesitamos una foto de su cara. Súbela en «Su foto».`)
@@ -1152,7 +1162,47 @@ function pintarFiesta() {
   if (vista !== "panel") return;
   const lista = GaleriaG30.deLaFiesta(l), folio = a.folio;
   if (!l.length) { $("gFiesta").textContent = ""; return; }
+  if (l.length >= 3) prepararHistoria(folio, lista, nombre);
   GaleriaG30.rejilla($("gFiesta"), lista, { traer: async ids => (await pedirFiesta(folio, { hacer: "minis", ids })).minis, etiqueta: f => f.e === "p" ? "Por aprobar" : f.e === "o" ? "Oculta" : "✓", abrir: f => verFiesta(folio, lista, f) });
+}
+/** La noche de su hijo o hija como una historia: se ve primero y se aprueba después. */
+function prepararHistoria(folio, lista, nombre) {
+  const b = $("fiestaHistoria"), portada = lista.find(f => f.h > f.w && HistoriaG30.capituloDe(f) === 0) || lista[0], elegidas = HistoriaG30.elegir(lista), titulo = "La noche de " + nombre;
+  const minis = async ids => (await pedirFiesta(folio, { hacer: "minis", ids })).minis, pintar = src => { b.innerHTML = HistoriaG30.entrada(titulo, `${elegidas.length} momentos, de la llegada a la hora loca`, "▶ Ver la historia", src); };
+  b.dataset.folio = folio; pintar("");
+  minis([portada.id]).then(m => { if (m && m[portada.id] && b.dataset.folio == folio) pintar(m[portada.id]); }).catch(() => {});
+  b.onclick = () => {
+    const faltan = () => fiestas[folio] ? fiestas[folio].fotos.filter(f => f.e === "p").map(f => f.id) : [], n = faltan().length;
+    const final = n ? [{ texto: n === 1 ? "Aprobar la foto" : `Aprobar sus ${n} fotos`, clase: "oro", hacer: async (cerrar, x) => { x.disabled = true; x.textContent = "Aprobando…"; const ok = await responderFiesta(folio, faltan(), "a", `Listo: ${nombre} ya puede ver sus fotos`); if (ok) return cerrar(); x.disabled = false; x.textContent = "Intentar de nuevo"; } }] : [];
+    HistoriaG30.abrir({ titulo, bajada: "Prom Party G’30 · 16 de diciembre de 2026", fotos: elegidas, portada, minis, ver: async f => (await pedirFiesta(folio, { hacer: "ver", id: f.id })).foto, final });
+  };
+}
+/** El álbum de la noche: las destacadas que eligió el Admin. Cualquier familia puede pedir que se saque una. */
+async function cargarNoche() {
+  const folio = actual().folio;
+  if (!noche) { try { const r = await pedirFiesta(folio, { hacer: "noche" }); if (r.ok) noche = r.abierto ? r : { fotos: [] }; } catch (_) { return; } }
+  if (datos) pintarNoche(folio);
+}
+function pintarNoche(folio) {
+  const l = noche ? GaleriaG30.deLaFiesta(noche.fotos).map(f => Object.assign(f, { autor: "La noche de la G’30" })) : [], b = $("nocheHistoria");
+  $("noche").hidden = l.length < 3 || vista !== "panel";
+  if ($("noche").hidden) return;
+  const minis = async ids => (await pedirFiesta(folio, { hacer: "nocheMinis", ids })).minis, ver = async f => (await pedirFiesta(folio, { hacer: "nocheVer", id: f.id })).foto, portada = l.find(f => f.h > f.w && HistoriaG30.capituloDe(f) > 0) || l[0];
+  $("nocheNota").textContent = `Las ${l.length} fotos que cuentan la fiesta completa. Es solo para las familias: no las publiques en redes. Si no quieres que una esté aquí, tócala y pide que se saque.`;
+  const pintar = src => { b.innerHTML = HistoriaG30.entrada("La noche de la G’30", "De la llegada a la hora loca, con todos", "▶ Ver la historia", src); };
+  pintar(""); minis([portada.id]).then(m => { if (m && m[portada.id]) pintar(m[portada.id]); }).catch(() => {});
+  const detalle = (f, seguir) => {
+    const sigue = l[l.indexOf(f) + 1], acciones = [{ texto: "💾 Guardar", clase: "oro", espera: true, hacer: (_, img) => GaleriaG30.guardar(img, GaleriaG30.nombreArchivo(f.ms)) }];
+    if (sigue && !seguir) acciones.push({ texto: "Siguiente →", hacer: cerrar => { cerrar(); detalle(sigue); } });
+    acciones.push({ texto: "Pedir que se saque", clase: "mal", hacer: async (cerrar, _, x) => {
+      if (!x.dataset.seguro) { x.dataset.seguro = 1; x.textContent = "Toca otra vez para sacarla"; return; }
+      x.disabled = true;
+      try { const r = await pedirFiesta(folio, { hacer: "nocheQuitar", id: f.id }); if (!r.ok) throw 0; noche.fotos = noche.fotos.filter(y => y.id !== f.id); cerrar(); pintarNoche(folio); avisar("Listo: ya no aparece para nadie"); } catch (_) { x.disabled = false; avisar("No se pudo. Inténtalo de nuevo.", true); }
+    } });
+    GaleriaG30.visor(f, { cargar: () => ver(f), acciones });
+  };
+  b.onclick = () => HistoriaG30.abrir({ titulo: "La noche de la G’30", bajada: "Prom Party G’30 · 16 de diciembre de 2026", fotos: HistoriaG30.elegir(l, 60), portada, minis, ver, cierre: { titulo: "Generación 2030" } });
+  GaleriaG30.rejilla($("gNoche"), l, { traer: minis, abrir: f => detalle(f) });
 }
 function verFiesta(folio, lista, f) {
   const nombre = primerNombre(actual().alumno), sigue = lista[lista.indexOf(f) + 1], acciones = [];

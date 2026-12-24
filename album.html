@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Álbum de la noche · Acceso Admin</title>
+<meta name="theme-color" content="#070a1c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  html { font-size: 16px; }
+  [hidden] { display: none !important; }
+  body { padding: 1rem clamp(1rem, 2.5vw, 2.4rem) 6rem; }
+  button, input, textarea { font: inherit; }
+  .mesa { width: min(100%, 78rem); margin: 0 auto; }
+  h1 { font-size: 1.8rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+  .sub { margin: 0 0 1.4rem; max-width: 44rem; color: var(--suave); line-height: 1.5; }
+  .volver { display: inline-block; color: var(--suave); font-size: .9rem; margin-bottom: .8rem; }
+  .chico { cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--texto); padding: .7rem 1.05rem; border-radius: .8rem; border: 1px solid var(--borde); background: rgba(255,255,255,.08); }
+  .chico:hover:not(:disabled) { border-color: var(--cian); }
+  .chico:disabled { opacity: .45; cursor: default; }
+  .chico.oro { background: var(--oro-2); border-color: var(--oro-2); color: #1a1204; }
+  .chico.mal { background: #b3263a; border-color: #b3263a; }
+  :is(button, input, textarea, a):focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+  #entrar { max-width: 24rem; margin: 3rem auto; display: grid; gap: .8rem; }
+  #entrar input { width: 100%; padding: .85rem 1rem; border-radius: .8rem; border: 1px solid var(--borde); background: rgba(255,255,255,.07); color: #fff; }
+  .falla { color: #ffb3bc; } .bien { color: var(--ok); }
+  .grande { position: relative; display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 3vw, 2.4rem); align-items: center; padding: 1.4rem clamp(1rem, 3vw, 2rem); border-radius: 1.4rem; border: 1px solid rgba(255,211,107,.4); background: radial-gradient(90% 160% at 8% 40%, rgba(255,198,96,.25), rgba(138,77,255,.14) 55%, rgba(7,10,28,.2)); }
+  .grande .hx-puerta { width: clamp(5.5rem, 12vw, 9rem); margin: 0; }
+  .grande h2 { margin: 0 0 .35rem; font-size: 1.45rem; }
+  .grande p { margin: 0 0 1rem; color: #d9e0f2; line-height: 1.5; max-width: 40rem; }
+  .fila { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .fila label { font-size: .9rem; color: var(--suave); }
+  .fila select { font: inherit; font-size: .9rem; color: #fff; background: #12162e; border: 1px solid var(--borde); border-radius: .7rem; padding: .6rem .7rem; }
+  .bloque { margin-top: 2.2rem; }
+  .bloque > h2 { font-size: 1.25rem; margin: 0 0 .3rem; }
+  .bloque > p { margin: 0 0 1rem; color: var(--suave); max-width: 46rem; line-height: 1.5; }
+  .familias { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding: 1rem 1.2rem; border: 1px solid var(--borde); border-radius: 1rem; background: var(--vidrio); }
+  .familias p { margin: 0; flex: 1 1 22rem; line-height: 1.5; color: #d9e0f2; font-size: .95rem; }
+  .familias b { color: #fff; }
+  textarea { width: 100%; min-height: 4.6rem; padding: .85rem 1rem; border-radius: .8rem; border: 1px solid var(--borde); background: rgba(255,255,255,.06); color: #fff; line-height: 1.5; resize: vertical; }
+  .halladas { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; margin: 1rem 0; }
+  .hallada { position: relative; border-radius: .7rem; overflow: hidden; background: #12162e; }
+  .hallada .im { aspect-ratio: 1; background: rgba(255,255,255,.06) center/cover; }
+  .hallada .im img, .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hallada p { margin: 0; padding: .5rem .6rem .6rem; font-size: .84rem; } .hallada small { display: block; color: var(--suave); }
+  .filtros { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .8rem 0; background: linear-gradient(var(--fondo) 82%, transparent); }
+  .filtros .cuenta { margin-left: auto; font-weight: 700; }
+  .filtros button[aria-pressed="true"] { background: rgba(255,211,107,.18); border-color: var(--oro-2); color: var(--oro-2); }
+  .cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin: 1.4rem 0 .6rem; } .cap h3 { margin: 0; font-size: 1.05rem; } .cap span { color: var(--suave); font-size: .88rem; }
+  .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: .5rem; }
+  .foto { position: relative; aspect-ratio: 1; border-radius: .6rem; overflow: hidden; background: rgba(255,255,255,.06); }
+  .foto > button.ver { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: zoom-in; }
+  .foto .marca { position: absolute; right: .3rem; top: .3rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(7,10,28,.72); color: #fff; cursor: pointer; }
+  .foto .marca svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .foto.si { box-shadow: 0 0 0 3px var(--oro-2); } .foto.si .marca { background: var(--oro-2); color: #1a1204; } .foto.si .marca svg { fill: currentColor; }
+  .foto i { position: absolute; left: .35rem; bottom: .35rem; font-style: normal; font-size: .74rem; font-weight: 700; padding: .15rem .5rem; border-radius: 99px; background: rgba(7,10,28,.82); }
+  .foto.no .ver { cursor: zoom-in; } .foto.no img { opacity: .35; }
+  dialog { border: 1px solid var(--borde); border-radius: 1.2rem; background: #10142c; color: #fff; max-width: 27rem; padding: 1.4rem; line-height: 1.5; } dialog::backdrop { background: rgba(3,4,14,.75); } dialog h2 { margin: 0 0 .5rem; font-size: 1.2rem; } dialog p { margin: 0 0 1.2rem; color: #d9e0f2; }
+  .aviso-flota { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 90; background: #fff; color: #10142c; font-weight: 700; padding: .8rem 1.2rem; border-radius: .9rem; box-shadow: 0 .8rem 2.4rem rgba(0,0,0,.5); max-width: calc(100% - 2rem); }
+  @media (max-width: 36rem) { .grande { grid-template-columns: 1fr; } .grande .hx-puerta { width: 6.5rem; } .fotos { grid-template-columns: repeat(3, 1fr); } .filtros .cuenta { width: 100%; margin: 0; } }
+</style>
+</head>
+<body>
+<main class="mesa">
+  <a class="volver" href="reconocer.html">← Fotos de la fiesta</a>
+  <h1>Álbum de la noche</h1>
+  <p class="sub">Elige las mejores fotos, saca las que no van y preséntalas en un televisor o proyector. Las familias ven el álbum solo cuando tú lo abres.</p>
+
+  <form id="entrar" hidden><label for="pin"><b>PIN de Admin</b></label><input id="pin" type="password" autocomplete="current-password" inputmode="text"><button class="chico oro" id="bEntrar">Entrar</button><p id="eEntrar" role="alert"></p></form>
+  <p id="carga">Conectando con las fotos de la promo…</p>
+
+  <div id="todo" hidden>
+    <section class="grande">
+      <div class="hx-puerta"><span></span><img src="marco-g30.webp" alt=""></div>
+      <div><h2>Presentar en pantalla</h2><p id="pTexto"></p>
+        <div class="fila"><button class="chico oro" id="bPresentar" type="button">Presentar</button><label for="ritmo">Cada foto</label><select id="ritmo"><option value="5">5 segundos</option><option value="7" selected>7 segundos</option><option value="10">10 segundos</option></select></div></div>
+    </section>
+
+    <section class="bloque familias"><p id="fTexto"></p><button class="chico" id="bFamilias" type="button"></button></section>
+
+    <section class="bloque" id="eliminar"><h2>Eliminar fotos</h2>
+      <p>Escribe los números de las fotos, separados por espacios o en líneas. Antes de borrar vas a ver cuáles son. Quedan 30 días en la papelera del Drive.</p>
+      <label for="nums" class="sub" style="margin:0 0 .4rem;display:block">Números</label><textarea id="nums" spellcheck="false" placeholder="2238 2243 2258"></textarea>
+      <div class="fila" style="margin-top:.7rem"><button class="chico" id="bBuscar" type="button">Buscar estas fotos</button><span id="eBuscar" role="status"></span></div>
+      <div class="halladas" id="halladas"></div><button class="chico mal" id="bEliminar" type="button" hidden></button>
+    </section>
+
+    <section class="bloque"><h2>Elegir las destacadas</h2>
+      <p>La estrella pone la foto en el álbum. Lo ideal son entre 40 y 80: se ven en 5 a 9 minutos. Toca una foto para verla grande.</p>
+      <div class="filtros" role="group" aria-label="Mostrar"><button class="chico" type="button" data-f="d">Destacadas</button><button class="chico" type="button" data-f="t">Todas</button><button class="chico" type="button" id="bSugeridas">Usar la selección sugerida</button><span class="cuenta" id="cuenta"></span></div>
+      <div id="lista"></div>
+    </section>
+  </div>
+</main>
+<dialog id="dlg"><h2></h2><p></p><div class="fila"><button class="chico" type="button" value="no">Cancelar</button><button class="chico oro" type="button" value="si"></button></div></dialog>
+
+<script src="config.js"></script>
+<script src="galeria.js"></script>
+<script src="historia.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pausa = ms => new Promise(r => setTimeout(r, ms)), plural = (n, uno, varios) => n.toLocaleString("es-CL") + " " + (n === 1 ? uno : varios);
+const SUGERIDAS = [2302, 2307, 2646, 2664, 2794, 2830, 2884, 2896, 2911, 2918, 2920, 2921, 2936, 2943, 2945, 2970, 2982, 2994, 3006, 3030, 3032, 3034, 3092, 3104, 3110, 3112, 3129, 3145, 3151, 3157, 3180, 3188, 3207, 3218, 3222, 3224, 3247, 3313, 3343, 3408, 3424, 3476, 3539, 3668, 3670, 3733, 3773, 3779, 3797, 3851, 3901, 4011, 4116, 4237, 4322];
+let tA; function avisar(t) { document.querySelector(".aviso-flota")?.remove(); const d = document.createElement("div"); d.className = "aviso-flota"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); clearTimeout(tA); tA = setTimeout(() => d.remove(), 4200); }
+function preguntar(titulo, texto, boton, malo) {
+  const d = $("dlg"); d.querySelector("h2").textContent = titulo; d.querySelector("p").textContent = texto; const [no, si] = d.querySelectorAll("button"); si.textContent = boton; si.className = "chico " + (malo ? "mal" : "oro");
+  return new Promise(r => { let v = false; no.onclick = () => d.close(); si.onclick = () => { v = true; d.close(); }; d.onclose = () => r(v); d.showModal(); no.focus(); });
+}
+
+/* ---------- Servidor (el mismo PIN de Acceso Admin) ---------- */
+let pin = "", tk = "", datos = null, entrando = null;
+try { pin = sessionStorage.getItem("pin_g30") || ""; tk = sessionStorage.getItem("tk_fotos") || sessionStorage.getItem("tk_g30") || ""; } catch (_) {}
+const enviar = async c => (await fetch(window.API_URL, { method: "POST", body: JSON.stringify(Object.assign({ accion: "fotosFiesta", como: "admin", pin: tk ? "" : pin, tk }, c)) })).json();
+async function api(c, veces = 3) {
+  for (let i = 1; ; i++) {
+    let r = null; try { r = await enviar(c); } catch (_) {}
+    if (r && r.auth === false) { await pedirPin(r.msg); continue; }
+    if (r && r.msg !== "Error del servidor") return r;
+    if (i >= veces) return { ok: false, msg: "Sin conexión con el servidor. Inténtalo de nuevo." };
+    await pausa(1200 * i);
+  }
+}
+const FALTA = `Al servidor le falta la versión nueva de FotosFiesta.gs. Reemplázala en Apps Script y publica una versión nueva en la implementación que empieza con ${(/\/s\/(\w{10})/.exec(window.API_URL) || [])[1] || ""}.`;
+const viejo = r => r && !r.ok && /Acción desconocida|Tu sesión|sesión/i.test(r.msg || "") && r.auth !== false;
+function pedirPin(msg) {
+  if (entrando) return entrando;
+  $("carga").hidden = true; $("entrar").hidden = false; $("eEntrar").textContent = msg && msg !== "PIN incorrecto" ? msg : ""; $("pin").focus();
+  return entrando = new Promise(listo => { $("entrar").onsubmit = async e => {
+    e.preventDefault(); const clave = $("pin").value.trim(), b = $("bEntrar"); if (!clave) return;
+    b.disabled = true; b.textContent = "Entrando…"; pin = clave; tk = ""; let r = null; try { r = await enviar({ hacer: "album" }); } catch (_) {} b.disabled = false; b.textContent = "Entrar";
+    if (r && (r.ok || viejo(r))) { $("pin").value = ""; $("entrar").hidden = true; entrando = null; return listo(r); }
+    $("eEntrar").innerHTML = `<span class="falla">${esc(r ? r.msg : "Sin conexión con el servidor.")}</span>`;
+  }; });
+}
+async function conectar() {
+  const r = !tk && !pin ? await pedirPin() : await api({ hacer: "album" });
+  if (!r.ok) { $("carga").hidden = false; $("carga").innerHTML = `<span class="falla">${esc(viejo(r) ? FALTA : r.msg)}</span>`; return; }
+  $("carga").hidden = true; recibir(r);
+}
+function recibir(r) {
+  datos = r; tk = r.tk || tk; try { sessionStorage.setItem("tk_fotos", tk); } catch (_) {}
+  datos.lista = r.fotos.map(([id, n, ms, w, h, e, cuantos, veto]) => ({ id, n: n.replace(/\.\w+$/, ""), ms, w, h, si: e === "d", quitada: e === "q", cuantos, veto: !!veto })).sort((a, b) => a.ms - b.ms || (a.n < b.n ? -1 : 1));
+  $("todo").hidden = false; if (!filtro) filtro = datos.lista.some(f => f.si) ? "d" : "t"; pintar();
+}
+
+/* ---------- Miniaturas: se piden de a 12 y solo las que están a la vista ---------- */
+const minis = new Map(), cola = new Set(); let bajando = false;
+const verMini = new IntersectionObserver(l => { l.forEach(e => { if (e.isIntersecting) { verMini.unobserve(e.target); cola.add(e.target.dataset.id); } }); vaciar(); }, { rootMargin: "500px" });
+const pedirMinis = async ids => { const f = ids.filter(id => !minis.has(id)); for (let i = 0; i < f.length; i += 12) { const r = await api({ hacer: "minisAdmin", ids: f.slice(i, i + 12) }); Object.entries(r.minis || {}).forEach(([k, v]) => minis.set(k, v)); } return Object.fromEntries(ids.map(id => [id, minis.get(id)]).filter(x => x[1])); };
+async function vaciar() { if (bajando) return; bajando = true; while (cola.size) { const ids = [...cola].slice(0, 12); ids.forEach(id => cola.delete(id)); const r = await pedirMinis(ids); ids.forEach(id => document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(c => ponerMini(c, r[id]))); } bajando = false; }
+function ponerMini(c, src) { if (src && !c.querySelector("img")) { const i = new Image(); i.src = src; i.alt = ""; c.prepend(i); } }
+const conMini = (c, id) => { c.dataset.id = id; if (minis.has(id)) ponerMini(c, minis.get(id)); else verMini.observe(c); };
+const verGrande = async f => (await api({ hacer: "vistaAdmin", id: f.id })).foto;
+
+/* ---------- Pantalla ---------- */
+let filtro = "";
+const van = () => datos.lista.filter(f => f.si && !f.veto);
+const ESTRELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>';
+function pintar() {
+  const n = van().length, min = Math.max(1, Math.round((n * +$("ritmo").value + 25) / 60)), fuera = datos.lista.filter(f => f.si && f.veto).length;
+  $("pTexto").textContent = n ? `${plural(n, "foto destacada", "fotos destacadas")}, unos ${plural(min, "minuto", "minutos")}. Se muestra a pantalla completa, por capítulos de la noche, y vuelve a empezar sola.` : "Primero elige las destacadas más abajo, o usa la selección sugerida.";
+  $("bPresentar").disabled = !n;
+  $("fTexto").innerHTML = datos.abierto ? `<b>Los apoderados están viendo el álbum</b> en su portal. Cualquier familia puede pedir que se saque una foto y sale al instante para todos.` : `<b>Solo tú ves el álbum.</b> Si lo abres, los apoderados con sesión verán las destacadas en su portal, sin nombres. Cualquier familia podrá pedir que se saque una.`;
+  const b = $("bFamilias"); b.textContent = datos.abierto ? "Cerrar el álbum" : "Abrir a los apoderados"; b.className = "chico" + (datos.abierto ? "" : " oro"); b.disabled = !datos.abierto && !n;
+  document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === filtro));
+  $("cuenta").textContent = `${plural(n, "destacada", "destacadas")} de ${datos.lista.length.toLocaleString("es-CL")}` + (fuera ? ` · ${plural(fuera, "no se muestra", "no se muestran")}: una familia la ocultó` : "");
+  const l = datos.lista.filter(f => filtro === "t" || f.si), caja = $("lista"); caja.textContent = "";
+  if (!l.length) { caja.innerHTML = '<p class="sub">Todavía no hay destacadas. Usa la selección sugerida o elige en «Todas».</p>'; return; }
+  let k = null, g = null;
+  l.forEach(f => {
+    const c = HistoriaG30.capituloDe(f);
+    if (c !== k) { k = c; const t = document.createElement("div"); t.className = "cap"; const d = l.filter(x => HistoriaG30.capituloDe(x) === c); t.innerHTML = `<h3>${esc(HistoriaG30.nombreCapitulo(f))}</h3><span>${plural(d.length, "foto", "fotos")}, desde las ${esc(HistoriaG30.hora(d[0]))}</span>`; g = document.createElement("div"); g.className = "fotos"; caja.append(t, g); }
+    const x = document.createElement("div"); x.className = "foto"; x.innerHTML = `<button type="button" class="ver" aria-label="Ver la foto ${esc(f.n)}"></button><button type="button" class="marca">${ESTRELLA}</button><i></i>`;
+    const poner = () => { x.classList.toggle("si", f.si); x.classList.toggle("no", f.veto); const m = x.querySelector(".marca"); m.setAttribute("aria-pressed", f.si); m.setAttribute("aria-label", (f.si ? "Sacar del álbum la " : "Poner en el álbum la ") + f.n); x.querySelector("i").textContent = f.veto ? "Una familia la ocultó" : f.quitada && !f.si ? "Quitada" : f.n.slice(-4); };
+    poner(); x.querySelector(".marca").onclick = () => destacar(f, poner); x.querySelector(".ver").onclick = () => mirar(f, poner); conMini(x, f.id); g.append(x);
+  });
+}
+async function destacar(f, poner) {
+  const si = !f.si; f.si = si; poner(); const r = await api({ hacer: "destacar", ids: [f.id], si, igual: true });
+  if (!r.ok) { f.si = !si; poner(); return avisar(r.msg); }
+  f.quitada = !si; const y = scrollY; if (filtro === "t") { const l = $("lista"), h = l.children; pintarCabecera(); } else { pintar(); scrollTo(0, y); }
+}
+function pintarCabecera() { const l = $("lista"), hijos = [...l.childNodes]; pintar(); l.replaceChildren(...hijos); }
+function mirar(f, poner) {
+  GaleriaG30.visor({ id: f.id, ms: f.ms, autor: f.n, msg: f.veto ? "Una familia la ocultó: no aparece en el álbum ni en la presentación." : f.cuantos ? `Salen ${plural(f.cuantos, "alumno reconocido", "alumnos reconocidos")}.` : "" }, { cargar: () => verGrande(f), acciones: [
+    { texto: f.si ? "Sacar del álbum" : "Poner en el álbum", clase: "oro", hacer: c => { c(); destacar(f, poner); } }, { texto: "Eliminar esta foto", clase: "mal", hacer: async c => { c(); borrar([{ id: f.id, n: f.n }]); } }] });
+}
+document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
+$("ritmo").onchange = pintar;
+$("bSugeridas").onclick = async () => { const b = $("bSugeridas"); b.disabled = true; const r = await api({ hacer: "destacar", nums: SUGERIDAS, si: true }); b.disabled = false; if (!r.ok) return avisar(r.msg); filtro = "d"; recibir(r); avisar(r.cambiadas ? `Se agregaron ${plural(r.cambiadas, "foto", "fotos")}` : "Ya estaban todas"); };
+$("bPresentar").onclick = () => HistoriaG30.abrir({ titulo: "La noche de la G’30", bajada: "Prom Party G’30 · The Mackay School y St Margaret’s School · 16 de diciembre de 2026", pantalla: true, segundos: +$("ritmo").value, fotos: van(), minis: pedirMinis, ver: verGrande, cierre: { titulo: "Generación 2030" } });
+$("bFamilias").onclick = async () => {
+  const si = !datos.abierto, n = van().length;
+  if (si && !await preguntar("Abrir el álbum a los apoderados", `Todos los apoderados con sesión verán ${plural(n, "foto", "fotos")}, donde también salen hijos de otras familias. No se muestran nombres. Avísales en el grupo que pueden pedir que se saque una.`, "Abrir el álbum")) return;
+  const r = await api({ hacer: "albumMostrar", si }); if (!r.ok) return avisar(r.msg); datos.abierto = r.abierto; pintarCabecera(); avisar(si ? "Álbum abierto a los apoderados" : "Álbum cerrado");
+};
+
+/* ---------- Eliminar ---------- */
+let halladas = [];
+const numeros = t => [...new Set((t.match(/\d{4}/g) || []).map(Number))];
+$("bBuscar").onclick = async () => {
+  // «015A 2238» o «0I5A2238»: el número es lo que va después de 5A
+  const nums = numeros($("nums").value.replace(/[0O][1I]5A[\s_-]*/gi, " ")), b = $("bBuscar"); $("halladas").textContent = ""; $("bEliminar").hidden = true;
+  if (!nums.length) { $("eBuscar").textContent = "Escribe al menos un número de 4 cifras."; return; }
+  b.disabled = true; $("eBuscar").textContent = "Buscando en el Drive…"; const r = await api({ hacer: "buscar", nums }); b.disabled = false;
+  if (!r.ok) { $("eBuscar").innerHTML = `<span class="falla">${esc(r.msg)}</span>`; return; }
+  halladas = r.fotos.map(([id, n, c, d]) => ({ id, n: n.replace(/\.\w+$/, ""), c, d }));
+  $("eBuscar").textContent = (halladas.length ? `Encontré ${plural(halladas.length, "foto", "fotos")}.` : "No encontré ninguna.") + (r.faltan.length ? ` No están en el Drive: ${r.faltan.join(", ")}.` : "");
+  halladas.forEach(f => { const d = document.createElement("div"); d.className = "hallada"; d.innerHTML = `<div class="im"></div><p><b>${esc(f.n)}</b><small>${f.c ? `En las fotos de ${plural(f.c, "alumno", "alumnos")}` : "Sin alumnos asignados"}</small></p>`; conMini(d.querySelector(".im"), f.id); $("halladas").append(d); });
+  $("bEliminar").hidden = !halladas.length; $("bEliminar").textContent = halladas.length === 1 ? "Eliminar esta foto" : `Eliminar estas ${halladas.length} fotos`;
+};
+$("bEliminar").onclick = () => borrar(halladas);
+async function borrar(l) {
+  if (!await preguntar(l.length === 1 ? "Eliminar la foto " + l[0].n : `Eliminar ${l.length} fotos`, "Desaparecen para todos: familias, alumnos y álbum. En el Drive quedan 30 días en la papelera.", l.length === 1 ? "Eliminar" : "Eliminar las " + l.length, true)) return;
+  $("bEliminar").disabled = true; const r = await api({ hacer: "eliminar", ids: l.map(f => f.id) }, 1); $("bEliminar").disabled = false;
+  if (!r.ok) return avisar(r.msg);
+  $("halladas").textContent = ""; $("bEliminar").hidden = true; $("nums").value = ""; $("eBuscar").innerHTML = `<span class="bien">Eliminadas: ${esc(r.nombres.map(n => n.replace(/\.\w+$/, "")).join(", "))}</span>`;
+  datos.lista = datos.lista.filter(f => !r.eliminadas.includes(f.id)); const y = scrollY; pintar(); scrollTo(0, y); avisar(plural(r.eliminadas.length, "foto eliminada", "fotos eliminadas"));
+}
+{ const q = new URLSearchParams(location.hash.slice(1)).get("eliminar"); if (q) $("nums").value = q.replace(/[^\d]+/g, " ").trim(); }
+conectar().then(() => { if ($("nums").value && datos) $("bBuscar").click(); });
+</script>
+</body>
+</html>
