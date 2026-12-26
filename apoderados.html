@@ -180,7 +180,7 @@
   .dedica .leida-dj { margin-top: .6rem; font-weight: 800; color: #7dffc6; }
 
   /* ---------- Barra inferior y hoja de confirmación ---------- */
-  .barra { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(.6rem, env(safe-area-inset-bottom)); width: min(calc(100% - 1.2rem), 29rem); display: grid; grid-template-columns: repeat(5, 1fr); gap: .2rem; padding: .35rem; border-radius: 1.4rem; background: rgba(14,19,48,.94); border: 1px solid var(--borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1rem 2.4rem rgba(0,0,0,.55); }
+  .barra { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(.6rem, env(safe-area-inset-bottom)); width: min(calc(100% - 1.2rem), 29rem); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .2rem; padding: .35rem; border-radius: 1.4rem; background: rgba(14,19,48,.94); border: 1px solid var(--borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1rem 2.4rem rgba(0,0,0,.55); }
   .barra button { display: flex; flex-direction: column; align-items: center; gap: .1rem; background: none; border: none; color: var(--suave); border-radius: 1.05rem; padding: .5rem 0 .4rem; cursor: pointer; font-size: .64rem; font-weight: 700; min-height: 3.4rem; }
   .barra button span { font-size: 1.35rem; line-height: 1.2; }
   .barra button[aria-current=page] { background: linear-gradient(135deg, rgba(245,166,35,.28), rgba(25,211,230,.18)); color: #fff; }
@@ -196,6 +196,23 @@
   [hidden] { display: none !important; }
   /* Baúl: la fiesta ya pasó; lo que solo servía esa noche queda oculto */
   .fiesta-solo { display: none !important; }
+  /* Inicio tipo baúl: todo en una pantalla, sin bajar */
+  body.en-inicio { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  body.en-inicio .contenedor { display: flex; flex-direction: column; min-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom))); }
+  body.en-inicio .contenedor > section:not([hidden]), #v-inicio { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  body.en-inicio .pie, body.en-inicio .barra { display: none; }
+  .cofre { flex: 1 1 14rem; min-height: 12rem; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; width: 100%; overflow: hidden; cursor: pointer; font: inherit; color: #fff; text-align: center; border-radius: 1.6rem; padding: 1.1rem 1rem; border: 1px solid rgba(255,211,107,.5); background: radial-gradient(95% 75% at 50% 36%, rgba(255,198,96,.34), rgba(138,77,255,.2) 58%, rgba(7,10,28,.35)); }
+  .cofre .hx-puerta { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; margin: 0 0 .5rem; }
+  .cofre strong { font: italic 600 clamp(1.9rem, 8.5vw, 2.5rem)/1.05 "Cormorant Garamond", Georgia, serif; color: #ffe7b8; }
+  .cofre small { font-size: .92rem; line-height: 1.4; color: #e3e8f7; }
+  .cofre em { font-style: normal; font-weight: 800; font-size: 1rem; border-radius: 99px; padding: .7rem 1.5rem; margin-top: .5rem; background: #ffd36b; color: #1a1204; }
+  .fichas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .7rem; }
+  .ficha { position: relative; cursor: pointer; font: inherit; color: #fff; text-align: center; border: 1px solid var(--borde); border-radius: 1.1rem; background: var(--vidrio); padding: .75rem .3rem .7rem; }
+  .ficha span { display: block; font-size: 1.6rem; line-height: 1.25; }
+  .ficha b { display: block; font-size: .88rem; } .ficha small { display: block; min-height: 1.1em; font-size: .76rem; color: var(--suave); margin-top: .1rem; }
+  .ficha small.ok { background: none; color: #7df0bf; } .ficha small.falta { background: none; color: #ffd36b; font-weight: 700; }
+  :is(.cofre, .ficha):focus-visible { outline: 3px solid var(--cian); outline-offset: 2px; }
+  @media (max-height: 40rem) { .cofre .hx-puerta { display: none; } }
 </style>
 </head>
 <body>
@@ -248,11 +265,17 @@
 
     <div id="v-inicio">
       <p class="faltan" id="faltan" aria-live="off" hidden></p>
-      <button class="acceso" type="button" id="tFiesta" data-ir="fiesta" hidden><span class="ico">🎉</span><span><strong>Fotos de la fiesta</strong><small id="sFiesta"></small></span><span class="der" id="rFiesta"></span></button>
-      <button class="acceso" type="button" data-ir="panel"><span class="ico">🖼️</span><span><strong id="tPanelT">Fotos de tu hijo/a</strong><small id="tPanelS">Las que subió y donde le etiquetaron</small></span><span class="der" id="rPanel" hidden></span></button>
-      <button class="acceso" type="button" data-ir="recuerdos"><span class="ico">🎞️</span><span><strong>Recuerdos del evento</strong><small>La música y las fotos del fotógrafo</small></span><span class="der ok">Ver</span></button>
-      <button class="acceso" type="button" data-ir="foto"><span class="ico">📸</span><span><strong>Foto del alumno</strong><small>Ayudará a encontrar sus fotos de la fiesta</small></span><span class="der" id="rFoto"></span></button>
+      <button class="cofre" type="button" id="tFiesta" data-ir="fiesta" hidden><span class="hx-puerta"><span></span><img src="marco-g30.webp" alt=""></span><strong>Las fotos de la fiesta</strong><small id="sFiesta"></small><em id="rFiesta"></em></button>
+      <button class="cofre" type="button" id="tEspera"><span class="hx-puerta"><span></span><img src="marco-g30.webp" alt=""></span><strong>El baúl de la G’30</strong><small id="sEspera">Abriendo las fotos…</small></button>
+      <div class="fichas">
+        <button class="ficha" type="button" data-ir="foto"><span>📸</span><b>Su cara</b><small id="rFoto"></small></button>
+        <button class="ficha" type="button" data-ir="panel"><span>🔑</span><b>Su panel</b><small>Su acceso</small><small id="rPanel" style="display:none"></small></button>
+        <button class="ficha" type="button" data-ir="datos"><span>📋</span><b>Datos</b><small>Del registro</small></button>
+      </div>
       <span class="fiesta-solo"><small id="rAut"></small><small id="rMus"></small></span>
+    </div>
+
+    <div id="v-datos" hidden>
       <div class="tarjeta">
         <h2>Datos del registro 🔒</h2>
         <dl class="datos" id="misDatos"></dl>
@@ -363,9 +386,8 @@
 
 <nav class="barra" id="barra" aria-label="Secciones del portal" hidden>
   <button type="button" data-ir="inicio" aria-current="page"><span>🏠</span>Inicio</button>
-  <button type="button" data-ir="panel" id="bFotos"><span>🖼️</span>Fotos</button>
-  <button type="button" data-ir="recuerdos"><span>🎞️</span>Recuerdos</button>
-  <button type="button" data-ir="foto"><span>📸</span>Su foto</button>
+  <button type="button" data-ir="fiesta" id="bFotos" hidden><span>🖼️</span>Fotos</button>
+  <button type="button" data-ir="foto"><span>📸</span>Su cara</button>
 </nav>
 
 <div class="velo" id="velo" role="dialog" aria-modal="true" hidden><div class="hoja" id="hoja"></div></div>
@@ -404,7 +426,7 @@ function avisar(t, mal) {
 function pantalla(p) {
   ["cargando", "entrada", "verifica", "portal"].forEach(s => $(s).hidden = s !== p);
   $("barra").hidden = p !== "portal";
-  document.body.classList.toggle("dentro", p === "portal");
+  document.body.classList.toggle("dentro", p === "portal"); if (p !== "portal") document.body.classList.remove("en-inicio");
   window.scrollTo(0, 0);
 }
 function cerrarSesion(texto) {
@@ -610,10 +632,11 @@ function actualizar(r) { datos = r; if (idx >= datos.alumnos.length) idx = 0; pi
 function ir(v) {
   if (vista === "autorizados" && v !== "autorizados") verAutorizados();
   vista = v;
-  ["inicio", "autorizados", "foto", "musica", "recuerdos", "fiesta", "panel"].forEach(s => $("v-" + s).hidden = s !== v);
+  ["inicio", "autorizados", "foto", "musica", "recuerdos", "fiesta", "panel", "datos"].forEach(s => $("v-" + s).hidden = s !== v);
   $("musListaPlayer").textContent = ""; $("recListaPlayer").textContent = "";   // al salir de la vista se detiene la música
   if (v === "musica") cargarMusica();
   if (v === "recuerdos") pintarRecuerdos();
+  document.body.classList.toggle("en-inicio", v === "inicio");
   if (v !== "fiesta" && galeria) galeria.dejar();
   if (v === "panel") { cargarPanel(); if (!galeria) cargarFiesta(); }
   if (v === "fiesta") cargarFiesta();
@@ -1137,18 +1160,19 @@ async function cargarFiesta() {
   if (vista === "fiesta") $("fiesta").innerHTML = '<div class="girando"></div>';
   const g = galeria = FiestaG30.montar($("fiesta"), { nombre: primerNombre(a.alumno), conSelfie: () => !!a.foto, selfie: async () => fotos[folio] || ((await api({ accion: "portalFotoVer", sesion, folio })).foto || ""), clave: folio, avisar, subirSelfie: () => ir("foto"), alCambiar: d => { if (g === galeria) pintarAccesoFiesta(d); },
     pedir: async body => { const r = await api(Object.assign({ accion: "fotosFiesta", apoderado: true, sesion, folio }, body)); if (r.sesion === false) { if (g === galeria) cerrarSesion(r.msg); throw new Error("sesion"); } return r; } });
-  try { const d = await g.cargar(); if (g !== galeria) return; if (!d) soltarFiesta(true); else if (vista === "fiesta") g.pintar(); }
+  try { const d = await g.cargar(); if (g !== galeria) return; if (!d) soltarFiesta(true); else { FiestaG30.enMarco(g, $("tFiesta")); } if (d && vista === "fiesta") g.pintar(); }
   catch (e) { if (g === galeria) soltarFiesta(true); }   // sin conexión: se intenta de nuevo al volver a entrar
 }
+$("tEspera").onclick = () => { if (!galeria && datos) { cargarFiesta(); pintarAccesoFiesta(null); } };
 function soltarFiesta(salir) { if (galeria) galeria.soltar(); galeria = null; galeriaDe = 0; pintarAccesoFiesta(null); if (salir && vista === "fiesta" && datos) ir("inicio"); }
 /** El acceso del inicio y el botón «Fotos» de abajo: si el Admin todavía no las muestra, queda como antes. */
 function pintarAccesoFiesta(d) {
-  $("tFiesta").hidden = $("recFotos").hidden = !d; $("recEspera").hidden = !!d; $("bFotos").dataset.ir = d ? "fiesta" : "panel";
-  $("tPanelT").textContent = d ? "Su panel" : "Fotos de tu hijo/a"; $("tPanelS").textContent = d ? "Su acceso y las fotos que subió" : "Las que subió y donde le etiquetaron";
+  $("tFiesta").hidden = $("recFotos").hidden = !d; $("recEspera").hidden = $("tEspera").hidden = !!d; $("bFotos").hidden = !d; $("sEspera").textContent = galeria ? "Abriendo las fotos…" : "Pronto verás aquí las fotos de la fiesta.";
   if (!d) return;
   const p = d.mias.filter(f => f.e === "p").length, n = d.mias.length + d.resto.length;
-  $("rFiesta").textContent = p ? p + " por aprobar" : n + (n === 1 ? " foto" : " fotos"); $("rFiesta").className = "der " + (p ? "falta" : "ok");
-  $("sFiesta").textContent = d.mias.length ? `Todas las de la noche, primero las de ${primerNombre(actual().alumno)}` : "Todas las de la noche";
+  const nombre = primerNombre(actual().alumno);
+  $("rFiesta").textContent = n === 1 ? "Ver la foto" : `Ver las ${n.toLocaleString("es-CL")} fotos`;
+  $("sFiesta").textContent = !d.mias.length ? "Todas las de la noche" : `${nombre} sale en ${d.mias.length === 1 ? "1 foto" : d.mias.length + " fotos"}` + (p ? ` · ${p} por aprobar` : "");
 }
 
 $("verFotosHijo").onclick = async () => {

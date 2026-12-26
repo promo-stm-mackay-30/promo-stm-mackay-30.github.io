@@ -405,9 +405,13 @@
       })();
     }
 
-    return { cargar, pintar, dejar: () => { if (elegidas) dejar(); }, get datos() { return D; }, soltar() { vivo = false; mira.disconnect(); soltarBarra(); minis.forEach(u => URL.revokeObjectURL(u)); minis.clear(); caja.textContent = ""; } };
+    /** La foto que va dentro del marco, en el inicio. */
+    async function portada() { const l = D ? D.mias.length ? D.mias : D.dest.map(id => D.resto.find(f => f.id === id)).filter(Boolean) : [], f = l.find(x => x.h > x.w) || l[0]; return f ? { src: (await traerMinis([f.id]))[f.id], x: f.x, y: f.y, marco: f.h > f.w && HistoriaG30.capituloDe(f) === 0 } : null; }
+    return { cargar, pintar, portada, dejar: () => { if (elegidas) dejar(); }, get datos() { return D; }, soltar() { vivo = false; mira.disconnect(); soltarBarra(); minis.forEach(u => URL.revokeObjectURL(u)); minis.clear(); caja.textContent = ""; } };
   }
   /** Los 128 números de una cara, en un byte cada uno. */
   const huellaTexto = v => btoa(String.fromCharCode(...Array.from(v, x => Math.max(-127, Math.min(127, Math.round(x * 300))) & 255)));
-  window.FiestaG30 = { montar, huellaTexto, nombreDe, ORDEN };
+  /** Pone la portada dentro del marco del inicio. */
+  const enMarco = (g, boton) => g.portada().then(p => { if (!p || !p.src) return; const h = boton.querySelector(".hx-puerta>span"); h.style.backgroundImage = `url(${p.src})`; h.style.backgroundSize = p.marco ? "172%" : "cover"; h.style.backgroundPosition = p.x || p.y ? `${p.x * 100}% ${Math.min(100, p.y * 100 + (p.marco ? 6 : 0))}%` : "50% 46%"; }).catch(() => {});
+  window.FiestaG30 = { enMarco, montar, huellaTexto, nombreDe, ORDEN };
 })();
