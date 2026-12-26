@@ -219,6 +219,7 @@
         b.append(boton(con ? "Cambiar la foto" : `Cargar la foto de ${nombre}`, "btn" + (puede && !buscada ? " sec" : ""), "", () => { buscada = 0; op.subirSelfie(); })); t.append(b); return t;
       }
       t.innerHTML = `<p class="fg-tit">${ESTRELLA()}${hijo ? "Estás" : esc(nombre) + " está"} en ${n === 1 ? "esta foto" : "estas " + num(n) + " fotos"}</p><p class="fg-sub" data-t="suyas"></p>`;
+      if (n >= 3 && !D.viejo) setTimeout(() => { if (vivo) HistoriaG30.precargar(cancion); }, 2500);   // la canción baja antes de abrir la historia
       if (n >= 3) t.append(historia(hijo ? "Tu noche" : "La noche de " + nombre, l, false));
       const b = el("div", "fg-bots");
       if (!hijo) b.append(boton("", "btn fg-ap", "", aprobarSuyas));

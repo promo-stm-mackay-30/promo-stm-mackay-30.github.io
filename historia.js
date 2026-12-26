@@ -106,10 +106,11 @@
   /* ---------- Las canciones de la noche: lento (la llegada), fiesta (el baile) y final (la foto de todos y el cierre) ----------
    * Llegan del servidor, privadas. Mientras cargan, o si no se puede, suena la cajita de música. */
   const bajadas = {};   // nombre → promesa de los bytes; se bajan una sola vez por visita
+  const pedirCancion = (traer, n) => bajadas[n] || (bajadas[n] = Promise.resolve().then(() => traer(n)).catch(e => { delete bajadas[n]; throw e; }));
   function canciones(traer) {
     const C = window.AudioContext || window.webkitAudioContext, caja = { iniciar() {}, mudo() {}, parar() {}, escena() {} };
     if (!C || !traer) return Object.assign(caja, musica(), { escena() {} });
-    const pedir = n => bajadas[n] || (bajadas[n] = Promise.resolve().then(() => traer(n)).catch(e => { delete bajadas[n]; throw e; }));
+    const pedir = n => pedirCancion(traer, n);
     pedir("lento").catch(() => {});
     let c = null, sal = null, quiere = "lento", suena = null, callado = false, respaldo = null, fin = false, reloj = 0; const bufs = {};
     const cargar = n => bufs[n] || (bufs[n] = pedir(n).then(b => new Promise((si, no) => { const p = c.decodeAudioData(b.slice(0), si, no); if (p && p.catch) p.catch(no); })).catch(e => { delete bufs[n]; throw e; }));
@@ -120,13 +121,15 @@
     }
     function poner() {
       const n = quiere; if (!c || fin || (suena && suena.n === n)) return;
-      cargar(n).then(b => { if (fin || quiere !== n || (suena && suena.n === n)) return; if (respaldo) { respaldo.parar(); respaldo = null; } tocar(n, b, suena ? 1.8 : .5); }).catch(() => { if (!suena && !respaldo && !fin) { respaldo = musica(); respaldo.iniciar(); if (callado) respaldo.mudo(true); } });
+      const cajita = () => { if (!suena && !respaldo && !fin) { respaldo = musica(); respaldo.iniciar(); if (callado) respaldo.mudo(true); } };
+      setTimeout(cajita, 900);   // nunca en silencio: si la canción tarda, suena la melodía y después se funde
+      cargar(n).then(b => { if (fin || quiere !== n || (suena && suena.n === n)) return; if (respaldo) { respaldo.parar(); respaldo = null; } tocar(n, b, suena ? 1.8 : .5); }).catch(cajita);
     }
     return { iniciar() { if (c) return c.resume(); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {} c = new C(); c.resume(); sal = c.createGain(); sal.gain.value = callado ? 0 : .85; sal.connect(c.destination); poner(); setTimeout(() => { if (!fin) ["fiesta", "final"].reduce((p, n) => p.then(() => pedir(n)).catch(() => {}), Promise.resolve()); }, 2500); },
       escena(n) { if (n === quiere) return; quiere = n; poner(); },
       mudo(si) { callado = si; if (sal) sal.gain.setTargetAtTime(si ? 0 : .85, c.currentTime, .15); if (respaldo) respaldo.mudo(si); },
       pausa(si) { if (c) si ? c.suspend() : c.resume(); },
-      parar() { fin = true; clearTimeout(reloj); if (respaldo) respaldo.parar(); if (c) { sal.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => c.close().catch(() => {}), 1400); } }, get suena() { return suena && suena.n; } };
+      parar() { fin = true; clearTimeout(reloj); if (respaldo) respaldo.parar(); if (c) { sal.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => c.close().catch(() => {}), 1400); } }, get suena() { return suena ? suena.n : respaldo ? "melodía" : null; } };
   }
 
   /* op: { musica(nombre) → ArrayBuffer, titulo, bajada, fotos, minis(ids) → {id: dataURL}, ver(foto) → dataURL, pantalla, segundos, detalle(foto, seguir), final: [{ texto, clase, hacer(cerrar, boton) }], cierre: { titulo, texto }, alCerrar } */
@@ -260,5 +263,5 @@
   }
   /** Tarjeta para entrar: el marco de la fiesta con la foto adentro. */
   const entrada = (titulo, texto, boton, src, conMarco) => `<span class="hx-puerta"><span${src ? ` style="background-image:url(${src})${conMarco ? ";background-size:172%;background-position:50% 46%" : ""}"` : ""}></span><img src="marco-g30.webp" alt=""></span><span><strong>${esc(titulo)}</strong><small>${esc(texto)}</small><em>${esc(boton)}</em></span>`;
-  window.HistoriaG30 = { abrir, elegir, nombreCapitulo, capituloDe, CAPITULOS, entrada, hora };
+  window.HistoriaG30 = { precargar: traer => pedirCancion(traer, "lento").catch(() => {}), abrir, elegir, nombreCapitulo, capituloDe, CAPITULOS, entrada, hora };
 })();
