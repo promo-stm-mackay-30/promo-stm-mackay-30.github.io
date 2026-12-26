@@ -103,7 +103,33 @@
       mudo(si) { sal.gain.setTargetAtTime(si ? 0 : .5, c.currentTime, .15); }, parar() { vivo = false; clearInterval(id); sal.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => c.close().catch(() => {}), 1400); } };
   }
 
-  /* op: { titulo, bajada, fotos, minis(ids) → {id: dataURL}, ver(foto) → dataURL, pantalla, segundos, detalle(foto, seguir), final: [{ texto, clase, hacer(cerrar, boton) }], cierre: { titulo, texto }, alCerrar } */
+  /* ---------- Las canciones de la noche: lento (la llegada), fiesta (el baile) y final (la foto de todos y el cierre) ----------
+   * Llegan del servidor, privadas. Mientras cargan, o si no se puede, suena la cajita de música. */
+  const bajadas = {};   // nombre → promesa de los bytes; se bajan una sola vez por visita
+  function canciones(traer) {
+    const C = window.AudioContext || window.webkitAudioContext, caja = { iniciar() {}, mudo() {}, parar() {}, escena() {} };
+    if (!C || !traer) return Object.assign(caja, musica(), { escena() {} });
+    const pedir = n => bajadas[n] || (bajadas[n] = Promise.resolve().then(() => traer(n)).catch(e => { delete bajadas[n]; throw e; }));
+    pedir("lento").catch(() => {});
+    let c = null, sal = null, quiere = "lento", suena = null, callado = false, respaldo = null, fin = false, reloj = 0; const bufs = {};
+    const cargar = n => bufs[n] || (bufs[n] = pedir(n).then(b => new Promise((si, no) => { const p = c.decodeAudioData(b.slice(0), si, no); if (p && p.catch) p.catch(no); })).catch(e => { delete bufs[n]; throw e; }));
+    function tocar(n, buf, funde) {
+      if (suena) { const v = suena; v.g.gain.cancelScheduledValues(c.currentTime); v.g.gain.setTargetAtTime(0, c.currentTime, funde / 3); v.s.stop(c.currentTime + funde * 2); }
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.connect(g); g.connect(sal); g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, funde / 3); s.start();
+      const yo = suena = { n, s, g }; clearTimeout(reloj); reloj = setTimeout(() => { if (!fin && suena === yo) tocar(n, buf, 2.4); }, Math.max(1000, (buf.duration - 2.6) * 1000));
+    }
+    function poner() {
+      const n = quiere; if (!c || fin || (suena && suena.n === n)) return;
+      cargar(n).then(b => { if (fin || quiere !== n || (suena && suena.n === n)) return; if (respaldo) { respaldo.parar(); respaldo = null; } tocar(n, b, suena ? 1.8 : .5); }).catch(() => { if (!suena && !respaldo && !fin) { respaldo = musica(); respaldo.iniciar(); if (callado) respaldo.mudo(true); } });
+    }
+    return { iniciar() { if (c) return c.resume(); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {} c = new C(); c.resume(); sal = c.createGain(); sal.gain.value = callado ? 0 : .85; sal.connect(c.destination); poner(); setTimeout(() => { if (!fin) ["fiesta", "final"].reduce((p, n) => p.then(() => pedir(n)).catch(() => {}), Promise.resolve()); }, 2500); },
+      escena(n) { if (n === quiere) return; quiere = n; poner(); },
+      mudo(si) { callado = si; if (sal) sal.gain.setTargetAtTime(si ? 0 : .85, c.currentTime, .15); if (respaldo) respaldo.mudo(si); },
+      pausa(si) { if (c) si ? c.suspend() : c.resume(); },
+      parar() { fin = true; clearTimeout(reloj); if (respaldo) respaldo.parar(); if (c) { sal.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => c.close().catch(() => {}), 1400); } }, get suena() { return suena && suena.n; } };
+  }
+
+  /* op: { musica(nombre) → ArrayBuffer, titulo, bajada, fotos, minis(ids) → {id: dataURL}, ver(foto) → dataURL, pantalla, segundos, detalle(foto, seguir), final: [{ texto, clase, hacer(cerrar, boton) }], cierre: { titulo, texto }, alCerrar } */
   function abrir(op) {
     const P = !!op.pantalla, seg = op.segundos || (P ? 7 : 5), fotos = op.fotos, minis = new Map(), grandes = new Map(), caja = document.createElement("div");
     caja.className = "hx" + (P ? " pantalla" : ""); caja.setAttribute("role", "dialog"); caja.setAttribute("aria-modal", "true"); caja.setAttribute("aria-label", op.titulo); caja.tabIndex = -1;
@@ -125,7 +151,7 @@
     L.forEach(x => { const i = document.createElement("i"); if (x.t === "capitulo") i.className = "cap"; i.innerHTML = "<b></b>"; if (x.t === "portada" || x.t === "final") i.hidden = true; barras.append(i); });
     const tiempo = { portada: Infinity, capitulo: P ? 3.6 : 2.6, foto: seg, final: P ? 9 : Infinity };
 
-    let en = -1, va = 0, pausado = false, retenido = false, listo = false, anims = [], cerrado = false, son = null, conSonido = true, ultimo = 0, vigilia = null, reloj = 0;
+    const son = canciones(op.musica); let en = -1, va = 0, pausado = false, retenido = false, listo = false, anims = [], cerrado = false, conSonido = true, ultimo = 0, vigilia = null, reloj = 0;
     const pedirMinis = async l => { const faltan = l.filter(f => f && !minis.has(f.id)).map(f => f.id).slice(0, 12); if (!faltan.length) return; faltan.forEach(id => minis.set(id, "")); try { const r = await op.minis(faltan) || {}; Object.keys(r).forEach(id => minis.set(id, r[id])); } catch (_) { faltan.forEach(id => minis.delete(id)); } };
     const grande = f => { if (!grandes.has(f.id)) { const p = Promise.resolve().then(() => op.ver(f)).then(src => { if (!src) throw 0; const im = new Image(); im.src = src; return im.decode ? im.decode().then(() => im, () => im) : im; }); p.catch(() => grandes.delete(f.id)); grandes.set(f.id, p); } return grandes.get(f.id); };
     const adelantar = i => { const l = L.slice(i, i + 6).flatMap(x => x.l || []); pedirMinis(l); l.slice(0, P ? 5 : 3).reduce((p, f) => p.then(() => grande(f)).catch(() => {}), Promise.resolve()); L.slice(0, Math.max(0, i - 4)).forEach(x => (x.l || []).forEach(f => { if (!l.includes(f)) grandes.delete(f.id); })); };
@@ -164,6 +190,7 @@
       anims.forEach(a => a.cancel()); anims = [];
       const v = document.createElement("div"); v.className = "hx-lamina"; const viejas = [...escena.children]; escena.append(v); setTimeout(() => viejas.forEach(n => n.remove()), 620);
       barras.querySelectorAll("b").forEach((b, k) => { b.style.width = k < i ? "100%" : "0"; });
+      { const k = x.t === "final" ? 4 : x.t === "capitulo" ? x.k : x.t === "foto" ? Math.max(0, capituloDe(x.l[0])) : 0; son.escena(k === 0 ? "lento" : k === 4 ? "final" : "fiesta"); }
       pie.hidden = x.t !== "foto"; q(".hx-mas").hidden = !op.detalle || x.t !== "foto"; barras.style.visibility = x.t === "portada" || x.t === "final" ? "hidden" : ""; caja.querySelectorAll(".hx-zona").forEach(z => { z.hidden = x.t === "portada" || x.t === "final"; });
       q('[data-b="pausa"]').hidden = x.t === "portada" || x.t === "final";
       if (x.t === "portada") {
@@ -191,7 +218,7 @@
     }
     /** La cámara cruza la puerta: el marco crece hasta llenar la pantalla y empieza la noche. */
     function entrar(v, musicaSi) {
-      conSonido = musicaSi; son = son || musica(); if (musicaSi) son.iniciar(); pintarSon();
+      conSonido = musicaSi; if (musicaSi) son.iniciar(); pintarSon();
       if (P && caja.requestFullscreen) caja.requestFullscreen().catch(() => {});
       try { navigator.wakeLock && navigator.wakeLock.request("screen").then(w => { vigilia = w; if (cerrado) w.release(); }, () => {}); } catch (_) {}
       if (quieto()) return ir(1);
@@ -216,22 +243,22 @@
     }
 
     function cerrar() {
-      if (cerrado) return; cerrado = true; cancelAnimationFrame(reloj); removeEventListener("keydown", tecla); removeEventListener("resize", ajustar); document.body.style.overflow = antes; if (son) son.parar(); if (vigilia) vigilia.release().catch(() => {});
+      if (cerrado) return; cerrado = true; cancelAnimationFrame(reloj); removeEventListener("keydown", tecla); removeEventListener("resize", ajustar); document.body.style.overflow = antes; son.parar(); if (vigilia) vigilia.release().catch(() => {});
       if (document.fullscreenElement === caja) document.exitFullscreen().catch(() => {}); caja.remove(); if (foco && foco.isConnected) foco.focus({ preventScroll: true }); if (op.alCerrar) op.alCerrar();
     }
     const tecla = e => { if (document.querySelector(".gx-visor")) return; const k = e.key; if (k === "Escape") return cerrar(); if (k === "Tab") { const l = [...caja.querySelectorAll("button")].filter(b => b.offsetParent && !b.disabled); const i = l.indexOf(document.activeElement); e.preventDefault(); return l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); }
       if (L[en].t === "portada") return; if (k === "ArrowRight") ir(en + 1); else if (k === "ArrowLeft") ir(Math.max(1, en - 1)); else if (k === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); pausar(!pausado); } };
     let tAjuste; const ajustar = () => { medir(); clearTimeout(tAjuste); tAjuste = setTimeout(() => { if (L[en] && L[en].t === "foto") ir(en); }, 220); };
-    q('[data-b="x"]').onclick = cerrar; q('[data-b="pausa"]').onclick = () => pausar(!pausado); q('[data-b="son"]').onclick = () => { conSonido = !conSonido; son = son || musica(); if (conSonido) son.iniciar(); son.mudo(!conSonido); pintarSon(); };
+    q('[data-b="x"]').onclick = cerrar; q('[data-b="pausa"]').onclick = () => pausar(!pausado); q('[data-b="son"]').onclick = () => { conSonido = !conSonido; son.mudo(!conSonido); if (conSonido) son.iniciar(); pintarSon(); };
     // tocar pasa; mantener apretado detiene la foto
     [[".hx-zona.ant", -1], [".hx-zona.sig", 1]].forEach(([s, d]) => { const z = q(s); let t0 = 0, y0 = 0, x0 = 0; z.onpointerdown = e => { t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; retenido = true; }; z.onpointercancel = z.onpointerleave = () => { retenido = false; };
       z.onpointerup = e => { retenido = false; const dx = e.clientX - x0, dy = e.clientY - y0; if (dy > 90 && Math.abs(dx) < 80) return cerrar(); if (Math.abs(dx) > 45) return ir(Math.max(1, en + (dx < 0 ? 1 : -1))); if (performance.now() - t0 < 380) ir(Math.max(1, en + d)); }; z.onclick = e => { if (e.detail === 0) ir(Math.max(1, en + d)); }; z.oncontextmenu = e => e.preventDefault(); });
     q(".hx-mas").onclick = () => { pausar(true); op.detalle(L[en].l[0], () => pausar(false)); };
     if (P) { let tm; caja.onpointermove = () => { caja.classList.add("mueve"); clearTimeout(tm); tm = setTimeout(() => caja.classList.remove("mueve"), 2200); }; }
     addEventListener("keydown", tecla); addEventListener("resize", ajustar); document.body.style.overflow = "hidden"; document.body.append(caja); medir(); caja.focus({ preventScroll: true }); pintarSon(); ir(0); reloj = requestAnimationFrame(cuadro);
-    return { cerrar, ir, get en() { return en; }, laminas: L };
+    return { cerrar, ir, get cancion() { return son.suena; }, get en() { return en; }, laminas: L };
   }
   /** Tarjeta para entrar: el marco de la fiesta con la foto adentro. */
-  const entrada = (titulo, texto, boton, src) => `<span class="hx-puerta"><span${src ? ` style="background-image:url(${src})"` : ""}></span><img src="marco-g30.webp" alt=""></span><span><strong>${esc(titulo)}</strong><small>${esc(texto)}</small><em>${esc(boton)}</em></span>`;
+  const entrada = (titulo, texto, boton, src, conMarco) => `<span class="hx-puerta"><span${src ? ` style="background-image:url(${src})${conMarco ? ";background-size:172%;background-position:50% 46%" : ""}"` : ""}></span><img src="marco-g30.webp" alt=""></span><span><strong>${esc(titulo)}</strong><small>${esc(texto)}</small><em>${esc(boton)}</em></span>`;
   window.HistoriaG30 = { abrir, elegir, nombreCapitulo, capituloDe, CAPITULOS, entrada, hora };
 })();

@@ -89,6 +89,13 @@
   .fg-prog i{display:block;height:100%;width:0;background:#ffd36b;border-radius:99px;transition:width .25s}
   .fg-hoja .fg-chico{width:100%;margin-top:.7rem;min-height:3.1rem;font-size:.98rem}
   @media (min-width:48rem){.fg-velo{place-items:center}.fg-hoja{border-radius:1.4rem}.fg-rej{grid-template-columns:repeat(4,1fr)}}
+  .fg-video{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid rgba(255,211,107,.5);border-radius:1.2rem;padding:.9rem 1.1rem;margin-bottom:1rem;background:linear-gradient(110deg,rgba(245,166,35,.3),rgba(138,77,255,.24))}
+  .fg-video i{flex:none;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:#ffd36b;color:#1a1204}
+  .fg-video i svg{width:1.5rem;height:1.5rem;fill:currentColor;margin-left:.15rem}
+  .fg-video strong{display:block;font-size:1.08rem;line-height:1.25}.fg-video small{display:block;color:#d9e0f2;font-size:.86rem;margin-top:.15rem}
+  .fg-cine{align-items:stretch}.fg-cine .fg-vi{display:grid;place-items:center;touch-action:auto}
+  .fg-cine video{width:100%;height:100%;max-height:100%;object-fit:contain;position:absolute;inset:0;background:#000}
+  .fg-cine .esp{width:min(80%,20rem);text-align:center;line-height:1.5}
   .fg button:focus-visible,.fg-visor button:focus-visible,.fg-hoja button:focus-visible,.fg-barra button:focus-visible{outline:3px solid #19d3e6;outline-offset:2px}
   @media (prefers-reduced-motion:reduce){.fg-lam,.fg-llave,.fg-llave::after{transition:none}}
   `;
@@ -103,7 +110,8 @@
   const nombreDe = s => s === "j" ? "Todos juntos" : s === "d" ? "Los detalles" : s === "e" ? "Quienes lo hicieron posible" : HistoriaG30.CAPITULOS[+s][1];
   const UA = navigator.userAgent, IOS = /iP(hone|ad|od)/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(UA);
 
-  const aBlob = t => { const b = atob(t.slice(t.indexOf(",") + 1)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type: "image/jpeg" }); };
+  const aBytes = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  const aBlob = t => new Blob([aBytes(t.slice(t.indexOf(",") + 1))], { type: "image/jpeg" });
   const bajarArchivo = f => { const url = URL.createObjectURL(f), a = document.createElement("a"); a.href = url; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
 
   /* ---------- ZIP sin comprimir (las fotos ya vienen comprimidas) ---------- */
@@ -151,7 +159,7 @@
     }
     function recibir(r) {
       const ms = (x, i) => x || NOCHE + i * 1000;
-      D = { viejo: !!r.viejo, esperan: r.esperan || 0, per: r.per || { g: [], si: [], no: [] }, dest: r.dest || [], busca: r.busca || 0, mias: conMias(r.mias), resto: r.resto.map((x, i) => ({ id: x[0], ms: ms(x[1], i), s: String(x[2]), p: r.paq[x[3]], w: x[4], h: x[5] })) };
+      D = { viejo: !!r.viejo, esperan: r.esperan || 0, per: r.per || { g: [], si: [], no: [] }, dest: r.dest || [], busca: r.busca || 0, video: r.video || 0, mias: conMias(r.mias), resto: r.resto.map((x, i) => ({ id: x[0], ms: ms(x[1], i), s: String(x[2]), p: r.paq[x[3]], w: x[4], h: x[5] })) };
     }
     const conMias = l => l.map((f, i) => Object.assign({}, f, { ms: f.ms || NOCHE + i * 1000, mia: true }));
     /** Si el hijo o hija puede ver la foto. */
@@ -182,6 +190,7 @@
     function pintar() {
       if (!D || !vivo) return;
       celdas.clear(); caja.textContent = ""; soltarBarra();
+      if (D.video) caja.append(tarjetaVideo());
       caja.append(suyas()); if (D.resto.length) caja.append(elResto());
       marcas();
     }
@@ -257,13 +266,28 @@
       if (barra) { const k = elegidas.size; barra.querySelector("b").textContent = k ? `${num(k)} ${k === 1 ? "elegida" : "elegidas"}` : "Toca las fotos"; barra.querySelectorAll("[data-n]").forEach(x => { x.disabled = !k; }); }
       op.alCambiar && op.alCambiar(D);
     }
+    /* ---------- El video: llega en partes, se junta en el teléfono y queda listo para verlo de nuevo ---------- */
+    let pelicula = null;
+    function tarjetaVideo() { const b = el("button", "fg-video", '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg></i><span><strong>El video de la noche</strong><small>INOLVIDABLES · 4 minutos y medio, con sonido</small></span>'); b.onclick = verVideo; return b; }
+    function verVideo() {
+      const v = el("div", "fg-visor fg-cine", `<div class="fg-vc"><p>El video de la noche<small>Promoción G’30 · solo para las familias</small></p><button type="button" class="fg-red x" aria-label="Cerrar">${svg("x")}</button></div><div class="fg-vi"><div class="esp"><p role="status">Preparando el video…</p><div class="fg-prog"><i></i></div></div></div>`), foco = document.activeElement, scroll = document.body.style.overflow; let fuera = false;
+      v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "El video de la noche");
+      const area = v.querySelector(".fg-vi"), x = v.querySelector(".x"), cerrar = () => { fuera = true; removeEventListener("keydown", tecla); v.querySelectorAll("video").forEach(m => { m.pause(); m.removeAttribute("src"); m.load(); }); v.remove(); document.body.style.overflow = scroll; if (foco && foco.isConnected) foco.focus({ preventScroll: true }); }, tecla = e => { if (e.key === "Escape") cerrar(); };
+      x.onclick = cerrar; addEventListener("keydown", tecla); document.body.style.overflow = "hidden"; document.body.append(v); x.focus({ preventScroll: true });
+      const poner = () => { if (fuera) return; const m = document.createElement("video"); m.controls = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.src = pelicula.url; m.onerror = () => { if (!fuera) area.innerHTML = '<p class="esp">Este navegador no puede mostrar el video. Prueba desde otro teléfono o computador.</p>'; }; area.textContent = ""; area.append(m); m.play().catch(() => {}); };   // si el teléfono no lo deja partir solo, queda el botón de reproducir
+      if (pelicula) return poner();
+      const n = D.video, partes = [], cola = Array.from({ length: n }, (_, i) => i + 1); let van = 0;
+      const obrero = async () => { while (cola.length && !fuera) { const i = cola.shift(), r = await pedir({ hacer: "media", n: "video-" + i }, 4); if (!r.ok) throw r; partes[i - 1] = aBlob("," + r.b); van++; const b = v.querySelector(".fg-prog i"); if (b) { b.style.width = van / n * 100 + "%"; v.querySelector("[role=status]").textContent = `Preparando el video… ${Math.round(van / n * 100)} %`; } } };
+      Promise.all([obrero(), obrero(), obrero()]).then(() => { if (fuera || !vivo) return; pelicula = { url: URL.createObjectURL(new Blob(partes, { type: "video/mp4" })) }; poner(); }).catch(() => { if (!fuera) { fuera = true; area.innerHTML = '<p class="esp">No se pudo cargar el video. Revisa tu conexión, cierra y vuelve a intentarlo.</p>'; } });
+    }
+    const cancion = async n => { const r = await pedir({ hacer: "media", n }, 2); if (!r.ok) throw r; return aBytes(r.b).buffer; };
     function historia(titulo, l, todos) {
       const b = el("button", "hx-entrada"), fotos = HistoriaG30.elegir(l, todos ? 60 : 24), portada = l.find(f => f.h > f.w && (HistoriaG30.capituloDe(f) === 0) !== todos) || l[0];
-      const poner = src => { b.innerHTML = HistoriaG30.entrada(titulo, todos ? "De la llegada a la hora loca, con todos" : `${num(fotos.length)} momentos, de la llegada a la hora loca`, "▶ Ver la historia", src); };
+      const poner = src => { b.innerHTML = HistoriaG30.entrada(titulo, todos ? "De la llegada a la hora loca, con todos" : `${num(fotos.length)} momentos, de la llegada a la hora loca`, "▶ Ver la historia", src, portada.h > portada.w && HistoriaG30.capituloDe(portada) === 0); };
       poner(minis.get(portada.id) || ""); if (!minis.has(portada.id)) traerMinis([portada.id]).then(m => m[portada.id] && poner(m[portada.id])).catch(() => {});
       b.onclick = () => {
         const p = todos || hijo ? 0 : D.mias.filter(f => f.e === "p").length;
-        HistoriaG30.abrir({ titulo, bajada: "Prom Party G’30 · 16 de diciembre de 2026", fotos, portada, minis: traerMinis, ver: async f => (await pedir({ hacer: "ver", id: f.id })).foto,
+        HistoriaG30.abrir({ titulo, bajada: "Prom Party G’30 · 16 de diciembre de 2026", fotos, portada, minis: traerMinis, musica: D.viejo ? null : cancion, ver: async f => (await pedir({ hacer: "ver", id: f.id })).foto,
           cierre: todos ? { titulo: "Generación 2030" } : hijo ? { titulo: "Y esta fue tu noche.", texto: "Nunca dejes de soñar ni de brillar. ¡El futuro te pertenece!" } : undefined,
           final: p ? [{ texto: p === 1 ? "Aprobar la foto" : `Aprobar sus ${num(p)} fotos`, clase: "oro", hacer: async (cerrar, x) => { x.disabled = true; x.textContent = "Aprobando…"; if (await responder(D.mias.filter(f => f.e === "p").map(f => f.id), "a", `Listo: ${nombre} ya puede ver sus fotos`)) return cerrar(); x.disabled = false; x.textContent = "Intentar de nuevo"; } }] : [] });
       };
@@ -407,11 +431,11 @@
 
     /** La foto que va dentro del marco, en el inicio. */
     async function portada() { const l = D ? D.mias.length ? D.mias : D.dest.map(id => D.resto.find(f => f.id === id)).filter(Boolean) : [], f = l.find(x => x.h > x.w) || l[0]; return f ? { src: (await traerMinis([f.id]))[f.id], x: f.x, y: f.y, marco: f.h > f.w && HistoriaG30.capituloDe(f) === 0 } : null; }
-    return { cargar, pintar, portada, dejar: () => { if (elegidas) dejar(); }, get datos() { return D; }, soltar() { vivo = false; mira.disconnect(); soltarBarra(); minis.forEach(u => URL.revokeObjectURL(u)); minis.clear(); caja.textContent = ""; } };
+    return { cargar, pintar, portada, dejar: () => { if (elegidas) dejar(); }, get datos() { return D; }, soltar() { vivo = false; mira.disconnect(); soltarBarra(); minis.forEach(u => URL.revokeObjectURL(u)); minis.clear(); if (pelicula) URL.revokeObjectURL(pelicula.url); caja.textContent = ""; } };
   }
   /** Los 128 números de una cara, en un byte cada uno. */
   const huellaTexto = v => btoa(String.fromCharCode(...Array.from(v, x => Math.max(-127, Math.min(127, Math.round(x * 300))) & 255)));
   /** Pone la portada dentro del marco del inicio. */
   const enMarco = (g, boton) => g.portada().then(p => { if (!p || !p.src) return; const h = boton.querySelector(".hx-puerta>span"); h.style.backgroundImage = `url(${p.src})`; h.style.backgroundSize = p.marco ? "172%" : "cover"; h.style.backgroundPosition = p.x || p.y ? `${p.x * 100}% ${Math.min(100, p.y * 100 + (p.marco ? 6 : 0))}%` : "50% 46%"; }).catch(() => {});
-  window.FiestaG30 = { enMarco, montar, huellaTexto, nombreDe, ORDEN };
+  window.FiestaG30 = { aBytes, enMarco, montar, huellaTexto, nombreDe, ORDEN };
 })();
