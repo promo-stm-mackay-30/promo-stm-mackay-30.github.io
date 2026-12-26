@@ -10,8 +10,8 @@
     const hojaAbierta = () => !document.getElementById("velo").hidden;
     function cerrarUno() {
       if (document.querySelector(".lq:not([hidden])")) { window.LectorQR.cerrar(); return true; }
-      const foto = document.querySelector(".gx-visor .gx-x");
-      if (foto) { foto.click(); return true; }
+      const encima = [".fg-velo .fg-chico:last-child", ".hx [data-b=x]", ".fg-visor .x", ".gx-visor .gx-x", ".fg-barra .fg-chico:last-child"].map(q => document.querySelector(q)).find(Boolean);   // de arriba hacia abajo
+      if (encima) { encima.click(); return true; }
       if (hojaAbierta()) { cerrarHoja(); return true; }
       if (vista() !== principal) { ir(principal); return true; }
       return false;

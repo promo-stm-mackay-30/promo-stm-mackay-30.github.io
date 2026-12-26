@@ -71,7 +71,7 @@
     const nota = alumno ? (p ? `Hay ${plural(p, "foto tuya", "fotos tuyas")} esperando que tu apoderado ${p === 1 ? "la" : "las"} apruebe en su portal.` : l.length ? "" : "Todavía no hay fotos de la fiesta.")
       : !r.fotos.length ? `Todavía no encontramos a ${n} en las fotos del fotógrafo.` : p ? `${n} sale en ${plural(r.fotos.length, "foto", "fotos")}. Las que apruebes también las verá en su panel.` : `Aprobaste ${si} de ${r.fotos.length}. Toca una foto para verla, guardarla o cambiar tu decisión.`;
     c.innerHTML = `<div class="quien-ve"><h2>${esc(nombre)}</h2><div class="grupo-b"><button class="chico${alumno ? "" : " oro"}" type="button" data-q="apoderado">Como apoderado</button><button class="chico${alumno ? " oro" : ""}" type="button" data-q="alumno">Como alumno</button></div></div>
-      <p class="previa">${r.visible ? "Las familias ya pueden verlo así." : "Todavía no se muestra a las familias: solo lo ves tú."}</p>
+      <p class="previa">${r.visible ? "Las familias ya lo ven." : "Todavía no se muestra a las familias: solo lo ves tú."} Aquí están las fotos donde ${alumno ? "sale y su apoderado aprobó" : "sale"}. ${alumno ? "También ve las del resto que su apoderado autorizó." : "Más abajo, el apoderado ve además el resto de la fiesta."}</p>
       <div class="celular"><h3>${alumno ? "Tus fotos de la fiesta" : "Fotos de la fiesta"}</h3><p class="nota-cel">${esc(nota)}</p>
         ${!alumno && p ? `<p class="falso-boton">${p === 1 ? "Aprobar la foto" : "Aprobar las " + p}</p>` : ""}<div id="fGrilla"></div></div>`;
     c.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { quien = b.dataset.q; pintarCelular(r, de); });

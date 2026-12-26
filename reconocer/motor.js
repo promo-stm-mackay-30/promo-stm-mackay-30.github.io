@@ -124,7 +124,7 @@ async function procesar(blob, modo, copias) {
     const res = [];
     for (const c of caras) {
       const chica = c.w < CARA_MINIMA;
-      res.push({ x: c.x / W, y: c.y / H, w: c.w / W, h: c.h / H, px: Math.round(c.w), emb: chica ? null : await huella(rec, img, c), img: chica ? null : await recorte(img, c, modo === "selfie" ? 240 : 176) });
+      res.push({ x: c.x / W, y: c.y / H, w: c.w / W, h: c.h / H, px: Math.round(c.w), emb: chica ? null : await huella(rec, img, c), img: chica || modo === "huella" ? null : await recorte(img, c, modo === "selfie" ? 240 : 176) });
     }
     const r = { W, H, caras: res };
     if (copias) { r.ms = await horaDe(blob); r.vista = await liviana(img, 1600, .8, 260000); r.mini = await liviana(img, 480, .74, 52000); }

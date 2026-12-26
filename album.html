@@ -18,6 +18,8 @@
   .mesa { width: min(100%, 78rem); margin: 0 auto; }
   h1 { font-size: 1.8rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
   .sub { margin: 0 0 1.4rem; max-width: 44rem; color: var(--suave); line-height: 1.5; }
+  .hallada .chico { margin: .2rem .6rem .7rem; padding: .5rem .8rem; }
+  .grupo-foto { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; font-size: .92rem; } .grupo-foto select { flex: 1; font: inherit; color: #fff; background: #12162e; border: 1px solid var(--borde); border-radius: .7rem; padding: .7rem; }
   .volver { display: inline-block; color: var(--suave); font-size: .9rem; margin-bottom: .8rem; }
   .chico { cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--texto); padding: .7rem 1.05rem; border-radius: .8rem; border: 1px solid var(--borde); background: rgba(255,255,255,.08); }
   .chico:hover:not(:disabled) { border-color: var(--cian); }
@@ -68,19 +70,24 @@
 <main class="mesa">
   <a class="volver" href="reconocer.html">← Fotos de la fiesta</a>
   <h1>Álbum de la noche</h1>
-  <p class="sub">Elige las mejores fotos, saca las que no van y preséntalas en un televisor o proyector. Las familias ven el álbum solo cuando tú lo abres.</p>
+  <p class="sub">Todas las fotos de la carpeta <b>FotosFiesta</b> del Drive, ordenadas como las ven las familias. Lo que subas a esa carpeta aparece solo.</p>
 
   <form id="entrar" hidden><label for="pin"><b>PIN de Admin</b></label><input id="pin" type="password" autocomplete="current-password" inputmode="text"><button class="chico oro" id="bEntrar">Entrar</button><p id="eEntrar" role="alert"></p></form>
   <p id="carga">Conectando con las fotos de la promo…</p>
 
   <div id="todo" hidden>
-    <section class="grande">
+    <section class="familias"><p id="fTexto"></p><button class="chico" id="bFamilias" type="button"></button></section>
+
+    <section class="bloque familias" id="nuevas" hidden><p id="nTexto"></p><button class="chico oro" id="bPreparar" type="button">Prepararlas</button></section>
+    <p class="sub" id="caras" style="margin-top:1rem" hidden><span></span> <button class="chico" id="bCaras" type="button">Borrar esos datos</button></p>
+
+    <section class="bloque" id="retiradas" hidden><h2>Fotos que ya no se muestran</h2><p>Las pidió sacar una familia o las sacaste tú. Siguen en el Drive.</p><div class="halladas" id="rLista"></div></section>
+
+    <section class="bloque grande">
       <div class="hx-puerta"><span></span><img src="marco-g30.webp" alt=""></div>
       <div><h2>Presentar en pantalla</h2><p id="pTexto"></p>
         <div class="fila"><button class="chico oro" id="bPresentar" type="button">Presentar</button><label for="ritmo">Cada foto</label><select id="ritmo"><option value="5">5 segundos</option><option value="7" selected>7 segundos</option><option value="10">10 segundos</option></select></div></div>
     </section>
-
-    <section class="bloque familias"><p id="fTexto"></p><button class="chico" id="bFamilias" type="button"></button></section>
 
     <section class="bloque" id="eliminar"><h2>Eliminar fotos</h2>
       <p>Escribe los números de las fotos, separados por espacios o en líneas. Antes de borrar vas a ver cuáles son. Quedan 30 días en la papelera del Drive.</p>
@@ -89,8 +96,8 @@
       <div class="halladas" id="halladas"></div><button class="chico mal" id="bEliminar" type="button" hidden></button>
     </section>
 
-    <section class="bloque"><h2>Elegir las destacadas</h2>
-      <p>La estrella pone la foto en el álbum. Lo ideal son entre 40 y 80: se ven en 5 a 9 minutos. Toca una foto para verla grande.</p>
+    <section class="bloque"><h2>Ordenar y destacar</h2>
+      <p>La estrella pone la foto en «La noche de la G’30», la historia que ven las familias y la presentación en pantalla. Lo ideal son entre 40 y 80. Toca una foto para verla grande, cambiarla de grupo o eliminarla.</p>
       <div class="filtros" role="group" aria-label="Mostrar"><button class="chico" type="button" data-f="d">Destacadas</button><button class="chico" type="button" data-f="t">Todas</button><button class="chico" type="button" id="bSugeridas">Usar la selección sugerida</button><span class="cuenta" id="cuenta"></span></div>
       <div id="lista"></div>
     </section>
@@ -101,6 +108,7 @@
 <script src="config.js"></script>
 <script src="galeria.js"></script>
 <script src="historia.js"></script>
+<script src="fiesta.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -132,19 +140,20 @@ function pedirPin(msg) {
   $("carga").hidden = true; $("entrar").hidden = false; $("eEntrar").textContent = msg && msg !== "PIN incorrecto" ? msg : ""; $("pin").focus();
   return entrando = new Promise(listo => { $("entrar").onsubmit = async e => {
     e.preventDefault(); const clave = $("pin").value.trim(), b = $("bEntrar"); if (!clave) return;
-    b.disabled = true; b.textContent = "Entrando…"; pin = clave; tk = ""; let r = null; try { r = await enviar({ hacer: "album" }); } catch (_) {} b.disabled = false; b.textContent = "Entrar";
+    b.disabled = true; b.textContent = "Entrando…"; pin = clave; tk = ""; let r = null; try { r = await enviar({ hacer: "album", fresco: true }); } catch (_) {} b.disabled = false; b.textContent = "Entrar";
     if (r && (r.ok || viejo(r))) { $("pin").value = ""; $("entrar").hidden = true; entrando = null; return listo(r); }
     $("eEntrar").innerHTML = `<span class="falla">${esc(r ? r.msg : "Sin conexión con el servidor.")}</span>`;
   }; });
 }
 async function conectar() {
-  const r = !tk && !pin ? await pedirPin() : await api({ hacer: "album" });
+  const r = !tk && !pin ? await pedirPin() : await api({ hacer: "album", fresco: true });
+  if (r.ok && !r.estado) { $("carga").hidden = false; $("carga").innerHTML = `<span class="falla">${esc(FALTA)}</span>`; return; }   // el servidor tiene la versión anterior
   if (!r.ok) { $("carga").hidden = false; $("carga").innerHTML = `<span class="falla">${esc(viejo(r) ? FALTA : r.msg)}</span>`; return; }
   $("carga").hidden = true; recibir(r);
 }
 function recibir(r) {
   datos = r; tk = r.tk || tk; try { sessionStorage.setItem("tk_fotos", tk); } catch (_) {}
-  datos.lista = r.fotos.map(([id, n, ms, w, h, e, cuantos, veto]) => ({ id, n: n.replace(/\.\w+$/, ""), ms, w, h, si: e === "d", quitada: e === "q", cuantos, veto: !!veto })).sort((a, b) => a.ms - b.ms || (a.n < b.n ? -1 : 1));
+  datos.lista = r.fotos.map(([id, n, ms, w, h, e, cuantos, s, z, copia, p, leida]) => ({ id, n: n.replace(/\.\w+$/, ""), ms, w: w || 3, h: h || 2, si: e === "d", cuantos, s, z, copia, p, leida }));
   $("todo").hidden = false; if (!filtro) filtro = datos.lista.some(f => f.si) ? "d" : "t"; pintar();
 }
 
@@ -159,45 +168,93 @@ const verGrande = async f => (await api({ hacer: "vistaAdmin", id: f.id })).foto
 
 /* ---------- Pantalla ---------- */
 let filtro = "";
-const van = () => datos.lista.filter(f => f.si && !f.veto);
+const van = () => datos.lista.filter(f => f.si);
 const ESTRELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>';
 function pintar() {
-  const n = van().length, min = Math.max(1, Math.round((n * +$("ritmo").value + 25) / 60)), fuera = datos.lista.filter(f => f.si && f.veto).length;
+  const n = van().length, min = Math.max(1, Math.round((n * +$("ritmo").value + 25) / 60)), t = datos.lista.length, e = datos.estado;
   $("pTexto").textContent = n ? `${plural(n, "foto destacada", "fotos destacadas")}, unos ${plural(min, "minuto", "minutos")}. Se muestra a pantalla completa, por capítulos de la noche, y vuelve a empezar sola.` : "Primero elige las destacadas más abajo, o usa la selección sugerida.";
   $("bPresentar").disabled = !n;
-  $("fTexto").innerHTML = datos.abierto ? `<b>Los apoderados están viendo el álbum</b> en su portal. Cualquier familia puede pedir que se saque una foto y sale al instante para todos.` : `<b>Solo tú ves el álbum.</b> Si lo abres, los apoderados con sesión verán las destacadas en su portal, sin nombres. Cualquier familia podrá pedir que se saque una.`;
-  const b = $("bFamilias"); b.textContent = datos.abierto ? "Cerrar el álbum" : "Abrir a los apoderados"; b.className = "chico" + (datos.abierto ? "" : " oro"); b.disabled = !datos.abierto && !n;
+  $("fTexto").innerHTML = datos.familias ? `<b>Los apoderados están viendo las ${t.toLocaleString("es-CL")} fotos.</b> Primero las de su hijo o hija y después el resto. Respondieron ${plural(e.respondieron, "familia", "familias")}.` : `<b>Las familias todavía no ven nada.</b> Al mostrarlas, todos los apoderados con sesión ven las ${t.toLocaleString("es-CL")} fotos, primero las de su hijo o hija. Cada alumno ve solo lo que autorice su apoderado.`;
+  const b = $("bFamilias"); b.textContent = datos.familias ? "Dejar de mostrar" : "Mostrar a los apoderados"; b.className = "chico" + (datos.familias ? "" : " oro"); b.disabled = !datos.familias && !t;
+  pintarNuevas(); pintarRetiradas();
   document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === filtro));
-  $("cuenta").textContent = `${plural(n, "destacada", "destacadas")} de ${datos.lista.length.toLocaleString("es-CL")}` + (fuera ? ` · ${plural(fuera, "no se muestra", "no se muestran")}: una familia la ocultó` : "");
+  $("cuenta").textContent = `${plural(n, "destacada", "destacadas")} de ${t.toLocaleString("es-CL")}`;
   const l = datos.lista.filter(f => filtro === "t" || f.si), caja = $("lista"); caja.textContent = "";
   if (!l.length) { caja.innerHTML = '<p class="sub">Todavía no hay destacadas. Usa la selección sugerida o elige en «Todas».</p>'; return; }
-  let k = null, g = null;
-  l.forEach(f => {
-    const c = HistoriaG30.capituloDe(f);
-    if (c !== k) { k = c; const t = document.createElement("div"); t.className = "cap"; const d = l.filter(x => HistoriaG30.capituloDe(x) === c); t.innerHTML = `<h3>${esc(HistoriaG30.nombreCapitulo(f))}</h3><span>${plural(d.length, "foto", "fotos")}, desde las ${esc(HistoriaG30.hora(d[0]))}</span>`; g = document.createElement("div"); g.className = "fotos"; caja.append(t, g); }
-    const x = document.createElement("div"); x.className = "foto"; x.innerHTML = `<button type="button" class="ver" aria-label="Ver la foto ${esc(f.n)}"></button><button type="button" class="marca">${ESTRELLA}</button><i></i>`;
-    const poner = () => { x.classList.toggle("si", f.si); x.classList.toggle("no", f.veto); const m = x.querySelector(".marca"); m.setAttribute("aria-pressed", f.si); m.setAttribute("aria-label", (f.si ? "Sacar del álbum la " : "Poner en el álbum la ") + f.n); x.querySelector("i").textContent = f.veto ? "Una familia la ocultó" : f.quitada && !f.si ? "Quitada" : f.n.slice(-4); };
-    poner(); x.querySelector(".marca").onclick = () => destacar(f, poner); x.querySelector(".ver").onclick = () => mirar(f, poner); conMini(x, f.id); g.append(x);
+  FiestaG30.ORDEN.forEach(c => {
+    const d = l.filter(f => f.s === c), g = document.createElement("div"); if (!d.length) return;
+    const tit = document.createElement("div"); tit.className = "cap"; tit.innerHTML = `<h3>${esc(FiestaG30.nombreDe(c))}</h3><span>${plural(d.length, "foto", "fotos")}</span>`; g.className = "fotos"; caja.append(tit, g);
+    d.forEach(f => g.append(celda(f)));
   });
 }
+function celda(f) {
+    const x = document.createElement("div"); x.className = "foto"; x.innerHTML = `<button type="button" class="ver" aria-label="Ver la foto ${esc(f.n)}"></button><button type="button" class="marca">${ESTRELLA}</button><i></i>`;
+    const poner = () => { x.classList.toggle("si", f.si); const m = x.querySelector(".marca"); m.setAttribute("aria-pressed", f.si); m.setAttribute("aria-label", (f.si ? "Quitar la estrella a la " : "Destacar la ") + f.n); x.querySelector("i").textContent = f.n.slice(-4); };
+    poner(); x.querySelector(".marca").onclick = () => destacar(f, poner); x.querySelector(".ver").onclick = () => mirar(f, poner); conMini(x, f.id); return x;
+}
 async function destacar(f, poner) {
-  const si = !f.si; f.si = si; poner(); const r = await api({ hacer: "destacar", ids: [f.id], si, igual: true });
+  const si = !f.si; f.si = si; poner(); const r = await api({ hacer: "destacar", ids: [f.id], si });
   if (!r.ok) { f.si = !si; poner(); return avisar(r.msg); }
-  f.quitada = !si; const y = scrollY; if (filtro === "t") { const l = $("lista"), h = l.children; pintarCabecera(); } else { pintar(); scrollTo(0, y); }
+  const y = scrollY; if (filtro === "t") pintarCabecera(); else { pintar(); scrollTo(0, y); }
 }
 function pintarCabecera() { const l = $("lista"), hijos = [...l.childNodes]; pintar(); l.replaceChildren(...hijos); }
 function mirar(f, poner) {
-  GaleriaG30.visor({ id: f.id, ms: f.ms, autor: f.n, msg: f.veto ? "Una familia la ocultó: no aparece en el álbum ni en la presentación." : f.cuantos ? `Salen ${plural(f.cuantos, "alumno reconocido", "alumnos reconocidos")}.` : "" }, { cargar: () => verGrande(f), acciones: [
-    { texto: f.si ? "Sacar del álbum" : "Poner en el álbum", clase: "oro", hacer: c => { c(); destacar(f, poner); } }, { texto: "Eliminar esta foto", clase: "mal", hacer: async c => { c(); borrar([{ id: f.id, n: f.n }]); } }] });
+  const cerrar = GaleriaG30.visor({ id: f.id, ms: f.ms, autor: f.n, msg: f.cuantos ? `Salen ${plural(f.cuantos, "alumno reconocido", "alumnos reconocidos")}.` : "Sin alumnos reconocidos." }, { cargar: () => verGrande(f), acciones: [
+    { texto: f.si ? "Quitar la estrella" : "Destacar", clase: "oro", hacer: c => { c(); destacar(f, poner); } },
+    { texto: "Sacar para todos", hacer: async c => { c(); const r = await api({ hacer: "retirar", id: f.id, si: true }); if (!r.ok) return avisar(r.msg); avisar("Ya no aparece para nadie"); recibir(await api({ hacer: "album" })); } },
+    { texto: "Eliminar esta foto", clase: "mal", hacer: async c => { c(); borrar([{ id: f.id, n: f.n }]); } }] });
+  const g = document.createElement("div"); g.className = "grupo-foto"; g.innerHTML = `<label for="gSel">Grupo</label><select id="gSel"><option value="">Automático</option>${FiestaG30.ORDEN.map(s => `<option value="${s}">${esc(FiestaG30.nombreDe(s))}</option>`).join("")}</select>`;
+  const sel = g.querySelector("select"); sel.value = f.z || ""; if (!f.z) sel.options[0].textContent = "Automático: " + FiestaG30.nombreDe(f.s);
+  sel.onchange = async () => { sel.disabled = true; const r = await api({ hacer: "seccion", ids: [f.id], s: sel.value }); sel.disabled = false; if (!r.ok) return avisar(r.msg); r.secciones.forEach(([id, s, z]) => { const x = datos.lista.find(y => y.id === id); if (x) { x.s = s; x.z = z; } }); cerrar(); const y = scrollY; pintar(); scrollTo(0, y); avisar("Ahora está en «" + FiestaG30.nombreDe(f.s) + "»"); };
+  document.querySelector(".gx-visor .gx-acciones").before(g);
+}
+/* ---------- Fotos nuevas: se les hace la copia liviana y se cuenta cuántas caras tienen, en este computador ---------- */
+let preparando = false;
+function pintarNuevas(texto) {
+  const n = datos.lista.filter(f => !f.copia || !f.leida).length, leidas = datos.lista.filter(f => f.leida).length;
+  $("caras").hidden = !leidas || preparando; $("caras").firstChild.textContent = `Los apoderados pueden buscar a su hijo o hija en ${plural(leidas, "foto", "fotos")}. Para eso la planilla guarda datos de las caras, sin nombres. Bórralos cuando ya nadie los necesite.`; $("nuevas").hidden = !n && !preparando; if (preparando && !texto) return;
+  $("nTexto").innerHTML = texto || `<b>${plural(n, "foto por preparar", "fotos por preparar")}.</b> Al prepararlas cargan rápido y cada apoderado podrá buscar a su hijo o hija con una selfie. Se hace en este computador, demora varios minutos y si lo cortas sigue donde quedó.`;
+  $("bPreparar").disabled = preparando;
+}
+$("bPreparar").onclick = async () => {
+  const l = datos.lista.filter(f => !f.copia || !f.leida), total = l.length, n = Math.max(1, Math.min(3, Math.floor((navigator.hardwareConcurrency || 4) / 2))); let van = 0, mal = 0; preparando = true;
+  const enBase64 = b => new Promise((si, no) => { const x = new FileReader(); x.onload = () => si(x.result.split(",")[1]); x.onerror = no; x.readAsDataURL(b); }), avance = () => pintarNuevas(`<b>Preparando ${van} de ${total}.</b> No cierres esta página.` + (mal ? ` ${plural(mal, "falló", "fallaron")}.` : ""));
+  avance();
+  await Promise.all(Array.from({ length: n }, async () => {
+    const w = new Worker("reconocer/motor.js"); let sirve = await new Promise(r => { w.onmessage = e => { if ("listo" in e.data) r(e.data.listo); }; w.onerror = () => r(false); });
+    if (!sirve) mal++;
+    let lote = []; const guardar = async () => { if (!lote.length) return; const x = lote; lote = []; const r = await api({ hacer: "caras", fotos: x.map(y => y[1]) }); if (r.ok) x.forEach(y => { y[0].leida = 1; }); else mal += x.length; };
+    while (sirve && l.length) {
+      const f = l.shift();
+      try {
+        const o = await api({ hacer: "imagen", id: f.id }); if (!o.ok) throw 0; const u = Uint8Array.from(atob(o.b), c => c.charCodeAt(0));
+        const m = await new Promise((si, no) => { w.onmessage = e => e.data.ok ? si(e.data.r) : no(e.data.error); w.postMessage({ id: 1, blob: new Blob([u], { type: "image/jpeg" }), modo: "huella", copias: !f.copia }); });
+        lote.push([f, { id: f.id, c: m.caras.filter(c => c.emb).map(c => [c.x + c.w / 2, c.y + c.h / 2, FiestaG30.huellaTexto(c.emb)]) }]);
+        if (!f.copia) { const r = await api({ hacer: "subir", fotos: [{ id: f.id, ms: m.ms, w: m.W, h: m.H, c: m.caras.length, mini: await enBase64(m.mini), vista: await enBase64(m.vista) }] }); if (!r.ok || !r.listas.includes(f.id)) throw 0; f.copia = 1; }
+        if (lote.length >= 6) await guardar();
+      } catch (_) { mal++; }
+      van++; avance();
+    }
+    await guardar(); w.terminate();
+  }));
+  const r = await api({ hacer: "album" }), paq = r.ok ? [...new Set(r.fotos.map(f => f[10]))] : [], muchos = paq.length; let k = 0;
+  await Promise.all([1, 2, 3].map(async () => { while (paq.length) { await api({ hacer: "calentar", k: paq.shift() }); pintarNuevas(`<b>Últimos ajustes: ${++k} de ${muchos}.</b> No cierres esta página.`); } }));
+  preparando = false; if (r.ok) recibir(r); avisar(mal ? `Listo, menos ${plural(mal, "foto", "fotos")}. Vuelve a intentarlo.` : "Fotos preparadas");
+};
+addEventListener("beforeunload", e => { if (preparando) e.preventDefault(); });
+$("bCaras").onclick = async () => { if (!await preguntar("Borrar los datos de caras", "Los apoderados ya no podrán buscar con la selfie. Las fotos ya encontradas no se pierden.", "Borrar los datos", true)) return; const r = await api({ hacer: "borrarCaras" }); if (!r.ok) return avisar(r.msg); recibir(await api({ hacer: "album" })); avisar("Datos borrados"); };
+function pintarRetiradas() {
+  const l = datos.retiradas, c = $("rLista"); $("retiradas").hidden = !l.length; c.textContent = "";
+  l.forEach(([id, n, nota]) => { const d = document.createElement("div"); d.className = "hallada"; d.innerHTML = `<div class="im"></div><p><b>${esc(n.replace(/\.\w+$/, ""))}</b><small>${esc(nota || "Retirada")}</small></p><button class="chico" type="button">Devolver</button>`; conMini(d.querySelector(".im"), id); d.querySelector("button").onclick = async e => { e.target.disabled = true; const r = await api({ hacer: "retirar", id, si: false }); if (!r.ok) { e.target.disabled = false; return avisar(r.msg); } recibir(await api({ hacer: "album" })); avisar("La foto vuelve a mostrarse"); }; c.append(d); });
 }
 document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
 $("ritmo").onchange = pintar;
 $("bSugeridas").onclick = async () => { const b = $("bSugeridas"); b.disabled = true; const r = await api({ hacer: "destacar", nums: SUGERIDAS, si: true }); b.disabled = false; if (!r.ok) return avisar(r.msg); filtro = "d"; recibir(r); avisar(r.cambiadas ? `Se agregaron ${plural(r.cambiadas, "foto", "fotos")}` : "Ya estaban todas"); };
 $("bPresentar").onclick = () => HistoriaG30.abrir({ titulo: "La noche de la G’30", bajada: "Prom Party G’30 · The Mackay School y St Margaret’s School · 16 de diciembre de 2026", pantalla: true, segundos: +$("ritmo").value, fotos: van(), minis: pedirMinis, ver: verGrande, cierre: { titulo: "Generación 2030" } });
 $("bFamilias").onclick = async () => {
-  const si = !datos.abierto, n = van().length;
-  if (si && !await preguntar("Abrir el álbum a los apoderados", `Todos los apoderados con sesión verán ${plural(n, "foto", "fotos")}, donde también salen hijos de otras familias. No se muestran nombres. Avísales en el grupo que pueden pedir que se saque una.`, "Abrir el álbum")) return;
-  const r = await api({ hacer: "albumMostrar", si }); if (!r.ok) return avisar(r.msg); datos.abierto = r.abierto; pintarCabecera(); avisar(si ? "Álbum abierto a los apoderados" : "Álbum cerrado");
+  const si = !datos.familias;
+  if (!await preguntar(si ? "Mostrar las fotos a los apoderados" : "Dejar de mostrar las fotos", si ? `Todos los apoderados con sesión van a ver las ${datos.lista.length.toLocaleString("es-CL")} fotos, donde también salen hijos de otras familias. No se muestran nombres y cualquiera puede pedir que se saque una. No se envía ningún correo.` : "Las familias y los alumnos dejan de verlas de inmediato. Lo que ya aprobaron no se pierde.", si ? "Mostrar las fotos" : "Dejar de mostrar", !si)) return;
+  const r = await api({ hacer: "mostrar", si }); if (!r.ok) return avisar(r.msg); datos.familias = si; datos.estado = r.estado || datos.estado; pintarCabecera(); avisar(si ? "Los apoderados ya ven las fotos" : "Las fotos ya no se muestran");
 };
 
 /* ---------- Eliminar ---------- */

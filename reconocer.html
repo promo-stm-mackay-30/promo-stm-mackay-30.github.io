@@ -148,7 +148,7 @@
       <p class="sub">Busca a cada alumno en las fotos del fotógrafo, revisa y decide cuándo las ven las familias.</p>
     </div>
     <a class="chico oro" href="album.html" style="text-decoration:none">Álbum: destacar, eliminar y presentar</a>
-    <p class="privado">🔒 Las caras se comparan en este computador. No se guardan datos faciales.</p>
+    <p class="privado">🔒 Las caras se comparan en este computador. Aquí no se guardan datos faciales.</p>
   </header>
 
   <form class="paso entrar" id="entrar" hidden autocomplete="off">
@@ -421,7 +421,7 @@ function anotar(c, a, que) {
   clearTimeout(fGuardar); fGuardar = setTimeout(guardarYa, 250); pintarGuardado();
 }
 const enBase64 = b => new Promise((si, no) => { const l = new FileReader(); l.onload = () => si(l.result.split(",")[1]); l.onerror = no; l.readAsDataURL(b); });
-const armar = async i => { const f = fotos[i]; return { id: f.id, ms: f.ms, w: f.W, h: f.H, mini: await enBase64(f.mini), vista: await enBase64(f.vista) }; };
+const armar = async i => { const f = fotos[i]; return { id: f.id, ms: f.ms, w: f.W, h: f.H, c: f.caras.length + f.chicas, mini: await enBase64(f.mini), vista: await enBase64(f.vista) }; };
 async function guardarYa() {
   if (guardando) return;
   guardando = true; clearTimeout(fGuardar);
@@ -433,7 +433,7 @@ async function guardarYa() {
         lote.forEach(([k, v]) => { if (cambios.get(k) === v) cambios.delete(k); });
         estado = r.estado; pintarMostrar();
       }
-      [...porSubir].forEach(i => { if (!fotos[i].mini || listas.has(fotos[i].id) || !fotos[i].caras.some(k => caras[k].fijo !== null)) porSubir.delete(i); });
+      [...porSubir].forEach(i => { if (!fotos[i].mini || listas.has(fotos[i].id)) porSubir.delete(i); });
       const l = [...porSubir].slice(0, 6);
       await Promise.all([0, 2, 4].map(n => l.slice(n, n + 2)).filter(g => g.length).map(async g => {
         const r = await api({ hacer: "subir", fotos: await Promise.all(g.map(armar)) });
@@ -459,15 +459,15 @@ function pintarMostrar() {
   if (!drive || !s) { e.textContent = drive ? "" : "Necesita la conexión con el Drive."; return; }
   const total = s.porAprobar + s.aprobadas + s.ocultas;
   e.innerHTML = s.visible
-    ? `Los apoderados <b>ya las ven</b>. Respondieron ${num(s.respondieron)} de ${plural(s.alumnos, "familia", "familias")}: ${num(s.aprobadas)} aprobadas y ${num(s.ocultas)} ocultas.` + (s.reportadas ? ` <span class="aviso">${plural(s.reportadas, "la reportaron", "las reportaron")} como «no es».</span>` : "")
-    : total ? `Listas para mostrar: <b>${plural(total, "foto", "fotos")}</b> de ${plural(s.alumnos, "alumno", "alumnos")}. Por ahora solo las ves tú.` : "Las familias todavía no ven nada. Primero busca y revisa.";
+    ? `Los apoderados <b>ya ven todas las fotos</b>, primero las de su hijo o hija. Respondieron ${num(s.respondieron)} de ${plural(s.alumnos, "familia", "familias")}: ${num(s.aprobadas)} aprobadas y ${num(s.ocultas)} ocultas.` + (s.reportadas ? ` <span class="aviso">${plural(s.reportadas, "la reportaron", "las reportaron")} como «no es».</span>` : "")
+    : `Al encenderlo, todos los apoderados ven <b>todas las fotos</b>, primero las de su hijo o hija. ${total ? plural(s.alumnos, "alumno reconocido", "alumnos reconocidos") + ". " : ""}Por ahora solo las ves tú.`;
   b.textContent = s.visible ? "Dejar de mostrar" : "Mostrar a los apoderados";
-  b.classList.toggle("oro", !s.visible); b.disabled = !s.visible && (!total || !!cambios.size || !!porSubir.size);
+  b.classList.toggle("oro", !s.visible); b.disabled = !s.visible && (!drive.fotos.length || !!cambios.size);
   $("p3").classList.toggle("hecho", s.visible);
 }
 $("mostrar").onclick = async () => {
   const si = !estado.visible, b = $("mostrar");
-  if (!confirm(si ? `Los apoderados de ${plural(estado.alumnos, "alumno", "alumnos")} van a poder ver las fotos donde aparece su hijo o hija. El alumno las ve cuando su apoderado las aprueba.\n\nNo se envía ningún correo. ¿Mostrar?` : "Las familias dejarán de ver las fotos de la fiesta de inmediato. Lo aprobado no se pierde. ¿Seguir?")) return;
+  if (!confirm(si ? `Todos los apoderados con sesión van a ver TODAS las fotos de la fiesta: primero las de su hijo o hija y después el resto, sin nombres. Cada alumno ve solo lo que autorice su apoderado.\n\nNo se envía ningún correo. ¿Mostrar?` : "Las familias dejarán de ver las fotos de la fiesta de inmediato. Lo aprobado no se pierde. ¿Seguir?")) return;
   b.disabled = true;
   try { const r = await api({ hacer: "mostrar", si }); if (r.ok) { estado = r.estado; avisar(si ? "Listo: los apoderados ya pueden ver sus fotos" : "Listo: ya no se muestran"); } else avisar(r.msg); } catch (_) { avisar("Sin conexión: no se cambió nada"); }
   pintarMostrar();
@@ -608,7 +608,7 @@ function agregar(f, r) {
     foto.caras.push(caras.push(k) - 1);
   });
   aplicarMemoria(foto);
-  if (drive && foto.id && !listas.has(foto.id) && foto.caras.some(i => caras[i].fijo !== null)) { porSubir.add(ix); clearTimeout(fGuardar); fGuardar = setTimeout(guardarYa, 250); }   // confirmada antes, pero le falta la copia
+  if (drive && foto.id && foto.mini && !listas.has(foto.id)) { porSubir.add(ix); clearTimeout(fGuardar); fGuardar = setTimeout(guardarYa, 250); }   // todas las fotos se muestran: también necesitan copia las que no tienen alumnos
 }
 
 /* ---------- Pantalla ---------- */
