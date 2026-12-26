@@ -9,8 +9,8 @@ La fiesta fue el 16 de diciembre de 2026. Ahora el sitio se está transformando 
 | Ruta | Qué es | ¿Se publica? |
 | --- | --- | --- |
 | `index.html` | Portada | Sí |
-| `apoderados.html` | Acceso de apoderados | Sí |
-| `alumnos.html` | Acceso de alumnos | Sí |
+| `apoderados.html` | Acceso de apoderados: baúl en una pantalla con las fotos de la fiesta, la foto de su cara, el panel del alumno y los datos | Sí |
+| `alumnos.html` | Acceso de alumnos: baúl en una pantalla con las fotos de la fiesta, las que subió y donde lo etiquetaron | Sí |
 | `escaner.html` | Acceso de staff y administrador | Sí |
 | `reconocer.html`, `reconocer/` | Fotos de la fiesta para el Admin: lee las fotos del fotógrafo y las selfies desde el Drive, compara las caras en el navegador (no guarda datos faciales), se revisa y se decide cuándo las ven las familias. Licencias en `reconocer/LICENCIAS.txt` | Sí, pide PIN de Admin |
 | `album.html` | Todas las fotos para el Admin: mostrarlas a las familias, destacar, cambiar de grupo, eliminar, devolver, presentar en pantalla y prepararlas (copias livianas y datos de caras sin nombre, que quedan en la planilla y se pueden borrar) | Sí, pide PIN de Admin |
